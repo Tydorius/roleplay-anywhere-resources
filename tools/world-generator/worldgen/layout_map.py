@@ -23,7 +23,7 @@ import dataclasses
 import math
 import random
 
-from .model import Rect, is_urban_zone, zone_class
+from .model import Rect, building_coverage_target, is_urban_zone, zone_class
 
 GRID_MIN = 48
 GRID_WARN = 256                 # past this on an axis the map warns, never caps
@@ -91,16 +91,32 @@ class MapOut:
         return [(name, r) for name, rects in self.zone_pieces.items() for r in rects]
 
 
-def _ring_fit(z, fps):
+def _ring_fit(z, tmap):
     """(area, cross, along) the around_green arrangement needs: buildings
     ring the green on every side, so the zone is the green plus its ring
-    path plus a building depth and a lot line on each side."""
-    from .layout_zone import green_size
-    gw, gh = green_size(z, fps, is_urban_zone(z))
-    depths = sorted((min(f) for f in fps), reverse=True)
-    head, rest = depths[0], max(depths[1:4] + [0])
-    cross = 2 * rest + 2 * 3 + gw + 4
-    along = head + rest + 2 * 3 + gh + 4
+    path plus a building depth and a lot line on each side. A building's
+    bite is its stance's depth, which turning changes: the lots along the
+    west and east sides stand facing across the green, the head and its
+    opposite stand along it."""
+    from .layout_compound import compound_footprint
+    from .layout_building import building_footprint
+    from .layout_zone import PATH_WIDTH, green_size, ring_standings
+    compounds = getattr(z, "compounds", None) or []
+    parts = {p.building for c in compounds for p in c.parts}
+    designs = sorted((b for b in z.buildings if b.name not in parts),
+                     key=lambda d: (-(building_footprint(d, tmap)[0]
+                                      * building_footprint(d, tmap)[1]), d.name))
+    standings = ring_standings(designs, tmap)
+    standings += [((max(f), min(f)), (max(f), min(f)))
+                  for f in (compound_footprint(z, c, tmap)
+                            for c in compounds)]
+    gw, gh = green_size(z, standings, is_urban_zone(z))
+    head, rest = standings[0], standings[1:4]
+    head_ns = head[0][1]
+    rest_ns = max([s[0][1] for s in rest] + [0])
+    rest_ew = max([s[1][1] for s in rest] + [0])
+    cross = 2 * rest_ew + 2 * PATH_WIDTH + gw + 4
+    along = head_ns + rest_ns + 2 * PATH_WIDTH + gh + 4
     return cross * along, cross, along
 
 
@@ -161,7 +177,7 @@ def _zone_fit(z, tmap):
     spacing = lot_spacing(z)
     gap = sum(lot_gap(z)) / 2.0   # the gaps the packer really leaves
     if z.arrangement == "around_green" and fps:
-        return _ring_fit(z, fps)
+        return _ring_fit(z, tmap)
     if _lightly_built(z, tmap) and loose:
         # a lone building's fit is its one placement: its least variant
         # beside its street with its lot ring. The frontage pairs, street
@@ -221,16 +237,20 @@ def _zone_weight(z, tmap):
     return _zone_fit(z, tmap)[0] * SIZE_CLASS_MULT[z.size_class]
 
 
-def _zone_mins(z, tmap):
+def _zone_mins(z, tmap, area_floor=True):
     """(min w, min h) the zone's rect must meet on each axis. Loose
     buildings rotate freely, so their floor is the same on both axes; a
     compound block places whole in its declared orientation (its frontage
     or axis is absolute), so a row's length — front strip included —
     floors one axis and its depth the other, and a spine's wing spread
-    floors the axis the wings run along. A loose-built zone is also never
-    cut thinner than its weight admits (the band packer's aspect cap must
-    not squeeze the zone below the area its content needs); a zone with compound
-    blocks needs no such floor — its per-axis minimums are exact."""
+    floors the axis the wings run along. A loose-built zone also never
+    covers more ground than its genre admits — the coverage target floor —
+    and, with ``area_floor``, is never cut thinner than its weight admits
+    (the band packer's aspect cap must not squeeze the zone below the
+    area its content needs). Only the coverage pass's deliberate squeeze
+    drops that last one, and it floors at the zone's other minimums; a
+    measurement never reads below either. A zone with compound
+    blocks needs no area floor — its per-axis minimums are exact."""
     from .layout_zone import PATH_WIDTH, lot_spacing
     loose, blocks = _loose_blocks(z, tmap)
     base = MIN_ZONE_SIDE
@@ -248,8 +268,22 @@ def _zone_mins(z, tmap):
         else:
             base = max(base, widest + sp + PATH_WIDTH + 4)
         if not blocks and not _lightly_built(z, tmap):
-            base = max(base, round(math.sqrt(
-                _zone_weight(z, tmap) / MAX_BAND_ASPECT)))
+            # the weight is a packing estimate, and as buildings shrink
+            # its yards shrink with them — a village's frame would pack
+            # its lots at urban density. The genre's coverage target is
+            # the honest floor: the zone must stay large enough that its
+            # buildings cover no more of it than the plan calls for.
+            # Urban ground wants the opposite (frames no bigger than the
+            # packing), and fields carry their own floor
+            floor = 0.0
+            if zone_class(z) == "settlement" and not is_urban_zone(z) \
+                    and z.arrangement != "fields":
+                built = sum(w * h for (w, h) in loose)
+                floor = built / building_coverage_target(z)
+            if area_floor:
+                floor = max(floor, _zone_weight(z, tmap) / MAX_BAND_ASPECT)
+            if floor:
+                base = max(base, round(math.sqrt(floor)))
     sp = lot_spacing(z)
     min_w = min_h = base
     for (w, h) in blocks:
@@ -332,7 +366,7 @@ def layout_map(plan, rng, extensions=(), weight_scale=None):
             # coverage — a squeeze that drops content loses its retry. The
             # factor is over the area, so each axis takes its root
             f = math.sqrt(scale[z.name])
-            base = _zone_mins(z, tmap)
+            base = _zone_mins(z, tmap, area_floor=False)
             size = (max(base[0], round(size[0] * f)),
                     max(base[1], round(size[1] * f)))
         measured[z.name] = size
@@ -357,6 +391,33 @@ def layout_map(plan, rng, extensions=(), weight_scale=None):
     fits = {z.name: (weights[z.name],) + measured[z.name]
             for z in plan.zones
             if zone_class(z) == "settlement" and z.name in measured}
+    # the settlement core tiles its members side by side, so every column
+    # stands at the tallest member's height: a zone measured shorter is
+    # stretched to it, and the stretch reads as vacancy. Measure the
+    # shorter ones pinned at the core's height — the least width their
+    # layout holds at the height they will really stand — keeping the pin
+    # only where it reads denser than the free measurement
+    if len(fits) >= 2 and not any(s < 1.0 for s in scale.values()):
+        core_h = max(f[2] for f in fits.values())
+        for z in plan.zones:
+            if z.name not in fits or z.name in elastic \
+                    or fits[z.name][2] >= core_h:
+                continue
+            probe = {}
+            size = measure_zone(z, tmap, probe_rng, entry[z.name],
+                                pin=core_h, probe=probe)
+            # both readings stand at the core's height on the map, so the
+            # narrower column wins — the free measurement's own area is
+            # never the area the zone places at
+            if size is None or size[0] >= measured[z.name][0]:
+                continue
+            measured[z.name] = size
+            zone_layout[z.name] = (probe["seed"], tuple(entry[z.name]))
+            mins[z.name] = size
+            weights[z.name] = size[0] * size[1]
+            if z.name in exact:
+                exact[z.name] = size
+            fits[z.name] = (weights[z.name],) + size
     margin = rng.randint(2, 3)
     gut = rng.randint(MIN_GUTTER, MAX_GUTTER)
 

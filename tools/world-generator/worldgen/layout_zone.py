@@ -417,6 +417,7 @@ def layout_zone(zone, rect, templates, rng, road_reserved=None, map_ctx=None):
 MEASURE_MARGIN = 2        # cells of slack for the zone's own paths and dressing
 MEASURE_TRIES = 12        # frames tried, each bigger, before giving up growing
 MEASURE_TIGHTEN = 6       # frames tried, each smaller, after one fits
+MEASURE_NUDGE = 4         # diagonal re-walks after the per-axis walk stalls
 REPLAY_TRIES = 4          # inner seeds a measured zone tries in its final rect
 SCAN_FURNISH_SPOTS = 24   # spots whose rooms fail to furnish before a scan settles
 
@@ -458,7 +459,8 @@ def replay_zone(zone, rect, templates, inner, entry_sides, road_reserve=(),
     return zout
 
 
-def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
+def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None,
+                 pin=None):
     """(w, h) the zone's real layout needs, measured by laying it out: the
     zone runs in a local frame at the size its content is estimated at
     (``scale`` inflates that start — the growth passes' second chance),
@@ -468,6 +470,12 @@ def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
     that held it — plus a margin for the zone's own paths and dressing —
     is the measurement, never below the content minimums. A zone with
     nothing to build is not measured (None): it fills the space left over.
+
+    ``pin`` holds the frame at exactly that height and measures the least
+    width instead — for a zone the map will stand in a core whose tallest
+    member sets every column's height, so the measurement meets the zone
+    at the shape it will really be placed in. Returns None if no width
+    holds the content at the pinned height.
 
     Every attempt lays the zone out with the same inner seed, so the same
     rng state always measures the same size. ``probe``, when given, learns
@@ -480,6 +488,10 @@ def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
     if probe is not None:
         probe["seed"] = seed
     fit = _zone_fit(zone, templates)
+    # the descent never reads a zone below its content minimums — the genre
+    # coverage floor keeps loose ground loose, the weight's area floor keeps
+    # the map's band packer from squeezing a zone thinner than its weight
+    # admits, and both stay part of the measurement's own floor
     mins = _zone_mins(zone, templates)
     loose, blocks = _loose_blocks(zone, templates)
     # a blocks-only zone's fit (or a lone building's one placement) is a
@@ -488,7 +500,8 @@ def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
     slack = 1.0 if ((blocks and not loose) or _lightly_built(zone, templates)) \
         else FIT_SLACK
     w = max(MIN_ZONE_SIDE, mins[0], int(round(fit[1] * slack * scale)))
-    h = max(MIN_ZONE_SIDE, mins[1], int(round(fit[2] * slack * scale)))
+    h = pin if pin else max(MIN_ZONE_SIDE, mins[1],
+                            int(round(fit[2] * slack * scale)))
     want_buildings = len(zone.buildings)
     want_compounds = len(getattr(zone, "compounds", None) or [])
 
@@ -503,10 +516,14 @@ def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
                 and len(out.compounds) == want_compounds and not lost)
 
     def both_place(w, h):
-        return places(w, h, seed) and places(w, h, seed ^ 0x5F3759DF)
+        key = (w, h)
+        if key not in cache:
+            cache[key] = places(w, h, seed) and places(w, h, seed ^ 0x5F3759DF)
+        return cache[key]
 
     # a size only counts as measured when two different inner seeds both
     # place everything there — one seed's luck is not a measurement
+    cache = {}   # (w, h) -> both seeds place: the walks re-test frames
     for _ in range(MEASURE_TRIES):
         if both_place(w, h):
             # the fit the search started at (and every growth step) runs
@@ -515,24 +532,67 @@ def measure_zone(zone, templates, rng, entry_sides=(), scale=1.0, probe=None):
             # empty ground. Both seeds must still fit at every step: one
             # seed's tightest frame has no slack left for the real road
             # mouths the map brings
-            for mi in (0, 1):
-                for _ in range(MEASURE_TIGHTEN):
-                    if mi == 0:
-                        nw, nh = max(mins[0], MIN_ZONE_SIDE,
-                                     w - max(2, w // 10)), h
-                    else:
-                        nw, nh = w, max(mins[1], MIN_ZONE_SIDE,
-                                        h - max(2, h // 10))
-                    if (nw, nh) == (w, h) or not both_place(nw, nh):
+            def walk(w, h):
+                for mi in ((0,) if pin else (0, 1)):
+                    for _ in range(MEASURE_TIGHTEN):
+                        if mi == 0:
+                            nw, nh = max(mins[0], MIN_ZONE_SIDE,
+                                         w - max(2, w // 10)), h
+                        else:
+                            nw, nh = w, max(mins[1], MIN_ZONE_SIDE,
+                                            h - max(2, h // 10))
+                        if (nw, nh) == (w, h) or not both_place(nw, nh):
+                            break
+                        w, h = nw, nh
+                    # that coarse step is 2-9 cells wide, so it halts that
+                    # far above the least frame both seeds hold: walk the
+                    # leftover off one cell at a time, or a measured zone
+                    # reads roomy and its buildings read sparse
+                    step = max(2, w // 10) if mi == 0 else max(2, h // 10)
+                    for _ in range(step):
+                        if mi == 0:
+                            nw, nh = max(mins[0], MIN_ZONE_SIDE, w - 1), h
+                        else:
+                            nw, nh = w, max(mins[1], MIN_ZONE_SIDE, h - 1)
+                        if (nw, nh) == (w, h) or not both_place(nw, nh):
+                            break
+                        w, h = nw, nh
+                return w, h
+
+            w, h = walk(w, h)
+            # the per-axis walk is a greedy descent and the landscape has
+            # potholes: neither axis alone shrinks from a frame that a
+            # smaller frame reaches on both at once (one axis's shrink
+            # moves the street and re-cuts the bands, freeing the other).
+            # Nudge diagonally and walk again until no nudge pays
+            for _ in range(MEASURE_NUDGE):
+                trades = ((2, 0), (3, 0)) if pin else \
+                    ((2, 2), (2, 1), (1, 2), (3, 2), (2, 3), (3, 1), (1, 3))
+                for dw, dh in trades:
+                    nw = max(mins[0], MIN_ZONE_SIDE, w - dw)
+                    nh = max(mins[1], MIN_ZONE_SIDE, h - dh)
+                    if pin:
+                        nh = pin
+                    if (nw, nh) != (w, h) and both_place(nw, nh):
                         break
-                    w, h = nw, nh
+                else:
+                    break
+                w, h = walk(nw, nh)
             # the margin is for paths and dressing on open ground; a void
-            # zone has neither — everything walkable is already inside walls
+            # zone has neither — everything walkable is already inside walls.
+            # A pinned column takes none: the zone stands at the pinned
+            # height whatever this returns, and the margin's width would
+            # re-inflate the very vacancy the pin exists to squeeze out
             margin = 0 if zone.exterior == "void" else MEASURE_MARGIN
+            if pin:
+                return (max(w, mins[0], MIN_ZONE_SIDE), pin)
             return (max(w + margin, mins[0], MIN_ZONE_SIDE),
                     max(h + margin, mins[1], MIN_ZONE_SIDE))
         w += max(3, w // 6)
-        h += max(3, h // 6)
+        if not pin:
+            h += max(3, h // 6)
+    if pin:
+        return None   # the pinned height cannot hold this content
     return (w, h)   # nothing fit: the biggest frame tried, the map's problem
 
 
@@ -790,19 +850,48 @@ def _seg_cells(p, q, rect):
 
 # ------------------------------------------------------------------ streets
 
-def green_size(zone, fps, urban):
+def ring_standings(designs, templates):
+    """(ns, ew) stance each building takes ringing a green: ((frontage,
+    depth) standing north/south, (frontage, depth) standing east/west). A
+    building standing east or west of the green is turned to face across
+    it, and the axis-aware growth of the tighter constants runs that
+    turned footprint far longer than its street orientation — the ring's
+    sides, its lean and its fit are all sized from the stance the
+    buildings really stand in, or a side too short for its building turns
+    the entrance away from the green."""
+    out = []
+    for d in designs:
+        ns = [building_footprint(dataclasses.replace(d, entrance_side=s), templates)
+              for s in ("north", "south")]
+        ew = [building_footprint(dataclasses.replace(d, entrance_side=s), templates)
+              for s in ("west", "east")]
+        out.append(((max(f[0] for f in ns), max(f[1] for f in ns)),
+                    (max(f[1] for f in ew), max(f[0] for f in ew))))
+    return out
+
+
+def green_size(zone, standings, urban):
     """(w, h) of an around_green green, from the buildings that ring it: each
     side carries about a quarter of the frontage, so a few buildings make a
-    small green with a tight ring, many buildings a wide one."""
-    if not fps:
+    small green with a tight ring, many buildings a wide one. A side is
+    never cut shorter than the building that must stand along it — the
+    turned stance's frontage runs well past its street one, and a side
+    that cannot hold it turns the entrance away from the green."""
+    if not standings:
         return (0, 0)
     gap = sum(lot_gap(zone)) // 2
     sides = ([], [], [], [])
-    for length in sorted((max(f) for f in fps), reverse=True):
+    for length in sorted((max(ns[0], ew[0]) for (ns, ew) in standings),
+                         reverse=True):
         sides[min(range(4), key=lambda i: (sum(sides[i]), i))].append(length)
     per = max(sum(s) + gap * max(0, len(s) - 1) for s in sides)
-    gw = max((7 if urban else 9), min(13, int(round(per * 0.6))))
-    gh = max((5 if urban else 6), min(9, int(round(gw * 0.7))))
+    # a north/south band runs the ring's width; an east/west band runs 2
+    # past each end of it, where the turned stance's frontage out-runs the
+    # green, so its span buys more frontage there
+    gw = max((7 if urban else 9), min(13, int(round(per * 0.6))),
+             max(ns[0] for (ns, _ew) in standings) - 2 * PATH_WIDTH)
+    gh = max((5 if urban else 6), min(9, int(round(gw * 0.7))),
+             max(ew[0] for (_ns, ew) in standings) - 2 * PATH_WIDTH - 4)
     return gw, gh
 
 
@@ -817,22 +906,85 @@ def _green_ring(zone, rect, mouths, rng, urban, templates):
     or None)."""
     if max(rect.w, rect.h) < 16 or min(rect.w, rect.h) < 8:
         return None, [], None
-    fps = [building_footprint(d, templates) for d in zone.buildings]
-    gw, gh = green_size(zone, fps, urban)
-    gw = min(gw, max((7 if urban else 9), rect.w // 3))
-    gh = min(gh, max((5 if urban else 6), rect.h // 3))
+    # the ring places its buildings largest first, and the largest — the
+    # head — takes the side opposite the road mouth, so the green is sized
+    # and leaned from the order the placement really uses
+    designs = sorted(
+        (d for d in zone.buildings if d.name not in {
+            p.building for c in getattr(zone, "compounds", []) or [] for p in c.parts}),
+        key=lambda d: (-(building_footprint(d, templates)[0]
+                         * building_footprint(d, templates)[1]), d.name))
+    standings = ring_standings(designs, templates)
+    gw, gh = green_size(zone, standings, urban)
+    sides = {side for (side, _c) in mouths}
+    head_side = OPPOSITE_SIDE[mouths[0][0]] if mouths else "north"
+    gap_w = max(lot_gap(zone))
+    turned_depth = max([s[1][1] for s in standings[1:]] + [0])
+    dropped = False
+    if turned_depth and 2 * turned_depth + 2 * PATH_WIDTH + gw > rect.w - 2:
+        # too narrow to stand the turned stance either side of the green:
+        # keep the green at its cap and let those buildings stand as drawn
+        dropped = True
+        gh = max((5 if urban else 6), min(9, int(round(gw * 0.7))))
+
+    def plan(depths, fronts, zone_len):
+        """(reserve, need): the depth the mouthed end of one axis keeps for
+        its lots, and the least band length the head's side of that axis
+        needs. The head building stands at the end opposite the mouth;
+        when the axis is too short to host a lot row at the mouth beside
+        the head and the green, the head's side carries the spill
+        buildings beside the head and the mouthed end keeps nothing."""
+        head_d, head_f = (depths[0], fronts[0]) if depths else (0, 0)
+        rest = depths[1:]
+        reserve = max(rest) if rest else 0
+        if rest and head_d + min(rest) + gh + 2 * PATH_WIDTH > zone_len - 2:
+            reserve = 0
+            spill = fronts[3:]
+            head_f += sum(spill) + gap_w * len(spill)
+        return reserve, head_f
+
+    y_reserve, y_need = plan([s[0][1] for s in standings],
+                             [s[0][0] for s in standings], rect.h)
+    x_reserve, x_need = plan([s[1][1] for s in standings],
+                             [s[1][0] for s in standings], rect.w)
+    # each green span covers the band it hosts: the north/south bands sit a
+    # lot line inside the ring's width, the east/west bands run 2 past each
+    # end of it — a span's floors stand, whatever the third-of-rect cap
+    # would prefer
+    gw = max(min(gw, max((7 if urban else 9), rect.w // 3)),
+             y_need - 2 * PATH_WIDTH + 2 * lot_spacing(zone))
+    gh = max(min(gh, max((5 if urban else 6), rect.h // 3)),
+             x_need - 2 * PATH_WIDTH - 4)
     cx, cy = rect.center()
     near_x = rect.x + 1 + PATH_WIDTH
     far_x = rect.x1 - 1 - PATH_WIDTH - gw + 1
     near_y = rect.y + 1 + PATH_WIDTH
     far_y = rect.y1 - 1 - PATH_WIDTH - gh + 1
-    sides = {side for (side, _c) in mouths}
-    depths = sorted((min(f) for f in fps), reverse=True) if fps else [0]
+    # the buildings beside the green stand turned facing across it, and
+    # their depth must fit between the ring and the zone's side edges,
+    # which pins the green between the two bands
+    if not dropped and len(standings) > 1:
+        side_depth = max(s[1][1] for s in standings[1:])
+        near_x = max(near_x, rect.x + PATH_WIDTH + side_depth + 1)
+        far_x = min(far_x, rect.x1 - gw - PATH_WIDTH - side_depth)
+    # the head stands past the ring at its own end of its axis, which caps
+    # how far from it the green may sit
+    if standings:
+        if head_side == "north":
+            far_y = min(far_y, rect.y1 - gh - PATH_WIDTH - standings[0][0][1])
+        elif head_side == "south":
+            near_y = max(near_y, rect.y + 1 + PATH_WIDTH + standings[0][0][1])
+        elif head_side == "east":
+            far_x = min(far_x, rect.x1 - gw - PATH_WIDTH - standings[0][1][1])
+        else:
+            near_x = max(near_x, rect.x + 1 + PATH_WIDTH + standings[0][1][1])
 
     def lean(g, near, far, near_side, far_side, reserve):
         """The green's origin on one axis, pulled toward its mouthed side
-        while the buildings ringing the green keep a lot's depth there."""
-        if (near_side in sides) == (far_side in sides):
+        while the buildings ringing the green keep a lot's depth there. An
+        axis keeping no lot row centres its green: the head's depth past
+        the ring has already claimed the far end."""
+        if not reserve or (near_side in sides) == (far_side in sides):
             return max(near, min(far, g))
         target = near + reserve if near_side in sides else far - reserve
         if not near <= target <= far:   # too tight to spare the lot depth: hug
@@ -840,9 +992,9 @@ def _green_ring(zone, rect, mouths, rng, urban, templates):
         return target
 
     gx = lean(int(cx - gw / 2.0) + rng.randint(-2, 2),
-              near_x, far_x, "west", "east", max(depths[1:4] + [0]))
+              near_x, far_x, "west", "east", x_reserve)
     gy = lean(int(cy - gh / 2.0) + rng.randint(-2, 2),
-              near_y, far_y, "south", "north", max(depths[1:4] + [0]))
+              near_y, far_y, "south", "north", y_reserve)
     green = Rect(gx, gy, gw, gh)
     ring = Rect(green.x - PATH_WIDTH, green.y - PATH_WIDTH,
                 green.w + 2 * PATH_WIDTH, green.h + 2 * PATH_WIDTH)
@@ -906,7 +1058,18 @@ def _settlement_streets(zone, rect, mouths, rng, widest, urban):
         for (side, (mx, my)) in _mouth_clusters(rect, mouths):
             mx = max(rect.x + 1, min(rect.x1 - 1, int(round(mx))))
             my = max(rect.y + 1, min(rect.y1 - 1, int(round(my))))
-            cells |= _seg_cells((mx, my), (sx + 1, my), rect)
+            if side in ("west", "east"):
+                # the road walks in along its own edge to the nearer end,
+                # then along that end edge to the street: the arm hugs the
+                # zone border instead of cutting a building band in half,
+                # which with the smaller buildings leaves no run long
+                # enough to stand one on
+                ey = rect.y if (my - rect.y) < (rect.y1 - my) else rect.y1
+                ex = sx + 1 if side == "west" else sx - 1
+                cells |= _seg_cells((mx, my), (mx, ey), rect)
+                cells |= _seg_cells((mx, ey), (ex, ey), rect)
+            else:
+                cells |= _seg_cells((mx, my), (sx + 1, my), rect)
     else:
         sy = max(rect.y + 1, min(rect.y1 - PATH_WIDTH, int(cy) - 1 + rng.randint(-2, 2)))
         below = sy - rect.y
@@ -927,7 +1090,15 @@ def _settlement_streets(zone, rect, mouths, rng, widest, urban):
         for (side, (mx, my)) in _mouth_clusters(rect, mouths):
             mx = max(rect.x + 1, min(rect.x1 - 1, int(round(mx))))
             my = max(rect.y + 1, min(rect.y1 - 1, int(round(my))))
-            cells |= _seg_cells((mx, my), (mx, sy + 1), rect)
+            if side in ("south", "north"):
+                # the mirror of the vertical case: in along its own edge to
+                # the nearer side, then along that side edge to the street
+                ex = rect.x if (mx - rect.x) < (rect.x1 - mx) else rect.x1
+                ey = sy + 1 if side == "south" else sy - 1
+                cells |= _seg_cells((mx, my), (ex, my), rect)
+                cells |= _seg_cells((ex, my), (ex, ey), rect)
+            else:
+                cells |= _seg_cells((mx, my), (mx, sy + 1), rect)
 
     square = _crossroads_square(rect, street, sides, vertical, urban, rng)
     if square is not None:
@@ -1050,6 +1221,12 @@ def _grid_slots(rect, street, sides, vertical):
     face a street: both sides of every column face the main street, and the
     columns at a side street also face it along their end."""
     slots = []
+
+    def add(facing, axis, line, a0, a1, street_id):
+        s = _slot(facing, axis, line, a0, a1, False)
+        s["street"] = street_id
+        slots.append(s)
+
     if vertical:
         sides = sorted(sides, key=lambda s: s.y)
         starts = [rect.y] + [s.y1 + 1 for s in sides]
@@ -1063,14 +1240,13 @@ def _grid_slots(rect, street, sides, vertical):
                 lo, hi = max(y0, rect.y + 1), min(y1, rect.y1 - 1)
                 if hi < lo:
                     continue
-                slots.append(_slot(facing, "y", bx1 if facing == "east" else bx0,
-                                   lo, hi, j in (0, last)))
+                add(facing, "y", bx1 if facing == "east" else bx0, lo, hi, "main")
                 if j > 0:   # a side street along the column's south edge
-                    slots.append(_slot("south", "x", y0,
-                                       max(bx0, rect.x + 1), min(bx1, rect.x1 - 1), False))
+                    add("south", "x", y0,
+                        max(bx0, rect.x + 1), min(bx1, rect.x1 - 1), ("side", j - 1))
                 if j < last:   # one along the north edge
-                    slots.append(_slot("north", "x", y1,
-                                       max(bx0, rect.x + 1), min(bx1, rect.x1 - 1), False))
+                    add("north", "x", y1,
+                        max(bx0, rect.x + 1), min(bx1, rect.x1 - 1), ("side", j))
     else:
         sides = sorted(sides, key=lambda s: s.x)
         starts = [rect.x] + [s.x1 + 1 for s in sides]
@@ -1084,14 +1260,13 @@ def _grid_slots(rect, street, sides, vertical):
                 lo, hi = max(x0, rect.x + 1), min(x1, rect.x1 - 1)
                 if hi < lo:
                     continue
-                slots.append(_slot(facing, "x", by1 if facing == "north" else by0,
-                                   lo, hi, j in (0, last)))
+                add(facing, "x", by1 if facing == "north" else by0, lo, hi, "main")
                 if j > 0:   # a side street along the column's west edge
-                    slots.append(_slot("west", "y", x0,
-                                       max(by0, rect.y + 1), min(by1, rect.y1 - 1), False))
+                    add("west", "y", x0,
+                        max(by0, rect.y + 1), min(by1, rect.y1 - 1), ("side", j - 1))
                 if j < last:   # one along the east edge
-                    slots.append(_slot("east", "y", x1,
-                                       max(by0, rect.y + 1), min(by1, rect.y1 - 1), False))
+                    add("east", "y", x1,
+                        max(by0, rect.y + 1), min(by1, rect.y1 - 1), ("side", j))
     return slots
 
 
@@ -1121,8 +1296,11 @@ def _pack_in_slot(design, slot, fits, put, rollback, zone, templates, out, rng):
     ends = ["lo", "hi"]
     rng.shuffle(ends)
     fallback = None
-    for with_yard in (True, False):
-        for rd, fp in variants:
+    for rd, fp in variants:
+        # each variant in turn keeps its yard if the lot fits beside the
+        # street and loses it before the entrance is turned away — the
+        # door faces the street first, the yard second
+        for with_yard in (True, False):
             along = fp[1] if slot["axis"] == "y" else fp[0]
             for end in ends:
                 a = slot["cursor_lo"] if end == "lo" else slot["cursor_hi"] - along + 1
@@ -1168,7 +1346,8 @@ def _advance_slot(slot, end, a, along, rng, gap):
 
 def _place_buildings_grid(zone, rect, out, rng, templates, fits, put, rollback):
     """Fill the street grid's frontages, biggest buildings first, spreading
-    over the least-filled slots so the buildings cover the zone."""
+    over the least-lined streets so every street carries buildings, not just
+    the main one at the crossroads."""
     slots = _grid_slots(rect, out.street, out.side_streets, out.grid_vertical)
     rng.shuffle(slots)
     designs = sorted(
@@ -1176,12 +1355,25 @@ def _place_buildings_grid(zone, rect, out, rng, templates, fits, put, rollback):
             p.building for c in getattr(zone, "compounds", []) or [] for p in c.parts}),
         key=lambda d: (-(building_footprint(d, templates)[0]
                          * building_footprint(d, templates)[1]), d.name))
+    street_len = {}
+    street_used = {}
+    for s in slots:
+        street_len[s["street"]] = street_len.get(s["street"], 0) + s["len"]
+        street_used.setdefault(s["street"], 0)
+
+    def advance(s, along):
+        street_used[s["street"]] += along
+
     for design in designs:
-        order = sorted(slots, key=lambda s: (s["used"] / float(s["len"])
-                                             - (0.2 if s["extreme"] else 0.0)))
-        placed = any(_pack_in_slot(design, s, fits, put, rollback, zone, templates, out, rng)
-                     for s in order)
-        if not placed:
+        order = sorted(slots, key=lambda s: (street_used[s["street"]]
+                                             / float(street_len[s["street"]]),
+                                             s["used"] / float(s["len"])))
+        for s in order:
+            before = s["used"]
+            if _pack_in_slot(design, s, fits, put, rollback, zone, templates, out, rng):
+                advance(s, s["used"] - before)
+                break
+        else:
             if not _scan_place(design, rect, out.street, fits, put, rollback,
                                zone, templates, out, rng):
                 out.failures.append((f"building {design.name}", "no space in zone"))
@@ -1199,9 +1391,14 @@ def _place_buildings_around_green(zone, rect, out, rng, templates, fits, put,
     slots = []
     for side in ("north", "south", "east", "west"):
         if side in ("north", "south"):
+            # their bands sit a lot line inside the ring's sides: the
+            # corner cells past the green's ends belong to the east/west
+            # bands, whose turned buildings run past them and keep the
+            # line between the lots
+            inset = lot_spacing(zone)
             line = ring.y1 + 1 if side == "north" else ring.y - 1
-            lo = max(rect.x + 1, ring.x - 2)
-            hi = min(rect.x1 - 1, ring.x1 + 2)
+            lo = max(rect.x + 1, ring.x + inset)
+            hi = min(rect.x1 - 1, ring.x1 - inset)
             slots.append(_slot(OPPOSITE_SIDE[side], "x", line, lo, hi, side == head))
         else:
             line = ring.x1 + 1 if side == "east" else ring.x - 1
@@ -1502,8 +1699,20 @@ def _scan_place(design, rect, street, fits, put, rollback, zone, templates, out,
         rng.shuffle(cands)
         if focus is not None:
             # the fields arrangement names where its buildings gather: that
-            # beats the usual pull toward the street
-            cands.sort(key=lambda p: abs(p[0] - focus[0]) + abs(p[1] - focus[1]))
+            # beats the usual pull toward the street. Keeping to the road
+            # side comes before the walk along the lane: every spot on the
+            # side beats every spot off it, so the cluster stacks away from
+            # the lane and never drifts past the midline for a shorter
+            # walk along it
+            if street is not None and street.w > street.h:
+                cands.sort(key=lambda p: (abs(p[1] - focus[1]),
+                                          abs(p[0] - focus[0])))
+            elif street is not None:
+                cands.sort(key=lambda p: (abs(p[0] - focus[0]),
+                                          abs(p[1] - focus[1])))
+            else:
+                cands.sort(key=lambda p: abs(p[0] - focus[0])
+                           + abs(p[1] - focus[1]))
         elif street is not None:
             sc = (street.x + street.w // 2, street.y + street.h // 2)
             cands.sort(key=lambda p: abs(p[0] - sc[0]) + abs(p[1] - sc[1]))
