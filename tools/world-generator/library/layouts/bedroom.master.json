@@ -94,7 +94,7 @@
       "id": "bedroom.master.large.a",
       "family": "bedroom.master",
       "sizeBands": ["large"],
-      "minInterior": [7, 7],
+      "minInterior": [6, 7],
       "maxInterior": [10, 9],
       "slots": [
         {"id": "bed", "role": "sleep.couple", "size": [2, 2], "anchor": "wall:far", "count": "couples", "back": "wall"},
@@ -116,7 +116,7 @@
       "id": "bedroom.master.large.b",
       "family": "bedroom.master",
       "sizeBands": ["large"],
-      "minInterior": [8, 8],
+      "minInterior": [6, 7],
       "maxInterior": [10, 10],
       "slots": [
         {"id": "bed", "role": "sleep.couple", "size": [2, 2], "anchor": "wall:far", "count": "couples", "back": "wall"},
@@ -140,7 +140,7 @@
       "id": "bedroom.master.large.c",
       "family": "bedroom.master",
       "sizeBands": ["large"],
-      "minInterior": [7, 8],
+      "minInterior": [6, 7],
       "maxInterior": [9, 10],
       "slots": [
         {"id": "bed", "role": "sleep.couple", "size": [2, 2], "anchor": "wall:side+away_from_door", "count": "couples", "back": "wall"},

@@ -1,7 +1,7 @@
 """Rooms in a building.
 
 Rooms are sized from what goes in them: each room's area is its furniture
-footprints x2.5 plus a walkway allowance (3x3 minimum), and the building
+footprints x2 plus a walkway allowance (3x3 minimum), and the building
 footprint covers the sum — the sizeClass as a floor, 28x22 as a cap. Past
 the cap a room that still cannot hold its furniture is split into two
 connected rooms ("Dining Hall" and "Dining Hall Annex") before anything is
@@ -24,23 +24,23 @@ from .model import (FurniturePlan, Rect, RoomSpec, SIDE_DX_DY, bed_capacity,
 
 FOOTPRINTS = {   # sizeClass -> (w, h); the outer ring is wall, so usable space is w-2 x h-2
     "hut": (8, 7),
-    "small": (11, 8),
-    "medium": (13, 10),
+    "small": (8, 10),
+    "medium": (12, 9),
     "large": (16, 12),
     "hall": (20, 13),
 }
 SHARE_WEIGHT = {"small": 1, "medium": 2, "large": 3}
 MIN_SIDE = 4  # a room narrower than 4 has an interior of 2, too thin for a bed
 
-# rooms need floor space: 2 rooms do not fit a hut, 3-4 need large/hall
-# (three stacked strips alone need 3 x MIN_SIDE = 12 rows)
-ROOM_FLOOR = {2: "small", 3: "large", 4: "hall"}
+# rooms need floor space: 2 rooms do not fit a hut, 3-4 outgrow their
+# sizeClass; _resolve_plan grows past the floor when rooms genuinely need it
+ROOM_FLOOR = {2: "small", 3: "medium", 4: "large"}
 
-FURN_SCALE = 2.5       # a room holds furniture on about a quarter of its cells
-SOLID_FURN_SCALE = 1.6  # solid pieces also claim their standing room
-ROOM_WALKWAY = 12      # per room: door reserves and the clear spine
+FURN_SCALE = 2.0       # a room holds furniture on about half of its cells
+SOLID_FURN_SCALE = 1.4  # solid pieces also claim their standing room
+ROOM_WALKWAY = 6       # per room: door reserves and the clear spine
 MIN_ROOM_AREA = 9      # 3x3
-ROOM_HEADROOM = 1.15   # split slack over the summed room areas
+ROOM_HEADROOM = 1.05   # split slack over the summed room areas
 CAP = (28, 22)         # the largest building footprint
 MAX_ANNEXES = 3        # room splits per building before pieces start dropping
 
@@ -64,7 +64,7 @@ def footprint_for(size_class, room_count):
 
 def room_needs(design, templates, furniture=None):
     """{room name: (area, min_side)} — the room's area from its furniture
-    (footprints x2.5 + walkway, 3x3 minimum; solid pieces count 1.6x, they
+    (footprints x2 + walkway, 3x3 minimum; solid pieces count 1.4x, they
     cannot share cells with walkways or each other's standing room) and the
     narrowest side that still fits its tallest piece beside a walkway."""
     furn = design.furniture if furniture is None else furniture
@@ -88,7 +88,7 @@ def room_needs(design, templates, furniture=None):
 
 def _share_needs(design):
     """Share-weight stand-ins for designs laid out without templates."""
-    return {r.name: (SHARE_WEIGHT.get(r.share, 1) * 8, MIN_SIDE) for r in design.rooms}
+    return {r.name: (SHARE_WEIGHT.get(r.share, 1) * 6, MIN_SIDE) for r in design.rooms}
 
 
 def _drop_key(f, templates):
@@ -107,7 +107,7 @@ def _shape(design, needs):
     """A footprint covering the summed room areas, shaped like its sizeClass
     footprint, with the sizeClass floor and the 24x18 cap."""
     fw, fh = footprint_for(design.size_class, len(design.rooms))
-    area = max(int(round(sum(a for (a, _m) in needs.values()) * ROOM_HEADROOM)) + 6,
+    area = max(int(round(sum(a for (a, _m) in needs.values()) * ROOM_HEADROOM)) + 4,
                fw * fh)
     w = max(3, int(round(math.sqrt(area * fw / float(fh)))))
     h = max(3, int(round(math.sqrt(area * fh / float(fw)))))
@@ -372,6 +372,28 @@ def _resolve_plan(design, templates):
     def storeys_fit(w, h):
         return all(storey_fits(u, w, h) for u in uppers)
 
+    def step(w, h, needs):
+        """One growth step, axis-aware: the candidates (w+1, h) and (w, h+1),
+        each within the cap and checked with the same fits and storeys_fit
+        the loop checks — the smaller area wins (a tie grows h: narrow and
+        long beats wide and flat, which is what keeps small rooms' spans
+        short). When neither single-axis step fits yet, h grows by one —
+        the tie-preferred axis — so the ladder stays narrow until a rung
+        fits (growing both by one instead drifts width past the narrow
+        solutions this step exists to find); both grow only once h is at
+        the cap."""
+        cands = []
+        for cw, ch in ((w + 1, h), (w, h + 1)):
+            if cw <= CAP[0] and ch <= CAP[1] \
+                    and fits(cw, ch, needs) and storeys_fit(cw, ch):
+                cands.append((cw * ch, ch, cw, ch))
+        if cands:
+            _area, _h, cw, ch = min(cands)
+            return cw, ch
+        if h < CAP[1]:
+            return w, h + 1
+        return min(CAP[0], w + 1), h
+
     needs = room_needs(resolved, templates, furniture)
     w, h = _shape(resolved, needs)
     n_furniture = len(design.furniture) + sum(len(u.furniture) for u in uppers)
@@ -384,10 +406,10 @@ def _resolve_plan(design, templates):
                 # the footprint cannot grow any further; the storey's pieces
                 # that do not fit are recorded when it is laid out
                 break
-            w, h = min(CAP[0], w + 1), min(CAP[1], h + 1)
+            w, h = step(w, h, needs)
             continue
         if w < CAP[0] or h < CAP[1]:
-            w, h = min(CAP[0], w + 1), min(CAP[1], h + 1)
+            w, h = step(w, h, needs)
             continue
         # at the cap: split the worst-fitting room before dropping its pieces
         bad = [n for n in _offending_rooms(resolved, w, h, needs)

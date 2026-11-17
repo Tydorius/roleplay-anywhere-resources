@@ -130,18 +130,18 @@ def _lightly_built(z, tmap):
         and not blocks and len(loose) <= 1
 
 
-def _lone_widest(design, tmap):
-    """The least width the packer will ever need for one lone building:
-    it tries the street-facing orientation first, and the resolved
-    footprint depends on the entrance side (it picks the strip
-    direction), so the smallest of the facing variants is the one it
-    places whenever it fits."""
+def _lone_variants(design, tmap):
+    """The building's resolved footprint in each entrance orientation,
+    least first: the packer tries the street-facing orientation first and
+    the resolved footprint depends on the entrance side (it picks the strip
+    direction), so the least variant is the placement it takes whenever it
+    fits."""
     from .layout_building import building_footprint
     fps = [building_footprint(design, tmap)]
     fps += [building_footprint(
                 dataclasses.replace(design, entrance_side=s), tmap)
             for s in SIDES]
-    return min(max(fp) for fp in fps)
+    return sorted(set(fps), key=lambda f: (f[0] * f[1], max(f), f))
 
 
 def _zone_fit(z, tmap):
@@ -149,10 +149,11 @@ def _zone_fit(z, tmap):
     buildings facing across the street, the fuller side's row along it,
     and (for a settlement grid) the side streets' bite out of the street's
     length. A zone ringing a green is sized as the green and its ring
-    instead. A zone of nothing but compound blocks is sized by the blocks
-    themselves: each places whole beside one street at its real footprint
-    — the row's front strip and the spine's corridor and wings included —
-    so its fit is exact, not an estimate."""
+    instead, and a lone loose building by its one placement. A zone of
+    nothing but compound blocks is sized by the blocks themselves: each
+    places whole beside one street at its real footprint — the row's front
+    strip and the spine's corridor and wings included — so its fit is
+    exact, not an estimate."""
     from .layout_zone import (PATH_WIDTH, YARD_DEPTH, FIELDS_FIT_BUMP,
                               lot_gap, lot_spacing, side_street_count)
     loose, blocks = _loose_blocks(z, tmap)
@@ -161,6 +162,15 @@ def _zone_fit(z, tmap):
     gap = sum(lot_gap(z)) / 2.0   # the gaps the packer really leaves
     if z.arrangement == "around_green" and fps:
         return _ring_fit(z, fps)
+    if _lightly_built(z, tmap) and loose:
+        # a lone building's fit is its one placement: its least variant
+        # beside its street with its lot ring. The frontage pairs, street
+        # length and lot gaps below are a packing's overhead, which one
+        # building standing loose never pays — sized by them the zone could
+        # not shrink with its building
+        fw, fh = _lone_variants(z.buildings[0], tmap)[0]
+        cross, along = fw + PATH_WIDTH + 2, fh + 2
+        return cross * along, cross, along
     if blocks and not loose:
         cross = 4 + spacing + PATH_WIDTH + max(w for (w, _h) in blocks)
         along = 4 + PATH_WIDTH + sum(h for (_w, h) in blocks) \
@@ -228,14 +238,13 @@ def _zone_mins(z, tmap):
     if loose:
         widest = max(max(f) for f in loose)
         # lot spacing only ever separates two lots, and a lone building
-        # places whole beside its street with just its lot ring and the
-        # inner margin besides — the packer tries the street-facing
-        # orientation first, so the least of its variants is the width
-        # it needs
+        # places whole beside its street — its least variant with its lot
+        # ring and the street on its front axis, the same placement its
+        # fit measures, so the floor never outlives the fit
         sp = lot_spacing(z) if len(loose) > 1 else 0
         if _lightly_built(z, tmap):
-            base = max(base, _lone_widest(z.buildings[0], tmap)
-                       + PATH_WIDTH + 3)
+            fw, fh = _lone_variants(z.buildings[0], tmap)[0]
+            base = max(base, fw + PATH_WIDTH + 2, fh + 2)
         else:
             base = max(base, widest + sp + PATH_WIDTH + 4)
         if not blocks and not _lightly_built(z, tmap):
@@ -392,7 +401,21 @@ def layout_map(plan, rng, extensions=(), weight_scale=None):
             break
         for name in lost:
             mw, mh = measured[name]
-            size = (mw + max(3, mw // 10), mh + max(3, mh // 10))
+            # grow toward the shape the content fit asks for: the axis
+            # below its fit's own dimension takes the step, clamped at the
+            # fit (the packing the fit describes is what the layout wants;
+            # scaling both axes instead drags the long one past its content
+            # and the ground reads empty). Once both axes are at their fit,
+            # today's growth on both resumes
+            _fa, fcross, falong = fit_of[name]
+            nw = min(mw + max(3, mw // 10), max(mw, round(fcross))) \
+                if mw < fcross else mw
+            nh = min(mh + max(3, mh // 10), max(mh, round(falong))) \
+                if mh < falong else mh
+            if (nw, nh) == (mw, mh):
+                nw = mw + max(3, mw // 10)
+                nh = mh + max(3, mh // 10)
+            size = (nw, nh)
             measured[name] = mins[name] = size
             weights[name] = size[0] * size[1]
             for caps in (exact, elastic):
@@ -480,7 +503,9 @@ def _place_centred(plan, m, weights, mins, aspects, rng, fits=None, margin=2, gu
     least length a zone's segment must run along its band — a fields zone's
     plots beside its farmstead. ``elastic`` maps zones (farmland) to their measured size: they
     take spare band length up to ELASTIC_STRETCH of it, their plots scaling
-    with the ground."""
+    with the ground. The bands that run between the other two slide toward
+    their margins until the span they share holds every perpendicular band's
+    floor, a wrap's far piece included."""
     fits = fits or {}
     exact = exact or {}
     fit_of = fit_of or {}
@@ -686,7 +711,13 @@ def _place_centred(plan, m, weights, mins, aspects, rng, fits=None, margin=2, gu
                 wild = [i for i in band_is
                         if all(n not in built for n in
                                (sides[side_lo] if i == lo_i else sides[side_hi]))]
-                takers = wild or band_is
+                # a band of only measured zones takes none: they place
+                # verbatim, so cross-axis slack buys them nothing (their
+                # stacker caps their length the same way) and the cells stay
+                # uncut map margin
+                takers = [i for i in (wild or band_is)
+                          if any(n not in exact for n in
+                                 (sides[side_lo] if i == lo_i else sides[side_hi]))]
                 total = sum(sizes[i] for i in takers) or 1
                 give = [int(surplus * sizes[i] // total) for i in takers]
                 for i, g in zip(takers, give):
@@ -714,8 +745,55 @@ def _place_centred(plan, m, weights, mins, aspects, rng, fits=None, margin=2, gu
             ranges[side_hi] = (pos, pos + d_hi - 1)
         return ranges
 
+    def band_floor(side):
+        """The least length the side's band needs along its run: its members'
+        floors — a wrap's far piece at the open-land minimum — and the
+        gutters between them, the same floors _stack_band cuts to."""
+        names = list(sides[side])
+        names += [n for n, (v, h) in wraps.items()
+                  if side in (v, h) and n not in names]
+        if not names:
+            return 0
+        mi = 1 if side in ("west", "east") else 0
+        total = gut * (len(names) - 1)
+        for n in names:
+            if is_extra(side, n):
+                total += MIN_ZONE_SIDE
+            else:
+                total += max(mins[n][mi], along_floor.get(n, 0), MIN_ZONE_SIDE)
+        return total
+
+    def loosen(ranges, span, lo, hi, perp):
+        """The perpendicular bands (``perp``) run between the ``lo``/``hi``
+        bands, so their floor must fit the span those two leave. A wrap's
+        far piece joined its band after content_size sized the grid, so its
+        floor and gutter can be missing from that span while the grid holds
+        the cells for them as slack past the last band — where no
+        perpendicular band can ever reach. The bands slide toward their
+        margins until the span fits the floor; a centre capped at its
+        measured size is never squeezed for it."""
+        need = max([band_floor(s) for s in perp if sides[s]] + [0])
+        x0 = ranges[lo][1] + 1 + gut if ranges[lo] else margin
+        x1 = ranges[hi][0] - 1 - gut if ranges[hi] else span - 1 - margin
+        if not need or x1 < x0 or x1 - x0 + 1 >= need:
+            return ranges
+        out = dict(ranges)
+        short = need - (x1 - x0 + 1)
+        if out[hi]:
+            give = min(short, (span - 1 - margin) - out[hi][1])
+            out[hi] = (out[hi][0] + give, out[hi][1] + give)
+            short -= give
+        if short > 0 and out[lo]:
+            give = min(short, out[lo][0] - margin)
+            out[lo] = (out[lo][0] - give, out[lo][1] - give)
+        return out
+
     xr = axis("west", "east", W, cap_x)
     yr = axis("south", "north", H, cap_y)
+    if vertical_full:
+        xr = loosen(xr, W, "west", "east", ("north", "south"))
+    else:
+        yr = loosen(yr, H, "south", "north", ("west", "east"))
     bands = _ring_bands(xr, yr, margin, gut, W, H, vertical_full)
 
     # ---- the settlement group partitions the central block

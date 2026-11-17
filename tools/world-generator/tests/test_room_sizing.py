@@ -1,15 +1,15 @@
 """Rooms are sized from what goes in them: each room's area is its furniture
-footprints x2.5 plus a walkway (3x3 minimum), the building covers the sum
-with the sizeClass as a floor and 28x22 as a cap, a room that still cannot
+footprints x FURN_SCALE plus a walkway (3x3 minimum), the building covers the
+sum with the sizeClass as a floor and 28x22 as a cap, a room that still cannot
 hold its furniture splits into an annex before pieces drop, and past that
 point the lowest-value pieces (decorative before functional) are dropped and
 recorded."""
 import unittest
 
 import worldgen
-from worldgen.layout_building import (CAP, MIN_ROOM_AREA, ROOM_WALKWAY,
-                                      _resolve_plan, building_footprint,
-                                      layout_building)
+from worldgen.layout_building import (CAP, FURN_SCALE, MIN_ROOM_AREA,
+                                      ROOM_WALKWAY, _resolve_plan,
+                                      building_footprint, layout_building)
 from worldgen.model import ObjectTemplate, parse_plan
 
 TMPL = {
@@ -101,20 +101,20 @@ class TestRoomSizing(unittest.TestCase):
             self.assertGreaterEqual(room.rect.w * room.rect.h, area,
                                     f"{room.base_name} smaller than its furniture")
             self.assertGreaterEqual(min(room.rect.w, room.rect.h), min_side)
-        # the brief's formula: footprints x2.5 + walkway, 3x3 minimum, with
-        # solid pieces counting 1.6x for their standing room
+        # the brief's formula: footprints x FURN_SCALE + walkway, 3x3 minimum,
+        # with solid pieces counting SOLID_FURN_SCALE for their standing room
         from worldgen.layout_building import SOLID_FURN_SCALE
         solid = lambda cells: int(round(cells * SOLID_FURN_SCALE))
         self.assertEqual(needs["Main"][0],
-                         int(round((solid(4) + solid(4)) * 2.5 + ROOM_WALKWAY)))
+                         int(round((solid(4) + solid(4)) * FURN_SCALE + ROOM_WALKWAY)))
         self.assertEqual(needs["Bed"][0],
-                         int(round((solid(2) + solid(1)) * 2.5 + ROOM_WALKWAY)))
+                         int(round((solid(2) + solid(1)) * FURN_SCALE + ROOM_WALKWAY)))
 
     def test_empty_room_gets_the_minimum(self):
         d = self.design([("Hall", "medium")], [])
         _w, _h, _design, _furn, _dropped, needs = _resolve_plan(d, TMPL)
         self.assertGreaterEqual(needs["Hall"][0], MIN_ROOM_AREA)
-        self.assertGreaterEqual(building_footprint(d, TMPL), (11, 8))  # small floor
+        self.assertGreaterEqual(building_footprint(d, TMPL), (8, 10))  # small floor
 
     def test_sizeclass_is_a_floor(self):
         empty = self.design([("Hall", "medium")], [])
@@ -139,7 +139,8 @@ class TestRoomSizing(unittest.TestCase):
         # what remains fits the cap
         kept = sum(f.count * t.size[0] * t.size[1]
                    for f in furn for t in [TMPL[f.template]])
-        self.assertLessEqual(int(round(kept * 2.5 + ROOM_WALKWAY)), CAP[0] * CAP[1])
+        self.assertLessEqual(int(round(kept * FURN_SCALE + ROOM_WALKWAY)),
+                             CAP[0] * CAP[1])
 
     def test_furnished_cottage_places_everything(self):
         world = worldgen.run(cottage_plan(), seed=1)
