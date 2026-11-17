@@ -499,15 +499,20 @@ def units_per_storey(design):
 
 def _unit_size(design, templates):
     """(w, h) of one unit copy, with room for a bed per resident on top of its
-    own furniture: a copy turned to face the corridor can stack its rooms
-    where the plan sized them side by side, and that slack keeps a bedroom
-    deep enough for its bed."""
+    own furniture. The copy is stamped turned to face the corridor — east or
+    west beside a south/north spine, north or south beside an east/west one —
+    so the plan is sized in that orientation: a footprint that fits the
+    design's own entrance side stacks the rooms along one axis, and the turned
+    split runs side by side along the other, where the same widths can starve
+    the copy's far room to a sliver no door can sit on."""
     unit = design.units
     furn = list(unit.design.furniture)
     if unit.residents and _sleep_name(templates):
         furn.append(FurniturePlan(template=_sleep_name(templates),
                                   room=_bed_room(unit.design), count=unit.residents))
-    return _resolve_plan(dataclasses.replace(unit.design, furniture=furn), templates)[:2]
+    facing = "east" if design.entrance_side in ("south", "north") else "north"
+    return _resolve_plan(dataclasses.replace(unit.design, entrance_side=facing,
+                                             furniture=furn), templates)[:2]
 
 
 def units_footprint(design, templates):
