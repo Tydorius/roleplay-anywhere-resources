@@ -18,7 +18,8 @@
           {"name": "Cellar", "purpose": "cellar", "share": "small"}
         ],
         "connections": [],
-        "stairRoom": "Kitchen"
+        "stairRoom": "Kitchen",
+        "bulkhead": true
       },
       "entrance": {"wing": "inn.front"}
     },

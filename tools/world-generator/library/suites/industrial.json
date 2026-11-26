@@ -439,8 +439,9 @@
           {"name": "Preserving cellar", "purpose": "preserving_cellar", "share": "small"}
         ],
         "connections": [],
-        "stairRoom": "Kitchen"
+        "entry": "bulkhead"
       },
+      "yard": {"kind": "farmyard", "side": "back"},
       "entrance": {"room": "Parlour"}
     }
   ]
