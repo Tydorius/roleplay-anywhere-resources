@@ -248,11 +248,16 @@ class UpperStorey:
 class Basement:
     """One below-ground storey of a building (floors extension): the rooms
     the cellar holds, how they connect, any furniture lines, and the ground
-    room its stairs rise from."""
+    room its stairs rise from. ``entry`` "bulkhead" replaces the inside stair
+    with an outside one — the stair pair joins the building's yard or
+    courtyard, a hatch covers the ground end — and ``bulkhead`` adds that
+    outside entry beside the inside stair instead (two entries, one cellar)."""
     rooms: list = field(default_factory=list)          # [RoomSpec]
     connections: list = field(default_factory=list)    # [[roomA, roomB]]
     furniture: list = field(default_factory=list)      # [FurniturePlan]
     stair_room: str = ""                               # ground room the stairs rise from
+    entry: str = "stair"                               # stair|bulkhead
+    bulkhead: bool = False                             # a second, outside entry
 
 
 @dataclass
@@ -712,13 +717,18 @@ def _free_room_name(name, busy):
 def _parse_basement(g):
     """Basement from a design's "basement" entry, or None when it has none.
     Parsed like one more storey of rooms; the stair room names a ground
-    room, not a room of the cellar."""
+    room, not a room of the cellar. ``entry: "bulkhead"`` trades the inside
+    stair for an outside one; ``bulkhead: true`` keeps the stair and adds
+    the outside entry too."""
     base = g.get("basement")
     if not isinstance(base, dict):
         return None
     rooms = [_parse_roomspec(r) for r in base.get("rooms", []) if isinstance(r, dict)]
     if not rooms:
         return None
+    entry = base.get("entry") or "stair"
+    if entry not in ("stair", "bulkhead"):
+        entry = "stair"
     return Basement(
         rooms=rooms,
         connections=[list(c) for c in base.get("connections", [])],
@@ -726,7 +736,9 @@ def _parse_basement(g):
                                  count=int(f.get("count", 1)), hint=f.get("hint", ""),
                                  loot_pool=f.get("lootPool", "") or "")
                    for f in base.get("furniture", []) if isinstance(f, dict)],
-        stair_room=base.get("stairRoom", "") or "")
+        stair_room=base.get("stairRoom", "") or "",
+        entry=entry,
+        bulkhead=bool(base.get("bulkhead")))
 
 
 def _parse_upper(specs, storeys, ground_rooms):
@@ -788,12 +800,30 @@ def _parse_upper(specs, storeys, ground_rooms):
     return out
 
 
+def _wants_outside_entry(g):
+    """Whether a design's basement declares an entry through the building's
+    own outdoor room — a bulkhead in place of the inside stair, or one added
+    beside it (design 8.4's outside entries)."""
+    base = g.get("basement") if isinstance(g, dict) else None
+    if not isinstance(base, dict):
+        return False
+    return base.get("entry") == "bulkhead" or bool(base.get("bulkhead"))
+
+
 def _parse_building(d, designs):
     name = _require(d, "name", "building")
+    g = designs.get(name)
     yard = None
     if d.get("yard"):
         yard = YardSpec(kind=d["yard"].get("kind", "yard"), side=d["yard"].get("side", "back"))
-    g = designs.get(name)
+    elif _wants_outside_entry(g):
+        # a cellar entered through a bulkhead needs the building's own
+        # outdoor room: a suite's declared yard stands in when the plan
+        # itself gave the building none (its kind and side only — a P3
+        # yard block holds props, never a placement)
+        y = g.get("yard")
+        if isinstance(y, dict) and (y.get("kind") or y.get("side")):
+            yard = YardSpec(kind=y.get("kind", "yard"), side=y.get("side", "back"))
     if g is None:
         # a P1 building with no P3 design: one room, no connections
         g = {"rooms": [{"name": "Hall", "share": "medium", "purpose": d.get("purpose", "")}],

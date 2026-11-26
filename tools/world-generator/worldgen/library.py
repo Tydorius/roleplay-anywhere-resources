@@ -545,6 +545,19 @@ def _check_suite(lib, s, err, warn):
                     err(f"{bwhere}: connection {c} names a missing room")
             if base.get("stairRoom") and base.get("stairRoom") not in names:
                 err(f"{bwhere}: stairRoom {base.get('stairRoom')!r} names no ground room")
+            if base.get("entry") not in (None, "stair", "bulkhead"):
+                err(f"{bwhere}: entry must be \"stair\" or \"bulkhead\"")
+            if base.get("bulkhead") not in (None, True, False):
+                err(f"{bwhere}: bulkhead must be true or false")
+            if (base.get("entry") == "bulkhead" or base.get("bulkhead")) \
+                    and not isinstance(s.get("yard"), dict):
+                warn(f"{bwhere}: an entry through a bulkhead needs the suite's "
+                     f"yard; without one the cellar keeps an inside stair")
+    y = s.get("yard")
+    if y is not None and (not isinstance(y, dict)
+                          or y.get("side") not in (None, "front", "back", "left", "right")):
+        err(f"{where}: yard must be null or {{\"kind\", \"side\"}} "
+            f"(side front, back, left or right)")
     sleeps = [x for x in rooms if lib.family_of(x.get("purpose")) in SLEEP_FAMILIES]
     if r[1] > 0 and not sleeps:
         err(f"{where}: {r[1]} residents but no room to sleep in")
@@ -797,6 +810,14 @@ def _check_building(lib, b, err, warn):
                 # a stair room no wing names resolves by family at build time
                 warn(f"{bwhere}: stairRoom {base['stairRoom']!r} is not a wing "
                      f"room; the kitchen or great room it hangs off is picked")
+            if base.get("entry") not in (None, "stair", "bulkhead"):
+                err(f"{bwhere}: entry must be \"stair\" or \"bulkhead\"")
+            if base.get("bulkhead") not in (None, True, False):
+                err(f"{bwhere}: bulkhead must be true or false")
+            if (base.get("entry") == "bulkhead" or base.get("bulkhead")) \
+                    and not outdoor:
+                warn(f"{bwhere}: an entry through a bulkhead needs the recipe's "
+                     f"courtyard; without one the cellar keeps its inside stair")
 
 
 def check_buildings(lib, err, warn):
