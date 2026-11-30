@@ -1131,6 +1131,17 @@
    "physical": "Top-down view of a pell: a thick round mid-brown elm post set in a limestone base, the top chewed with sword cuts.",
    "reviewed": true
   },
+  "hatch.cellar": {
+   "template": "Beech cellar hatch [hatch.cellar]",
+   "tier": "modest",
+   "condition": "kept",
+   "materials": {
+    "doors": "beech",
+    "hinge": "copper"
+   },
+   "physical": "Top-down view of a cellar hatch: a slanted light brown beech flap filling the cell, ruddy copper hinges down one side, a rope loop at the lower edge and a stone step peeking out beneath.",
+   "reviewed": true
+  },
   "hearth.brazier": {
    "template": "Wrought iron brazier [hearth.brazier]",
    "tier": "modest",
