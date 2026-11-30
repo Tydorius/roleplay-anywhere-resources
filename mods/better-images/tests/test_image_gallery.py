@@ -2,13 +2,15 @@
 
     python -m unittest discover -s mods/better-images/tests
 """
-import json, sys, tempfile, threading, unittest, urllib.error, urllib.request
+import json, shutil, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request
 from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import image_gallery as ig  # noqa: E402
+
+BACKFILL = Path(__file__).resolve().parent.parent / "backfill_media_names.py"
 
 SCENARIO = {
     "name": "Test",
@@ -229,6 +231,8 @@ class Variations(unittest.TestCase):
         self.assertEqual((self.ws / "media" / "npc_alys" / "npc_alys-portrait.webp").read_bytes(), webp)
         self.assertNotIn("P", ig.JOBS)
         self.assertEqual(ig.load_state(), {"P"})
+        self.assertEqual(json.loads((self.ws / "media-names.json").read_text("utf-8")),
+                         {"npc_alys": "Alys"})  # the keep also records the template's name
 
 
 class SubmitGuard(unittest.TestCase):
@@ -405,6 +409,123 @@ class BatchSize(unittest.TestCase):
 
     def test_variations_are_clamped(self):
         self.assertEqual([ig.variations(v) for v in (0, 3, 9, "x", None)], [1, 3, 8, 1, 1])
+
+
+# ------------------------------------------------- media names: kept images survive a regen
+class MediaNames(unittest.TestCase):
+    """A keep also records the template's name (media-names.json beside scenario.json), and a
+    reload matches kept media to the current templates through it: a regen re-issues the ids,
+    the names survive."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        (self.dir / "scenario.json").write_text(json.dumps(SCENARIO), "utf-8")
+        self.src = {"id": "work/x", "dir": self.dir, "data": self.dir / "scenario.json"}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def keep(self, iid, kind="sprite"):
+        (self.dir / "media" / iid).mkdir(parents=True)
+        (self.dir / "media" / iid / f"{iid}-{kind}.webp").write_bytes(b"RIFF")
+        ig.record_media_name(self.src, iid)
+
+    def regen(self):
+        """The workspace rebuilt: Bed's template comes back under a fresh id, name unchanged."""
+        scenario = json.loads((self.dir / "scenario.json").read_text("utf-8"))
+        scenario["objectTemplates"][0]["id"] = "otpl_bed2"
+        (self.dir / "scenario.json").write_text(json.dumps(scenario), "utf-8")
+
+    def items(self):
+        return {i["id"]: i for i in ig.list_items(self.src)["items"]}
+
+    def test_a_regen_rematches_kept_media_by_name_and_drops_the_orphan(self):
+        self.keep("otpl_bed")
+        self.regen()
+        items = self.items()
+        self.assertNotIn("otpl_bed", items)                  # merged, not listed twice
+        bed = items["otpl_bed2"]
+        self.assertEqual((bed["name"], bed["known"]), ("Bed", True))
+        self.assertEqual(bed["file"], "otpl_bed-sprite.webp")
+        self.assertEqual(bed["mtime"],
+                         int((self.dir / "media" / "otpl_bed" / "otpl_bed-sprite.webp").stat().st_mtime))
+        self.assertEqual(json.loads((self.dir / "media-names.json").read_text("utf-8")),
+                         {"otpl_bed": "Bed"})
+
+    def test_a_folder_no_snapshot_names_stays_an_orphan(self):
+        (self.dir / "media" / "otpl_ghost").mkdir(parents=True)
+        (self.dir / "media" / "otpl_ghost" / "otpl_ghost-sprite.webp").write_bytes(b"RIFF")
+        ghost = self.items()["otpl_ghost"]
+        self.assertEqual((ghost["name"], ghost["known"], ghost["kind"], ghost["file"]),
+                         ("otpl_ghost", False, "sprite", "otpl_ghost-sprite.webp"))
+        self.assertIsNone(ig.load_media_names(self.src).get("otpl_ghost"))  # nothing to record
+
+    def test_sidecar_entries_survive_a_reload(self):
+        # the sidecar is read back and added to, never rebuilt from the current scenario
+        self.keep("otpl_bed")
+        self.regen()
+        (self.dir / "media" / "otpl_bike").mkdir(parents=True)
+        (self.dir / "media" / "otpl_bike" / "otpl_bike-sprite.webp").write_bytes(b"RIFF")
+        self.items()
+        saved = json.loads((self.dir / "media-names.json").read_text("utf-8"))
+        self.assertEqual(saved.get("otpl_bed"), "Bed")       # the keep-time entry, gone from the scenario, survives
+        self.assertEqual(saved.get("otpl_bike"), "Bicycle")  # the reload added only what was missing
+        self.assertEqual(set(saved), {"otpl_bed", "otpl_bike"})
+
+    def test_a_save_never_gets_a_sidecar(self):
+        # a save folder must stay clean: the gallery picks its scenario file by newest .json
+        src = {"id": "saves/x", "dir": self.dir, "data": self.dir / "scenario.json"}
+        (self.dir / "media" / "otpl_bed").mkdir(parents=True)
+        (self.dir / "media" / "otpl_bed" / "otpl_bed-sprite.webp").write_bytes(b"RIFF")
+        ig.record_media_name(src, "otpl_bed")
+        self.assertFalse((self.dir / "media-names.json").exists())
+
+
+class BackfillScript(unittest.TestCase):
+    """backfill_media_names.py on a copy of the real Library-Art-Modern workspace (scenario.json,
+    its snapshots and a few of its media folders): the media the regens orphaned get their
+    current template's name back from the snapshots on disk."""
+
+    FIXTURE = Path(__file__).resolve().parent / "fixtures" / "Library-Art-Modern"
+
+    def setUp(self):
+        if not self.FIXTURE.is_dir():
+            self.skipTest("no Library-Art-Modern fixture")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ws = Path(self.tmp.name) / "Library-Art-Modern"
+        shutil.copytree(self.FIXTURE, self.ws)               # the fixture itself is only ever read
+        self.src = {"id": "work/x", "dir": self.ws, "data": self.ws / "scenario.json"}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_resolves_what_any_snapshot_names(self):
+        media = {p.name for p in (self.ws / "media").iterdir() if p.is_dir()}
+        snaps = sorted(self.ws.glob("scenario.json.bak*"), key=lambda p: (p.stat().st_mtime, p.name))
+        snap_ids = set()
+        for p in (*snaps, self.ws / "scenario.json"):
+            snap_ids |= set(ig.snapshot_names(p))
+        expected = len(media & snap_ids)
+        out = subprocess.run([sys.executable, str(BACKFILL), "--work", str(self.tmp.name)],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn(f"Library-Art-Modern: {expected} media folder(s) resolved", out)
+        names = ig.load_media_names(self.src)
+        self.assertEqual(set(names), media & snap_ids)
+        # the pre-regen media resolve to names the current templates still carry, and the load
+        # merges them: the current card gets the file, no orphan card is listed for the old id
+        current = set(ig.snapshot_names(self.ws / "scenario.json").values())
+        self.assertEqual({names[i] for i in ("otpl_mw7gbvhc_10_m1d2", "otpl_mw7gbvhc_11_53da",
+                                             "player_mw7gbvhc_dw_sqyc", "otpl_rl14_pen_panel_mod")},
+                         {n for n in names.values() if n in current})
+        items = {i["id"]: i for i in ig.list_items(self.src)["items"]}
+        bed = next(i for i in items.values()
+                   if i["name"] == "Stainless steel intensive-care bed [hospital_bed.intensive]")
+        self.assertEqual(bed["file"], "otpl_mw7gbvhc_10_m1d2-sprite.webp")
+        self.assertNotIn("otpl_mw7gbvhc_10_m1d2", items)
+        for gone in ("otpl_rl14_dairy_parlour_stalls_mod", "otpl_mw7gbvhc_4a_j5gd"):  # removed by the regen
+            self.assertEqual((items[gone]["known"], items[gone]["name"]), (False, gone))
+        self.assertFalse((self.FIXTURE / "media-names.json").exists())
 
 
 if __name__ == "__main__":
