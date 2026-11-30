@@ -13,8 +13,10 @@ Each Regenerate is queued on ComfyUI straight away; the page follows it there (w
 done) and shows the result to keep or discard.
 
 What it writes: media/<id>/<id>-<kind>.webp in the New Game staging area or a save, the same file
-the game writes, plus a copy of the image it replaced in gallery-backups/. The game reads images
-when it loads, so reload the scenario (or the save) to see new ones.
+the game writes, plus a copy of the image it replaced in gallery-backups/. Workspaces also get a
+media-names.json beside their scenario.json (media folder id -> template name at keep time), so
+kept images still match after a regen re-issues the template ids. The game reads images when it
+loads, so reload the scenario (or the save) to see new ones.
 """
 import argparse, base64, io, json, os, random, re, shutil, sys, threading, time, urllib.error, zipfile
 import urllib.parse, urllib.request, uuid, webbrowser
@@ -239,6 +241,91 @@ def export_zip(src):
 
 
 # ---------------------------------------------------------------- what needs an image
+def disk_media(src):
+    """media folder id -> (kind, path): the image file each media folder holds."""
+    on_disk = {}
+    media = src["dir"] / "media"
+    if media.is_dir():
+        for d in media.iterdir():
+            if d.is_dir():
+                for f in d.iterdir():
+                    m = IMAGE_RE.match(f.name)
+                    if m and m["id"] == d.name:
+                        on_disk[d.name] = (m["kind"], f)
+    return on_disk
+
+
+def media_names_path(src):
+    return src["dir"] / "media-names.json"
+
+
+def load_media_names(src):
+    """The sidecar beside scenario.json: media folder id -> template name at keep time."""
+    try:
+        d = json.loads(media_names_path(src).read_text("utf-8"))
+    except (ValueError, OSError):
+        return {}
+    return {str(k): str(v) for k, v in d.items()} if isinstance(d, dict) else {}
+
+
+def save_media_names(src, names):
+    media_names_path(src).write_text(json.dumps(names, indent=2, sort_keys=True) + "\n", "utf-8")
+
+
+def snapshot_names(path):
+    """id -> template name for one scenario file (a regen snapshot or the current one)."""
+    try:
+        things = {}
+        index_things(json.loads(path.read_text("utf-8")), things)
+    except (ValueError, OSError):
+        return {}
+    return {i: str(o.get("name") or i) for i, o in things.items()}
+
+
+def backfill_media_names(src, things, on_disk):
+    """The sidecar names for the media folders on disk, backfilling the ones it lacks from the
+    scenario snapshots in the workspace (scenario.json.bak*, oldest to newest, then the current
+    scenario) and writing the resolutions into it. A regen re-issues template ids, but a
+    template's name is stable, so the name is what still matches the current scenario. Existing
+    sidecar entries are kept as they are, and only workspaces are written, never saves.
+    Returns the names and how many folders were resolved."""
+    names = load_media_names(src)
+    missing = sorted(i for i in on_disk if i not in names)
+    if not missing:
+        return names, 0
+    known = {}
+    baks = sorted((p for p in src["dir"].glob("scenario.json.bak*") if p.is_file()),
+                  key=lambda p: (p.stat().st_mtime, p.name))
+    for p in baks:
+        known.update(snapshot_names(p))
+    known.update({i: str(o.get("name") or i) for i, o in things.items()})
+    add = {i: known[i] for i in missing if i in known}
+    if add and str(src.get("id") or "").startswith("work/"):
+        names.update(add)
+        save_media_names(src, names)
+    return names, len(add)
+
+
+def record_media_name(src, iid):
+    """A keep also writes the template's name into the workspace sidecar, so the image still
+    matches after a regen re-issues the template ids (see backfill_media_names)."""
+    if not str(src.get("id") or "").startswith("work/") or not src.get("data"):
+        return
+    try:
+        things = {}
+        index_things(json.loads(src["data"].read_text("utf-8")), things)
+    except (ValueError, OSError):
+        return
+    o = things.get(iid)
+    if not o:
+        return
+    names = load_media_names(src)
+    name = str(o.get("name") or iid)
+    if names.get(iid) != name:
+        names[iid] = name
+        save_media_names(src, names)
+
+
 def index_things(o, out):
     if isinstance(o, dict):
         i = o.get("id")
@@ -281,28 +368,37 @@ def list_items(src):
     data = json.loads(src["data"].read_text("utf-8")) if src["data"] else {}
     things = {}
     index_things(data, things)
-    media = src["dir"] / "media"
-    on_disk = {}
-    if media.is_dir():
-        for d in media.iterdir():
-            if d.is_dir():
-                for f in d.iterdir():
-                    m = IMAGE_RE.match(f.name)
-                    if m and m["id"] == d.name:
-                        on_disk[d.name] = (m["kind"], f)
+    on_disk = disk_media(src)
+    # Media is filed under the template id of its keep, and a regen re-issues ids, so folders the
+    # sidecar lacks get their template's name backfilled from the snapshots on disk; the current
+    # templates then match their media by id first and by that name otherwise.
+    names, _ = backfill_media_names(src, things, on_disk)
+    files = {i: on_disk[i] for i in things if i in on_disk}
+    free = sorted(i for i in things if i not in files)
+    loose = {}  # media folders no current template claims: still listed, named by their id
+    for fid in sorted(set(on_disk) - set(files)):
+        want, disk = names.get(fid), on_disk[fid]
+        hit = next((i for i in free if want and things[i].get("name") == want
+                    and disk[0] == PREFIX_KIND[i.split("_")[0]]), None)
+        if hit is None:
+            loose[fid] = disk
+        else:
+            files[hit] = disk
+            free.remove(hit)
     sizes = {t["id"]: t.get("size") for t in data.get("objectTemplates", []) if isinstance(t, dict)}
     fmt = ((data.get("imageSettings") or {}).get("promptFormat") or "").strip()
     for i, o in list(things.items()):
         # Drawn without an image of their own: NPCs spawned from a template (the template's portrait
         # is used) and doors. Listed only if an old image is still on disk.
-        if i not in on_disk and (str(o.get("templateId") or "").startswith(NPC_TEMPLATE_PREFIXES)
-                                 or (i.startswith("otpl_") and o.get("door"))):
+        if i not in files and (str(o.get("templateId") or "").startswith(NPC_TEMPLATE_PREFIXES)
+                               or (i.startswith("otpl_") and o.get("door"))):
             del things[i]
     items = []
-    for i in sorted(set(things) | set(on_disk)):
+    for i in sorted(set(things) | set(loose)):
         o = things.get(i, {})
-        kind = on_disk[i][0] if i in on_disk else PREFIX_KIND[i.split("_")[0]]
-        f = on_disk.get(i, (None, None))[1]
+        disk = files.get(i) or loose.get(i)
+        kind = disk[0] if disk else PREFIX_KIND[i.split("_")[0]]
+        f = disk[1] if disk else None
         size = sizes.get(i) or o.get("size") or [1, 1]
         items.append({
             "id": i, "kind": kind, "name": o.get("name") or i, "desc": describe(kind, o),
@@ -839,6 +935,7 @@ class Handler(BaseHTTPRequestHandler):
                     if data is not None:
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(data)
+                        record_media_name(src, iid)
                     elif path.parent.is_dir() and not any(path.parent.iterdir()):
                         path.parent.rmdir()
                 return self.send(200, {"ok": True, "backup": str(backup) if backup else None})
