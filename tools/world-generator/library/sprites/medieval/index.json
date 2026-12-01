@@ -121,7 +121,7 @@
    "reviewed": true
   },
   "bath.stave_tub": {
-   "template": "Elm stave tub [bath.stave_tub]",
+   "template": "Copper stave tub [bath.stave_tub]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
@@ -602,7 +602,7 @@
    "reviewed": true
   },
   "coop.henhouse": {
-   "template": "Woven reed henhouse [coop.henhouse]",
+   "template": "Beech henhouse [coop.henhouse]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
@@ -869,14 +869,14 @@
    "reviewed": true
   },
   "decor.well": {
-   "template": "Sandstone well [decor.well]",
+   "template": "Ash well [decor.well]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
     "roof": "ash",
     "wall": "dressed sandstone"
    },
-   "physical": "Top-down view of a round well: a ring of buff dressed sandstone blocks around a dark round shaft of water, a small pitched honey ash roof over a wooden winch across the middle, a wooden bucket on the rim.",
+   "physical": "Top-down view of a round well, seen from directly above: a large pitched honey ash roof as wide as the well, its two sloped halves meeting at a ridge straight across the middle and covering most of it; a ring of buff dressed sandstone blocks showing round the roof's edges; a wooden bucket on the rim.",
    "reviewed": true
   },
   "desk.plain": {
@@ -977,7 +977,7 @@
    "reviewed": true
   },
   "farm_machine.wagon": {
-   "template": "Covered wagon [farm_machine.wagon]",
+   "template": "Felt wagon [farm_machine.wagon]",
    "tier": "modest",
    "condition": "kept",
    "materials": {

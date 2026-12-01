@@ -1561,14 +1561,14 @@
    "reviewed": true
   },
   "hydroponics.potting_table": {
-   "template": "Terracotta potting bench [hydroponics.potting_table]",
+   "template": "Vitreous china potting bench [hydroponics.potting_table]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
-    "pots": "terracotta",
+    "pots": "vitreous china",
     "top": "pine veneer"
    },
-   "physical": "Top-down view of a potting bench: a honey-stained pine veneer table with a darker rim, heaps of dark soil, small orange terracotta pots of green seedlings, a green watering can and a trowel, more terracotta pots stacked along the top edge.",
+   "physical": "Top-down view of a potting bench: a pale pine veneer table with heaps of dark soil, small white vitreous china pots of green seedlings, a trowel and watering can, stacked pots along the top edge.",
    "reviewed": true
   },
   "hydroponics.tray_rack": {
@@ -1902,11 +1902,11 @@
    "tier": "modest",
    "condition": "kept",
    "materials": {
-    "cluster": "powder-coated steel",
-    "rails": "aluminium",
-    "trough": "powder-coated steel"
+    "cluster": "aluminium",
+    "rails": "powder-coated steel",
+    "trough": "aluminium"
    },
-   "physical": "Top-down view of a milking stall: silver aluminium rails up both long sides, a grey powder-coated steel feed trough across the head end, a black rubber mat floor, a grey powder-coated steel milking cluster hung on an arm at the side.",
+   "physical": "Top-down view of a milking stall: black powder-coated steel rails up both long sides, a silver aluminium feed trough across the head end, a black rubber mat floor, an aluminium milking cluster hung on an arm at the side.",
    "reviewed": true
   },
   "mill.grindstone": {
