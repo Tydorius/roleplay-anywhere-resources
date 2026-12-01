@@ -49,6 +49,8 @@ class Library:
         self.wing_files = {}
         self.buildings = {}     # id -> building recipe (design 8.2)
         self.building_files = {}
+        self.built = {}         # id -> built entry (design 14)
+        self.built_files = {}
         self.load_errors = []
 
     # ---- vocabulary shortcuts
@@ -148,6 +150,20 @@ def load(path=LIB_DIR):
                 continue
             lib.buildings[bid] = b
             lib.building_files[bid] = f
+    for f in _json_files(os.path.join(path, "built")):
+        for b in ((_read(f, e) or {}).get("built") or []):
+            if not isinstance(b, dict):
+                e.append(f"{os.path.basename(f)}: a built entry is not a JSON object")
+                continue
+            bid = b.get("id")
+            if isinstance(bid, str) and bid.startswith("_"):
+                continue
+            if bid in lib.built:
+                lib.dupes.append(f"built id {bid!r} in {os.path.basename(f)} and "
+                                 f"{os.path.basename(lib.built_files[bid])}")
+                continue
+            lib.built[bid] = b
+            lib.built_files[bid] = f
     return lib
 
 
