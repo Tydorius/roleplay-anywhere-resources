@@ -718,14 +718,14 @@
    "reviewed": true
   },
   "console.instruments": {
-   "template": "Varnished pine chart table [console.instruments]",
+   "template": "Stained beech chart table [console.instruments]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
-    "table": "varnished pine",
-    "tools": "brass"
+    "table": "stained beech",
+    "tools": "enamelled iron"
    },
-   "physical": "Top-down view of the chart table: an amber varnished pine table with a spread sea chart, a round brass compass, a round barometer dial and a sextant laid on it, back along the top edge.",
+   "physical": "Top-down view of the chart table: a mid-brown stained beech table with a spread sea chart, a round dark green enamelled iron compass, a round barometer dial and a sextant laid on it, back along the top edge.",
    "reviewed": true
   },
   "console.levers": {
@@ -1083,14 +1083,14 @@
    "reviewed": true
   },
   "decor.well": {
-   "template": "Slate well [decor.well]",
+   "template": "Bentwood well [decor.well]",
    "tier": "modest",
    "condition": "kept",
    "materials": {
     "roof": "bentwood",
     "wall": "slate"
    },
-   "physical": "Top-down view of a round well: a ring of charcoal slate blocks around a dark round shaft of water, a small pitched brown bentwood roof over a wooden winch across the middle, a wooden bucket on the rim.",
+   "physical": "Top-down view of a round well, seen from directly above: a large pitched brown bentwood roof as wide as the well, its two sloped halves meeting at a ridge straight across the middle and covering most of it; a ring of charcoal slate blocks showing round the roof's edges; a wooden bucket on the rim.",
    "reviewed": true
   },
   "desk.plain": {
