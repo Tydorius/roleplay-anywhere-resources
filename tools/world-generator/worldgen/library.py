@@ -893,7 +893,7 @@ def _check_built_room(lib, x, by_id, retired_ids, bound, bound_name, where, err,
     family is the referenced room's and a ``wealth`` tier that room itself
     serves. The oriented rect, or None when the reference or the placement
     is unusable (each already reported)."""
-    from worldgen import fixed_rooms
+    from . import fixed_rooms
     ref = x.get("room")
     room = by_id.get(ref)
     if room is None:
@@ -1209,7 +1209,7 @@ def check_built(lib, err, warn, rooms=None):
     rooms are not read."""
     if not lib.built:
         return
-    from worldgen import fixed_rooms
+    from . import fixed_rooms
     rooms = fixed_rooms.load() if rooms is None else rooms
     by_id = {r.get("id"): r for r in fixed_rooms.active(rooms)}
     retired_ids = {r.get("id") for r in (rooms or [])} - set(by_id)
