@@ -143,11 +143,12 @@ def main(argv=None):
     chk.add_argument("name", help="provider name from providers.json")
     chk.add_argument("--providers", default=None, help="providers.json path (default: repo root)")
     lib = sub.add_parser("library", help="check the room and item libraries and report coverage")
-    lib.add_argument("action", choices=["check", "items", "groups", "rooms"],
+    lib.add_argument("action", choices=["check", "items", "groups", "rooms", "built"],
                      help="check: validate every room library file; "
                           "items: validate every library/items file; "
                           "groups: validate every library/groups file; "
-                          "rooms: validate every library/rooms file")
+                          "rooms: validate every library/rooms file; "
+                          "built: validate every library/built file")
     lib.add_argument("--path", default=None, help="library folder (default: library/)")
     lib.add_argument("--coverage", action="store_true",
                      help="also list room slots that no object can fill, or the "
@@ -195,6 +196,25 @@ def main(argv=None):
             print(f"rooms: {len(rooms)} rooms ({retired} retired, "
                   f"{len(rooms_mod.active(rooms))} active), "
                   f"{len(errors)} error(s)")
+            return 1 if errors else 0
+        if args.action == "built":
+            from worldgen import fixed_rooms as rooms_mod
+            from worldgen import library as library_mod
+            lb = library_mod.load(args.path or library_mod.LIB_DIR)
+            rooms = rooms_mod.load(os.path.join(args.path, "rooms")
+                                   if args.path else None)
+            errors, warnings = [], []
+            library_mod.check_built(lb, errors.append, warnings.append, rooms=rooms)
+            for e in errors:
+                print("ERROR " + e)
+            by_band = {}
+            for entry in lb.built.values():
+                by_band[entry.get("band")] = by_band.get(entry.get("band"), 0) + 1
+            bands = ", ".join(f"{b} {by_band[b]}" for b in lb.bands if by_band.get(b))
+            retired = len([x for x in lb.built.values() if x.get("retired")])
+            print(f"built: {len(lb.built)} entries ({retired} retired"
+                  f"{'; ' + bands if bands else ''}), "
+                  f"{len(errors)} error(s), {len(warnings)} warning(s)")
             return 1 if errors else 0
         from worldgen import library as library_mod
         lb = library_mod.load(args.path or library_mod.LIB_DIR)
