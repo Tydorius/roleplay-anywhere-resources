@@ -696,3 +696,79 @@ wings are references: each names a wing recipe and the side of the shape it stan
 Nothing consumes these files yet: the assembler and the compound machinery take up wing
 recipes in later phases, and until then a building that matches a recipe still lays out as a
 flat suite.
+
+## Built buildings: `built/<band>.json`
+
+A built entry is a whole building frozen as data (design 14): which fixed rooms stand where,
+turned how, which door cells are open, where the stairs sit, the basement and the outdoor
+rooms — one file per band holding `{"built": [...]}`, every cell in the building's own frame
+(origin top-left, `footprint` is `[w, h]`, y grows south; the basement's rooms sit in the
+basement's own frame). At world generation a stamp places the entry as it stands, and the
+assembler becomes an offline authoring tool.
+
+```json
+{
+  "id": "inn.courtyard.medieval.modest.1",
+  "recipe": "inn.courtyard", "band": "medieval", "wealth": "modest",
+  "seed": 7, "source": "freeze", "footprint": [34, 30],
+  "sleeps": {"singles": 4, "couples": 2},
+  "entrance": {"wing": "inn.front", "room": "Taproom", "cell": [16, 29]},
+  "wings": [
+    {"wing": "inn.front", "storeys": [
+      {"rooms": [
+        {"name": "Taproom", "room": "common_room.large.a.roomy.open", "use": "taproom",
+         "at": [0, 18], "turn": 0, "mirror": false},
+        {"name": "Kitchen", "room": "kitchen.medium.a.tight.flush", "use": "kitchen",
+         "at": [0, 26], "turn": 1, "mirror": false, "wealth": "poor"}
+      ],
+       "stairs": {"up": [6, 21]}}]}
+  ],
+  "doors": [
+    {"a": ["inn.front", "Taproom"], "b": ["inn.front", "Kitchen"],
+     "cells": [[12, 24], [13, 24]]}
+  ],
+  "outdoor": [{"name": "Inn yard", "room": "courtyard.large.a.flush", "at": [13, 8], "turn": 1}],
+  "basement": {
+    "entry": "stair", "footprint": [12, 10],
+    "rooms": [{"name": "Cellar", "room": "cellar.small.a.flush", "use": "cellar",
+               "at": [0, 0], "turn": 0, "mirror": false}],
+    "stairs": {"ground": [6, 27], "cellar": [5, 4]},
+    "bulkhead": {"cell": [20, 12]}
+  }
+}
+```
+
+- **Rooms are references, never furniture.** Every `room` names a fixed room from
+  `rooms/<family>.json` (an active one — a retired room is an error); `turn` (0–3) and
+  `mirror` reproduce the orientation the assembler placed it in, `at` is the oriented room's
+  top-left cell, and `use` names the purpose the room serves in this building (its family
+  must be the referenced room's). An optional `wealth` tier overrides the entry's wealth for
+  that one room and must be a tier the room itself serves. Freezing never freezes the
+  objects: each fixed room's pieces keep their group refs, resolved fresh per world, so ten
+  stamped inns still differ in their furniture, materials and wear.
+- **`id`** is `<recipe>.<band>.<wealth>.<tag>`, unique across all files; `seed` is the world
+  seed the entry was frozen from, for reproduction, and `source` is `"freeze"` (the offline
+  freeze tool wrote it) or `"hand"` (a person authored or re-laid it). A `"retired": true`
+  entry stays in its file but no stamp will use it — the data must still check.
+- **`wings`** covers exactly the recipe's wings (by wing id, any order); each carries one
+  `storeys` list as long as the wing recipe's `storeys`. **`stairs`** per storey: the ground
+  storey `up` alone, the top `down` alone, a middle both, a one-storey wing neither.
+- **`doors`** is one flat list for the whole building, intra-wing and cross-wing alike: each
+  pair names two rooms (`["<wing id>", "<room name>"]`) on one storey and the facing cells
+  opened. **`entrance`** is the outside door: the room it opens into and a cell on the
+  footprint's edge. **`sleeps`** is the sum of the placed bedroom rooms' own sleeps — the
+  number a stamp advertises to cover residents.
+- **`outdoor`** rooms are fixed rooms of the outdoor families (courtyard, garden, yard)
+  placed in the open space the wings leave; **`basement`** holds its own footprint, its
+  rooms in its own frame, a `ground` stair cell in the building frame and a `cellar` one in
+  the basement's, and — with `entry: "bulkhead"` — a bulkhead cell inside an outdoor room.
+
+`check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
+of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
+placements inside the footprint, overlap between rooms, the stairs presence rules, the
+sleeps sum and the basement's shape. Geometry past rect math — reachability from the
+entrance, stair alignment on every storey, sealed storeys, the foundation rule — is
+checked later, before a stamp ships.
+
+Nothing fills this folder yet: the freeze tool writes the first entries in a later phase,
+and until then no built entry exists and nothing changes at generation time.
