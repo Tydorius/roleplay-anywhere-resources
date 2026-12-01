@@ -175,8 +175,21 @@ def _floors_checks(world, blocked):
             issues.append(f"{f.region_name}: above region {f.above!r} does not exist")
         elif f.storey == 0:
             # a cellar assembles into the footprint it hangs under and the
-            # closers may leave it smaller — never larger
-            if f.rect.w > above.rect.w or f.rect.h > above.rect.h:
+            # closers may leave it smaller — never larger. A cellar whose
+            # entry is the yard's bulkhead may also run under the yard it
+            # serves: its cap is the building's own lot (the ground the zone
+            # layout reserved for it, never a neighbour's)
+            if getattr(f, "main_is_bulkhead", False):
+                b = next((x for x in world.buildings
+                          if x.layout.design.name == f.building), None)
+                cap = b.lot if b is not None and getattr(b, "lot", None) is not None \
+                    else above.rect
+                if (f.rect.w > max(above.rect.w, cap.w)
+                        or f.rect.h > max(above.rect.h, cap.h)):
+                    issues.append(f"{f.region_name} is {f.rect.w}x{f.rect.h} but sits "
+                                  f"under {f.above} and its own lot at "
+                                  f"{max(above.rect.w, cap.w)}x{max(above.rect.h, cap.h)}")
+            elif f.rect.w > above.rect.w or f.rect.h > above.rect.h:
                 issues.append(f"{f.region_name} is {f.rect.w}x{f.rect.h} but sits "
                               f"under {f.above} at {above.rect.w}x{above.rect.h}")
         elif (f.rect.w, f.rect.h) != (above.rect.w, above.rect.h):
@@ -197,7 +210,10 @@ def _floors_checks(world, blocked):
                           f"another storey; nobody can reach it")
         for label, ref in (("stair down", f.stair_down),
                            ("stair up", f.stair_up),
-                           ("stair below's up stair", f.stair_below_up)):
+                           ("stair below's up stair", f.stair_below_up),
+                           ("outside stair down", getattr(f, "out_down", None)),
+                           ("outside stair up", getattr(f, "out_up", None)),
+                           ("hatch", getattr(f, "hatch", None))):
             if ref is None:
                 continue   # the top storey has no stair up
             t = world.templates.get(ref[0])
@@ -211,8 +227,11 @@ def _floors_checks(world, blocked):
                 issues.append(f"{f.region_name}: its passage template {ref[0]!r} is missing")
             elif t.walkability <= 0:
                 issues.append(f"{f.region_name}: its passage ({ref[0]}) is not walkable")
-        # upper rooms reachable from this storey's stairs
-        starts = [ref[1] for ref in (f.stair_down, f.stair_up) if ref is not None]
+        # upper rooms reachable from this storey's stairs — a cellar with a
+        # second outside entry counts its other cellar stair among them
+        starts = [ref[1] for ref in (f.stair_down, f.stair_up,
+                                     getattr(f, "out_up", None))
+                  if ref is not None]
         if starts:
             seen = flood(world, starts, set(blocked))
             for room in f.layout.rooms:
@@ -223,6 +242,12 @@ def _floors_checks(world, blocked):
         if f.stair_down is not None and f.stair_up is not None \
                 and f.stair_down[1] == f.stair_up[1]:
             issues.append(f"{f.region_name}: its stairs down and up share one cell")
+        # a cellar with a second outside entry: its two cellar stairs are
+        # separate pads, each its own portal edge
+        if f.stair_down is not None and getattr(f, "out_up", None) is not None \
+                and f.stair_down[1] == f.out_up[1]:
+            issues.append(f"{f.region_name}: its inside and bulkhead stairs "
+                          f"share one cell")
     # the 1.0 layout: every floor its own plane, east of the play area
     # (first at the map's width + FLOOR_GAP), FLOOR_GAP cells apart
     from .extensions.floors import FLOOR_GAP

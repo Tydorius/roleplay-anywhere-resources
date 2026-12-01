@@ -296,7 +296,11 @@
             "Stores cellar"
           ]
         ],
-        "stairRoom": "Kitchen"
+        "entry": "bulkhead"
+      },
+      "yard": {
+        "kind": "backyard",
+        "side": "back"
       },
       "entrance": {
         "room": "Living room"
@@ -2095,7 +2099,11 @@
           }
         ],
         "connections": [],
-        "stairRoom": "Kitchen"
+        "entry": "bulkhead"
+      },
+      "yard": {
+        "kind": "farmyard",
+        "side": "back"
       },
       "entrance": {
         "room": "Living room"

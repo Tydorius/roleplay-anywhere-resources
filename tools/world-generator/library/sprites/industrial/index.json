@@ -1511,6 +1511,17 @@
    "physical": "Top-down view of a strongman's bench: a narrow brown cowhide padded bench, an enamelled iron rack at the top with a barbell laid across it, weight plates at both ends of the bar.",
    "reviewed": true
   },
+  "hatch.cellar": {
+   "template": "Stained beech cellar hatch [hatch.cellar]",
+   "tier": "modest",
+   "condition": "kept",
+   "materials": {
+    "doors": "stained beech",
+    "hinge": "sheet steel"
+   },
+   "physical": "Top-down view of a cellar hatch: a slanted chestnut stained beech flap filling the cell, grey sheet steel hinges down one side, a rope loop at the lower edge and a stone step peeking out beneath.",
+   "reviewed": true
+  },
   "hearth.brazier": {
    "template": "Cast iron brazier [hearth.brazier]",
    "tier": "modest",

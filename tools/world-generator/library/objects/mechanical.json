@@ -1,6 +1,54 @@
 {
-  "_readme": "Mechanical equipment for the rooms below ground: furnaces, boilers, water heaters, coal bins, canning stations and preserving shelves. See library/AUTHORING.md.",
+  "_readme": "Mechanical equipment for the rooms below ground: furnaces, boilers, water heaters, coal bins, canning stations and preserving shelves, and the hatches that cover an outside cellar stair. See library/AUTHORING.md.",
   "objects": [
+    {
+      "id": "hatch.cellar",
+      "category": "hatch",
+      "size": [1, 1],
+      "walkability": 1,
+      "forSleep": false,
+      "light": 0,
+      "back": "north",
+      "wealth": ["poor", "modest", "wealthy", "elite"],
+      "bands": ["medieval", "industrial"],
+      "onlyGenres": [],
+      "names": {"*": "cellar hatch"},
+      "parts": {"doors": "wood", "hinge": "metal"},
+      "partsByBand": {},
+      "tags": ["mechanical", "cellar"],
+      "container": false,
+      "lootPool": null,
+      "text": {
+        "description": "{A:condition} slanting {doors} {noun} over the outside cellar stair, its {hinge} hinges greased dark and a rope handle hanging by the hasp.",
+        "physical": "Top-down view of {A:noun}: a slanted {doors.color} {doors} flap filling the cell, {hinge.color} {hinge} hinges down one side, a rope loop at the lower edge and a stone step peeking out beneath."
+      },
+      "aliases": ["cellar door", "root cellar door", "bulkhead door", "cellar flap"],
+      "sources": ["local-replies"]
+    },
+    {
+      "id": "hatch.bulkhead",
+      "category": "hatch",
+      "size": [1, 1],
+      "walkability": 1,
+      "forSleep": false,
+      "light": 0,
+      "back": "north",
+      "wealth": ["poor", "modest", "wealthy", "elite"],
+      "bands": ["modern"],
+      "onlyGenres": [],
+      "names": {"*": "bulkhead"},
+      "parts": {"doors": "metal", "tread": "stone"},
+      "partsByBand": {},
+      "tags": ["mechanical", "cellar"],
+      "container": false,
+      "lootPool": null,
+      "text": {
+        "description": "{A:condition} {doors} {noun} folding back over the areaway steps, its leaves chalked with a house number and the {tread} treads worn hollow in the middle.",
+        "physical": "Top-down view of {A:noun}: a low steel lid filling the cell, {doors.color} {doors} leaves with a recessed pull handle, {tread.color} {tread} treads dropping away at the open end into the areaway."
+      },
+      "aliases": ["bulkhead hatch", "areaway hatch", "basement hatch", "steel cellar door"],
+      "sources": ["local-replies"]
+    },
     {
       "id": "utility.coal_furnace",
       "category": "utility",

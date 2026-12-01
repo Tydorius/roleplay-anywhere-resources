@@ -4,7 +4,14 @@ sealed under the building's footprint, one two-way stair portal joins the
 kitchen to it, its containers stock from the cellar loot pool, --no-basements
 (and a settings file that says false) folds the room back onto the ground
 floor, a world with no cellar rooms anywhere builds byte-identical with the
-switch on, and floors off leaves no cellar, no crash and a summary line."""
+switch on, and floors off leaves no cellar, no crash and a summary line.
+
+Brief rl-27: a cellar may instead open through a bulkhead — the farms'
+preserving cellars and the large house's stores cellar enter from their own
+yard (the hatch above the stair is the portal's pad), the courtyard inn
+keeps its inside stair and adds the delivery hatch, an inside stair keeps
+the footprint cap, and --no-basements takes the entry with the cellar and
+leaves the yard itself alone."""
 import argparse
 import json
 import os
@@ -530,6 +537,448 @@ class TestSwitchOffOtherBands(unittest.TestCase):
                 self.assertTrue(ix <= gx and gx + gw <= ix + iw
                                 and iy <= gy and gy + gh <= iy + ih,
                                 f"{room} did not fold back inside the inn")
+
+
+class TestFarmBulkheadCellar(unittest.TestCase):
+    """Brief rl-27: the mixed farm's preserving cellar — its entry moves
+    outside. The down-stair stands in the farmyard with the cellar hatch
+    above it (the hatch is the portal's pad; the stair rides under), the
+    cellar may run under the yard but never past it, and the yard itself
+    gains nothing but the hatch."""
+
+    YARD = f"{INN} farmyard"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="worldgen-farm-bulkhead-")
+        cls.summary, cls.scn, cls.path = _build(
+            suite_with_cellar("farm.mixed", "industrial",
+                              {"Preserving cellar": PRESERVE_POOL}),
+            cls.tmp)
+        with open(os.path.join(cls.summary["out"], "metrics.json"),
+                  "r", encoding="utf-8") as f:
+            cls.metrics = json.load(f)
+        plain = suite_with_cellar("farm.mixed", "industrial",
+                                  {"Preserving cellar": PRESERVE_POOL})
+        plain["basements"] = False
+        cls.off = _build(plain, cls.tmp)[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _region(self, name):
+        return next(r for r in self.scn["regions"] if r["name"] == name)
+
+    def _objects(self, scn=None):
+        scn = scn or self.scn
+        return [e for e in scn["entities"] if e.get("type") == "object"]
+
+    def _in_yard(self, e, scn=None):
+        return _inside(e, self._yard(scn))
+
+    def _yard(self, scn=None):
+        scn = scn or self.scn
+        return next(r for r in scn["regions"] if r["name"] == self.YARD)
+
+    def test_the_build_is_ok(self):
+        self.assertTrue(self.summary["ok"], self.summary)
+        self.assertEqual(self.summary["validator_errors"], 0, self.summary)
+        self.assertEqual(self.metrics["floors"]["issues"], [])
+
+    def test_the_cellar_is_entered_through_the_yard(self):
+        yard = self._yard()
+        hatch = next(e for e in self._objects()
+                     if self._in_yard(e) and "hatch" in e["name"].lower())
+        up = next(e for e in self._objects()
+                  if e["name"] == f"{INN} stairs up 1")
+        self.assertTrue(_inside(up, self._region(CELLAR)),
+                        "the cellar stair does not sit on the cellar plane")
+        self.assertEqual(hatch["portal"], {"to": up["id"]},
+                         "the hatch does not lead down")
+        self.assertEqual(up["portal"], {"to": hatch["id"]},
+                         "the cellar stair does not lead back up")
+
+    def test_the_yard_keeps_its_outdoor_look(self):
+        yard = self._yard()
+        self.assertEqual(yard["ground"], "dirt",
+                         "the yard took a floor instead of the open ground")
+        in_yard = [e for e in self._objects() if self._in_yard(e)]
+        self.assertEqual([e for e in in_yard if e.get("portal")],
+                         [e for e in in_yard if "hatch" in e["name"].lower()],
+                         "the yard holds a way down besides the hatch")
+
+    def test_the_switch_takes_the_entry_and_the_cellar(self):
+        # the folded cellar rooms reshape the ground floor enough that the
+        # yard's lot may no longer fit its slot — the packer drops it, as
+        # it already would for any building the switch reshuffles; what the
+        # switch must take is the entry (the medieval class below holds the
+        # yard itself still)
+        self.assertFalse([r for r in self.off["regions"]
+                          if r["name"] == CELLAR], "the cellar plane survived")
+        self.assertEqual([e for e in self._objects(self.off)
+                          if "hatch" in e["name"].lower()], [],
+                         "a hatch survived the switch")
+        self.assertEqual([e for e in self._objects(self.off)
+                          if "stairs" in e["name"].lower()
+                          and e["name"].startswith(INN)], [],
+                         "a cellar stair survived the switch")
+
+    def test_the_cellar_may_run_under_the_yard_but_not_past_it(self):
+        cellar, inn, yard = self._region(CELLAR), self._region(INN), self._yard()
+        cw, ch = cellar["size"]
+        iw, ih = inn["size"]
+        # the wing's rect plus the yard it serves, as one box
+        x0 = min(inn["position"][0], yard["position"][0])
+        y0 = min(inn["position"][1], yard["position"][1])
+        x1 = max(inn["position"][0] + iw, yard["position"][0] + yard["size"][0])
+        y1 = max(inn["position"][1] + ih, yard["position"][1] + yard["size"][1])
+        self.assertLessEqual(cw, x1 - x0, "the cellar runs past the yard's width")
+        self.assertLessEqual(ch, y1 - y0, "the cellar runs past the yard's depth")
+
+    def test_the_vendored_checker_reports_no_errors(self):
+        scn, media = scenario_checks.load(self.path)
+        found = scenario_checks.check(scn, media)
+        errors = [f["msg"] for f in found if f["level"] == "error"]
+        self.assertEqual(errors, [], errors)
+
+
+class TestRanchBulkheadCellar(unittest.TestCase):
+    """Brief rl-27: the ranch's cellar entry, its bulkhead of steel — the
+    farmyard behind the farmland steading keeps the hatch, and the cellar
+    runs under it, past the footprint."""
+
+    BARN = "Tithe Barn"
+    YARD = "Tithe Barn farmyard"
+    BASEMENT = "Tithe Barn (basement)"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="worldgen-ranch-bulkhead-")
+        data = load("village.json")
+        data["setting"]["band"] = "modern"
+        lib = library_load()
+        for i, b in enumerate(data["buildings"]):
+            if str(b.get("name", "")) == cls.BARN:
+                design = library_plan.design_from_suite(
+                    lib.suites["farm.ranch"], b, "modern", random.Random(1))
+                library_plan.trim_rooms(lib, design, b)
+                design["name"] = b["name"]
+                design["kind"] = b.get("kind", "farm")
+                data["buildings"][i] = design
+                break
+        data["items"] = plan_items(sorted(set(PRESERVE_POOL)))
+        data["lootPools"] = {"Preserving cellar": {"items": PRESERVE_POOL}}
+        cls.summary, cls.scn, cls.path = _build(data, cls.tmp)
+        with open(os.path.join(cls.summary["out"], "metrics.json"),
+                  "r", encoding="utf-8") as f:
+            cls.metrics = json.load(f)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _region(self, name):
+        return next(r for r in self.scn["regions"] if r["name"] == name)
+
+    def _objects(self):
+        return [e for e in self.scn["entities"] if e.get("type") == "object"]
+
+    def test_the_build_is_ok(self):
+        self.assertTrue(self.summary["ok"], self.summary)
+        self.assertEqual(self.summary["validator_errors"], 0, self.summary)
+        self.assertEqual(self.metrics["floors"]["issues"], [])
+
+    def test_the_steel_bulkhead_stands_in_the_farmyard(self):
+        yard = self._region(self.YARD)
+        hatch = next(e for e in self._objects()
+                     if _inside(e, yard) and "bulkhead" in e["name"].lower())
+        up = next(e for e in self._objects()
+                  if e["name"] == f"{self.BARN} stairs up 1")
+        self.assertTrue(_inside(up, self._region(self.BASEMENT)),
+                        "the cellar stair does not sit on the cellar plane")
+        self.assertEqual(hatch["portal"], {"to": up["id"]},
+                         "the bulkhead does not lead down")
+        self.assertEqual(up["portal"], {"to": hatch["id"]},
+                         "the cellar stair does not lead back up")
+
+    def test_the_cellar_runs_past_the_footprint_under_the_yard(self):
+        cellar = self._region(self.BASEMENT)
+        barn = self._region(self.BARN)
+        cw, ch = cellar["size"]
+        iw, ih = barn["size"]
+        self.assertTrue(cw > iw or ch > ih,
+                        "the cellar kept the footprint cap it may leave")
+
+    def test_the_vendored_checker_reports_no_errors(self):
+        scn, media = scenario_checks.load(self.path)
+        found = scenario_checks.check(scn, media)
+        errors = [f["msg"] for f in found if f["level"] == "error"]
+        self.assertEqual(errors, [], errors)
+
+
+class TestModernAreaway(unittest.TestCase):
+    """Brief rl-27: the large house's stores cellar gains an areaway entry —
+    the steel bulkhead drops into the backyard, one entry, no stair inside
+    the house, and the yard keeps its outdoor look."""
+
+    YARD = f"{INN} backyard"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="worldgen-areaway-")
+        cls.summary, cls.scn, cls.path = _build(
+            suite_with_cellar("house.modern_large", "modern",
+                              {"Cellar": POOL_ITEMS, "Utility room": UTILITY_POOL}),
+            cls.tmp)
+        with open(os.path.join(cls.summary["out"], "metrics.json"),
+                  "r", encoding="utf-8") as f:
+            cls.metrics = json.load(f)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _region(self, name):
+        return next(r for r in self.scn["regions"] if r["name"] == name)
+
+    def _objects(self):
+        return [e for e in self.scn["entities"] if e.get("type") == "object"]
+
+    def test_the_build_is_ok(self):
+        self.assertTrue(self.summary["ok"], self.summary)
+        self.assertEqual(self.summary["validator_errors"], 0, self.summary)
+        self.assertEqual(self.metrics["floors"]["issues"], [])
+
+    def test_the_bulkhead_drops_into_the_backyard(self):
+        yard = self._region(self.YARD)
+        hatch = next(e for e in self._objects()
+                     if _inside(e, yard) and "bulkhead" in e["name"].lower())
+        up = next(e for e in self._objects()
+                  if e["name"] == f"{INN} stairs up 1")
+        self.assertTrue(_inside(up, self._region(BASEMENT)),
+                        "the cellar stair does not sit on the cellar plane")
+        self.assertEqual(hatch["portal"], {"to": up["id"]},
+                         "the bulkhead does not lead down")
+        self.assertEqual(up["portal"], {"to": hatch["id"]},
+                         "the cellar stair does not lead back up")
+
+    def test_the_house_keeps_no_stair_of_its_own(self):
+        inside = [e for e in self._objects()
+                  if "stairs" in e["name"].lower()
+                  and _inside(e, self._region(INN))]
+        self.assertEqual(inside, [], "a stair rose inside the house anyway")
+
+    def test_the_vendored_checker_reports_no_errors(self):
+        scn, media = scenario_checks.load(self.path)
+        found = scenario_checks.check(scn, media)
+        errors = [f["msg"] for f in found if f["level"] == "error"]
+        self.assertEqual(errors, [], errors)
+
+
+def _inn_compound_world():
+    """The coaching-inn compound of tests.test_recipe_compounds, its cellar
+    below the gate range, with the floors extension on."""
+    from tests.test_recipe_compounds import inn_plan
+
+    plan = inn_plan()
+    plan["extensions"] = ["floors"]
+    return plan
+
+
+def _inn_recipe(baseline, **basement):
+    """The library's courtyard-inn recipe with its basement rewritten: the
+    keyword arguments replace the basement block's fields."""
+    import copy
+
+    def patched(lib, kind, band):
+        recipe = baseline(lib, kind, band)
+        if recipe is not None and recipe.get("id") == "inn.courtyard":
+            recipe = copy.deepcopy(recipe)
+            recipe["basement"].update(basement)
+        return recipe
+    return patched
+
+
+class TestCourtyardInnBothEntries(unittest.TestCase):
+    """Brief rl-27: the courtyard inn keeps its inside stair and adds the
+    delivery hatch in the yard — two entries, one cellar, and taking either
+    one away leaves the other working."""
+
+    STAG = "The Gilded Stag"
+    COURTYARD = "The Gilded Stag Inn Courtyard"
+
+    @classmethod
+    def setUpClass(cls):
+        import worldgen
+        cls.world = worldgen.run(_inn_compound_world(), seed=1,
+                                 room_assembler=True)
+
+    def _cellar(self, world):
+        return next(f for f in world.floors if f.storey == 0)
+
+    def _hatch_objects(self, world):
+        return [o for o in world.objects if "hatch" in o.template.lower()]
+
+    def test_the_cellar_keeps_both_entries(self):
+        f = self._cellar(self.world)
+        self.assertFalse(f.main_is_bulkhead,
+                         "the inside stair gave way to the bulkhead")
+        self.assertIsNotNone(f.stair_below_up, "the inside stair went missing")
+        self.assertIsNotNone(f.out_down, "the courtyard entry went missing")
+        self.assertIsNotNone(f.out_up, "the courtyard stair went missing")
+        self.assertEqual(f.out_down[0], f.hatch[0],
+                         "the hatch is not the courtyard entry's pad")
+
+    def test_both_portals_carry_their_own_names(self):
+        names = {p["name"] for p in self.world.portals}
+        self.assertIn(f"{self.STAG} Cellar Stairs", names)
+        self.assertIn(f"{self.STAG} Cellar Bulkhead", names)
+
+    def test_the_hatch_stands_in_the_courtyard(self):
+        hatch = self._hatch_objects(self.world)
+        self.assertEqual(len(hatch), 1, [o.template for o in hatch])
+        self.assertEqual(hatch[0].region, self.COURTYARD)
+
+    def test_the_inside_stair_still_rises_from_the_kitchen(self):
+        f = self._cellar(self.world)
+        name, cell = f.stair_below_up
+        down = next(o for o in self.world.objects
+                    if o.template == name and o.pos == cell)
+        self.assertIn("Kitchen", down.region, down.region)
+
+    def test_without_the_bulkhead_the_inside_stair_stands_alone(self):
+        import worldgen
+        from unittest import mock
+        from worldgen import library_plan
+        with mock.patch.object(library_plan, "building_by_kind",
+                               side_effect=_inn_recipe(
+                                   library_plan.building_by_kind,
+                                   bulkhead=False)):
+            world = worldgen.run(_inn_compound_world(), seed=1,
+                                 room_assembler=True)
+        f = self._cellar(world)
+        self.assertIsNotNone(f.stair_below_up)
+        self.assertIsNone(f.out_down)
+        self.assertIsNone(f.hatch)
+        self.assertEqual(self._hatch_objects(world), [])
+        names = {p["name"] for p in world.portals}
+        self.assertIn(f"{self.STAG} Cellar Stairs", names)
+        self.assertNotIn(f"{self.STAG} Cellar Bulkhead", names)
+
+    def test_without_the_inside_stair_the_bulkhead_stands_alone(self):
+        import worldgen
+        from unittest import mock
+        from worldgen import library_plan
+        with mock.patch.object(library_plan, "building_by_kind",
+                               side_effect=_inn_recipe(
+                                   library_plan.building_by_kind,
+                                   stairRoom="",
+                                   bulkhead=False,
+                                   entry="bulkhead")):
+            world = worldgen.run(_inn_compound_world(), seed=1,
+                                 room_assembler=True)
+        f = self._cellar(world)
+        self.assertTrue(f.main_is_bulkhead,
+                        "the bulkhead did not become the entry")
+        self.assertEqual(f.out_down, None)
+        self.assertIsNotNone(f.hatch)
+        self.assertEqual(len(self._hatch_objects(world)), 1)
+        names = {p["name"] for p in world.portals}
+        self.assertNotIn(f"{self.STAG} Cellar Stairs", names)
+        self.assertIn(f"{self.STAG} Cellar Bulkhead", names)
+
+
+class TestBulkheadFallbackKeepsTheCap(unittest.TestCase):
+    """A cellar that declares a bulkhead but has no outdoor room to enter
+    through keeps an inside stair — and with it today's footprint cap."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="worldgen-bulkhead-fallback-")
+        data = suite_with_cellar("inn.coaching", "medieval",
+                                 {"Cellar": POOL_ITEMS})
+        design = next(b for b in data["buildings"]
+                      if str(b.get("name", "")) == INN)
+        design["basement"]["bulkhead"] = True
+        cls.summary, cls.scn, cls.path = _build(data, cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _region(self, name):
+        return next(r for r in self.scn["regions"] if r["name"] == name)
+
+    def _objects(self):
+        return [e for e in self.scn["entities"] if e.get("type") == "object"]
+
+    def test_the_build_is_ok(self):
+        self.assertTrue(self.summary["ok"], self.summary)
+
+    def test_the_stairs_rose_inside_after_all(self):
+        inn = self._region(INN)
+        down = [e for e in self._objects()
+                if e["name"] == f"{INN} stairs down 1"]
+        self.assertEqual(len(down), 1, "no inside stair rose")
+        self.assertTrue(_inside(down[0], inn), "the stair left the inn")
+
+    def test_the_cellar_keeps_the_footprint_cap(self):
+        cellar, inn = self._region(CELLAR), self._region(INN)
+        cw, ch = cellar["size"]
+        iw, ih = inn["size"]
+        self.assertLessEqual(cw, iw, "the cellar is wider than the inn")
+        self.assertLessEqual(ch, ih, "the cellar is deeper than the inn")
+
+
+class TestSwitchOffLeavesTheYard(unittest.TestCase):
+    """--no-basements takes the bulkhead and its cellar away and leaves the
+    yard itself as it was."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="worldgen-bulkhead-off-")
+        cls.scns = []
+        for basements in (True, False):
+            data = suite_with_cellar("inn.coaching", "medieval",
+                                     {"Cellar": POOL_ITEMS})
+            design = next(b for b in data["buildings"]
+                          if str(b.get("name", "")) == INN)
+            design["basement"]["entry"] = "bulkhead"
+            design["yard"] = {"kind": "inn yard", "side": "back"}
+            data["basements"] = basements
+            cls.scns.append(_build(data, cls.tmp)[1])
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _objects(self, scn):
+        return [e for e in scn["entities"] if e.get("type") == "object"]
+
+    def _yard(self, scn):
+        return next(r for r in scn["regions"]
+                    if r["name"] == f"{INN} inn yard")
+
+    def test_the_yard_stays_when_the_cellar_goes(self):
+        for scn in self.scns:
+            self.assertTrue(self._yard(scn)["size"][0] > 0)
+
+    def test_the_switch_takes_the_hatch_and_not_the_yard(self):
+        on, off = self.scns
+        yard = self._yard(on)
+        hatches = [e for e in self._objects(on)
+                   if _inside(e, yard) and "hatch" in e["name"].lower()]
+        self.assertEqual(len(hatches), 1, "no hatch stood in the yard")
+        self.assertFalse([r for r in off["regions"] if r.get("pocket")],
+                         "the cellar plane survived the switch")
+        self.assertEqual([e for e in self._objects(off)
+                          if "hatch" in e["name"].lower()], [],
+                         "a hatch survived the switch")
+        self.assertEqual([e for e in self._objects(off)
+                          if "stairs" in e["name"].lower()
+                          and INN in e["name"]], [],
+                         "a cellar stair survived the switch")
 
 
 if __name__ == "__main__":

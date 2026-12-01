@@ -214,9 +214,12 @@ def design_from_suite(suite, b, band, rng):
     cellar rooms parse like one more storey (model.py) and the floors
     extension builds the plane below the ground; the basements switch, off,
     folds them back onto the ground before anything is laid out
-    (worldgen.run)."""
+    (worldgen.run). A basement entered through a bulkhead carries its entry
+    over, and the suite's declared yard with it — the building's own outdoor
+    room the outside stair stands in (model.py gates the yard on the entry)."""
     rooms = [{"name": r["name"], "share": r["share"], "use": r["purpose"],
               "purpose": r["purpose"].replace("_", " ")} for r in suite["rooms"]]
+    syard = suite.get("yard") if isinstance(suite.get("yard"), dict) else None
     design = {"name": b["name"], "wall": BAND_WALL.get(band, "wood"),
               "ground": BAND_GROUND.get(band, "wood"),
               "rooms": rooms,
@@ -224,6 +227,9 @@ def design_from_suite(suite, b, band, rng):
               "entrance": {"room": suite["entrance"]["room"],
                          "side": rng.choice(("north", "south", "east", "west"))},
               "furniture": [], "yard": None, "suite": suite["id"]}
+    if syard:
+        design["yard"] = {"kind": syard.get("kind", "yard"),
+                          "side": syard.get("side", "back")}
     base = suite.get("basement") if isinstance(suite.get("basement"), dict) else {}
     base_rooms = [r for r in base.get("rooms") or []
                   if isinstance(r, dict) and r.get("name")]
@@ -234,7 +240,9 @@ def design_from_suite(suite, b, band, rng):
                        "purpose": (r.get("purpose") or "").replace("_", " ")}
                       for r in base_rooms],
             "connections": [list(c) for c in base.get("connections") or []],
-            "stairRoom": str(base.get("stairRoom") or "")}
+            "stairRoom": str(base.get("stairRoom") or ""),
+            "entry": str(base.get("entry") or "stair"),
+            "bulkhead": bool(base.get("bulkhead"))}
     return design
 
 
@@ -417,6 +425,8 @@ def attach_recipe_basement(lib, designs, base, basements=True):
     wing whose ground rooms name the stair room, else the first wing with a
     kitchen, a common room or a dining room, else the wing with the most
     ground rooms. The stair room resolves the same way inside that wing.
+    The block's entry carries over (rl-27): a bulkhead entry or second
+    entry places the outside stair in the compound's courtyard instead.
     With cellars off the rooms join the wing's ground floor instead,
     connected to the stair room, so the building keeps them above ground."""
     from .model import Basement, RoomSpec
@@ -466,7 +476,10 @@ def attach_recipe_basement(lib, designs, base, basements=True):
         rooms=rooms,
         connections=[list(c) for c in base.get("connections") or []
                      if isinstance(c, list) and len(c) == 2],
-        furniture=[], stair_room=stair)
+        furniture=[], stair_room=stair,
+        entry=(base.get("entry") if base.get("entry") in ("stair", "bulkhead")
+               else "stair"),
+        bulkhead=bool(base.get("bulkhead")))
 
 
 def split_wing_sleepers(lib, designs, wingmap, sources, notes, label):
@@ -682,6 +695,10 @@ def fill_from_suite(d, lib, b, band, rng):
             d[k] = base[k]
         if "basement" in base:
             d["basement"] = base["basement"]
+        # a suite's declared yard stands in only when the plan's building
+        # came with none of its own (model.py gates it on the entry)
+        if base.get("yard") is not None and not isinstance(d.get("yard"), dict):
+            d["yard"] = base["yard"]
     return d
 
 

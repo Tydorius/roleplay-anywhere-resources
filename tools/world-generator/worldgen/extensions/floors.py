@@ -29,6 +29,17 @@ assembled like a wing into a target rectangle under the building — the wing
 that holds its stair room — with a stair in that ground room and a stair on
 the plane, linked as a portal pair. The plane's name and its portal carry
 the band's own word for it (a cellar, a basement, a sublevel).
+
+A cellar may instead be entered from outside (design 8.4): a block whose
+``entry`` is ``"bulkhead"`` — or that keeps its stair and sets ``bulkhead``
+for a second entry — joins the building's own outdoor room to the plane.
+The down-stair stands on a free cell of the yard or courtyard the layout
+already has, the hatch this band shows above it sits on the same cell (the
+stair is the walkable thing, the hatch what you see — both walkable, so
+they share it cleanly), and the up-stair sits under it on the plane. A
+cellar whose only entry is outside may run past the footprint into the yard
+it serves — Michael's rule — while a cellar with an inside stair keeps the
+footprint cap.
 """
 from ..layout_building import layout_rooms
 from ..layout_room import layout_room
@@ -52,13 +63,34 @@ CELLAR_GROUND = {"medieval": ("stone", "flagstone-light"),
                  "industrial": ("stone", "flagstone-light"),
                  "modern": ("stone", "concrete")}
 
+# the hatch a band covers its outside cellar stair with (library/objects/
+# mechanical.json; the art pass follows, so the sprite may not exist yet)
+HATCH_BY_BAND = {"medieval": "hatch.cellar", "industrial": "hatch.cellar",
+                 "modern": "hatch.bulkhead"}
+
+
+def _band_of(plan_data):
+    """The plan's band: the setting's own word when the library phase stamped
+    one, else the band the assembler read out of the setting (its era and
+    technology), else the library's own reading of a setting that named no
+    band outright."""
+    band = ((plan_data.get("setting") or {}).get("band")) or ""
+    if band:
+        return band
+    from .. import assembler
+    ctx = assembler.active()
+    if ctx is not None:
+        return ctx.band
+    from ..library import load as library_load
+    from ..library_plan import band_of
+    return band_of(library_load(), plan_data.get("setting") or {})
+
 
 def _cellar_word(plan_data):
     """The band's own word for the floor below the ground (the plan's setting
     carries the band the library phase stamped; an unknown band keeps the
     medieval word)."""
-    band = ((plan_data.get("setting") or {}).get("band")) or ""
-    return CELLAR_WORDS.get(band, "cellar")
+    return CELLAR_WORDS.get(_band_of(plan_data), "cellar")
 
 
 class FloorOut:
@@ -81,6 +113,16 @@ class FloorOut:
         # a wall walk's passage pads: (template name, cell) in this storey,
         # paired with the walk's own pads in world.walk_links
         self.passages = []
+        # a cellar entered from outside: the main stair pair joins the
+        # building's outdoor room instead of a ground room (8.4), and the
+        # hatch above the outside stair is what you see — the stair under
+        # it stays the portal's pad. A second outside entry (the courtyard
+        # inn's delivery hatch) keeps the inside pair and adds out_down/
+        # out_up beside it.
+        self.main_is_bulkhead = False
+        self.out_down = None          # the outside stair (yard/courtyard cell)
+        self.out_up = None            # the cellar stair it pairs with
+        self.hatch = None             # the hatch above the outside stair
         self.builder_door = None      # the storey's build-time door cell (see above)
 
 
@@ -163,10 +205,16 @@ def apply(world, plan_data, rng):
 
     # a basement's spot: the target rectangle its cellar assembles into,
     # under the building (or the wing that holds its stair room) — the same
-    # east march, after every storey and walk
+    # east march, after every storey and walk. A cellar whose only entry is
+    # the yard's bulkhead assembles into the wing's rect plus the yard it
+    # serves (the lot the zone layout already holds), so the plane may run
+    # past the footprint (8.4); a cellar with an inside stair keeps the cap
     cellar_rects = {}
     for b in cellars:
-        r = Rect(x, FLOOR_Y, b.layout.rect.w, b.layout.rect.h)
+        w, h = b.layout.rect.w, b.layout.rect.h
+        if b.layout.design.basement.entry == "bulkhead" and b.yard_rect is not None:
+            w, h = b.lot.w, b.lot.h
+        r = Rect(x, FLOOR_Y, w, h)
         cellar_rects[id(b)] = r
         x += r.w + FLOOR_GAP
 
@@ -378,8 +426,11 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     way a storey commits: a sealed cellar plane assembled like a wing into a
     target rectangle the size of the building's footprint, a stair in the
     ground room the design names and a stair on the plane, linked as a portal
-    pair. A cellar whose stairs find no cell stays unbuilt — one failure
-    line, and the building keeps the ground it has."""
+    pair. A cellar entered through a bulkhead trades the ground-room stair
+    for one in the building's own outdoor room, the hatch above it (a second
+    entry adds that pair beside the inside stair). A cellar whose stairs
+    find no cell stays unbuilt — one failure line, and the building keeps
+    the ground it has."""
     from .. import ObjectOut, RegionOut, assembler
 
     bl = b.layout
@@ -389,15 +440,30 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     region_name = f"{design.name} ({word})"
     t_up, t_down = stairs
 
-    # the ground room the cellar's stair rises from: the room the design
-    # names, else the storeys' own stairs room, else the entrance room — the
-    # fallback the uppers take, noted the same way
-    g_room = bl.room_by_base(base.stair_room)
-    if g_room is None:
-        g_room = _stairs_room(bl)
-        world.fallbacks.append((f"cellar of {design.name}",
-                                f"stair room {base.stair_room!r} is not a ground room; "
-                                f"the stairs rise from {g_room.base_name!r}"))
+    # the ground end of the stair pair: the room the design names (else the
+    # storeys' own stairs room, else the entrance room — the fallback the
+    # uppers take, noted the same way), or the building's own outdoor room
+    # when the cellar's entry is the bulkhead. A cellar with no outdoor room
+    # to enter through keeps an inside stair instead, noted as a fallback
+    outside = None
+    if base.entry == "bulkhead" or base.bulkhead:
+        outside = _outside_room(world, b)
+        if outside is None:
+            world.fallbacks.append((f"cellar of {design.name}",
+                                    "no yard or courtyard for its bulkhead; "
+                                    "the stairs rise inside instead"))
+    g_room = None
+    if base.entry != "bulkhead" or outside is None:
+        g_room = bl.room_by_base(base.stair_room)
+        if g_room is None:
+            g_room = _stairs_room(bl)
+            world.fallbacks.append((f"cellar of {design.name}",
+                                    f"stair room {base.stair_room!r} is not a ground room; "
+                                    f"the stairs rise from {g_room.base_name!r}"))
+        # an inside stair keeps today's footprint cap: give back the yard's
+        # width the relaxed target took (the layout is not built yet)
+        if base.entry == "bulkhead" and (rect.w, rect.h) != (bl.rect.w, bl.rect.h):
+            rect = Rect(rect.x, rect.y, bl.rect.w, bl.rect.h)
 
     # the cellar plane: assembled like a wing into the footprint's rectangle
     # (the closers may leave the plane smaller, inside it); the old path
@@ -453,23 +519,62 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
         for (t, pos) in (room.furniture.placements if room.furniture else []):
             if "stairs" in t:
                 avoid.add(pos)
-    cell = _pick_stair_cell(world, [g_room], avoid=avoid) \
-        or _pick_stair_cell(world, [g_room], avoid=avoid, relax=True) \
-        or _pick_stair_cell(world, bl.rooms, avoid=avoid, relax=True)
-    if cell is None:
-        world.failures.append((f"cellar of {design.name}",
-                               "no free cell for the stairs on the ground floor; "
-                               "built without its cellar"))
-        return
-    prefer = (layout.rect.x + (cell[0] - bl.rect.x),
-              layout.rect.y + (cell[1] - bl.rect.y))
-    ccell = _pick_stair_cell(world, layout.rooms, prefer=prefer) \
-        or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
-    if ccell is None:
-        world.failures.append((f"cellar of {design.name}",
-                               f"no free cell for the stairs in {region_name}; "
-                               f"built without its cellar"))
-        return
+    # the outside pair first: its lack on a cellar with no other entry
+    # cancels the build, so resolve it before the inside stair commits
+    ocell, hatch_t = None, None
+    if outside is not None:
+        ocell = _pick_outside_cell(world, b, outside)
+        hatch_t = _hatch_template(world, plan_data, _band_of(plan_data))
+        if ocell is None:
+            where = outside[0]
+            if base.entry == "bulkhead":
+                world.failures.append((f"cellar of {design.name}",
+                                       f"no free cell for the bulkhead in {where}; "
+                                       f"built without its cellar"))
+                return
+            world.fallbacks.append((f"cellar of {design.name}",
+                                    f"no free cell for the bulkhead in {where}; "
+                                    f"kept the inside stair only"))
+    cell = None
+    if g_room is not None:
+        cell = _pick_stair_cell(world, [g_room], avoid=avoid) \
+            or _pick_stair_cell(world, [g_room], avoid=avoid, relax=True) \
+            or _pick_stair_cell(world, bl.rooms, avoid=avoid, relax=True)
+        if cell is None:
+            world.failures.append((f"cellar of {design.name}",
+                                   "no free cell for the stairs on the ground floor; "
+                                   "built without its cellar"))
+            return
+    ccell = None
+    if cell is not None:
+        prefer = (layout.rect.x + (cell[0] - bl.rect.x),
+                  layout.rect.y + (cell[1] - bl.rect.y))
+        ccell = _pick_stair_cell(world, layout.rooms, prefer=prefer) \
+            or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+        if ccell is None:
+            world.failures.append((f"cellar of {design.name}",
+                                   f"no free cell for the stairs in {region_name}; "
+                                   f"built without its cellar"))
+            return
+    # the cellar stair under the bulkhead: its own cell, never the inside
+    # pair's (a second entry lands beside the stair already there)
+    occell = None
+    if ocell is not None:
+        prefer = (layout.rect.x + (ocell[0] - bl.rect.x),
+                  layout.rect.y + (ocell[1] - bl.rect.y))
+        taken = {ccell} if ccell is not None else set()
+        occell = _pick_stair_cell(world, layout.rooms, prefer=prefer, avoid=taken) \
+            or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+        if occell is None:
+            where = outside[0]
+            if base.entry == "bulkhead":
+                world.failures.append((f"cellar of {design.name}",
+                                       f"no free cell for the stairs in {region_name}; "
+                                       f"built without its cellar"))
+                return
+            world.fallbacks.append((f"cellar of {design.name}",
+                                    f"no free cell for the bulkhead's stair in {region_name}; "
+                                    f"kept the inside stair only"))
 
     regions, objects = [], []
     f = FloorOut(design.name, 0, region_name, design.name, layout.rect, layout)
@@ -478,9 +583,8 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
         or (layout.rect.x, layout.rect.y + (layout.rect.h - 1) // 2)
     # the floor follows its band: flagstone under the older buildings,
     # concrete under a modern one
-    ground, texture = CELLAR_GROUND.get(
-        ((plan_data.get("setting") or {}).get("band")) or "",
-        CELLAR_GROUND["medieval"])
+    ground, texture = CELLAR_GROUND.get(_band_of(plan_data),
+                                        CELLAR_GROUND["medieval"])
     # sealed like a storey: a cellar has no opening on its outer border —
     # its only way in and out is its stair (the builder_door is the same
     # build-time fiction a storey's is)
@@ -516,15 +620,37 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
             objects.append(ObjectOut(tname, pos, room.full_name,
                                      room.furniture.rot(tname, pos)))
 
-    # the stair pair: the ground stair reads as the way down, the cellar's
-    # as the way back up — the same two objects a storey's portal links
-    f.stair_below_up = (t_down.name, cell)
-    f.stair_down = (t_up.name, ccell)
-    g_room.furniture.placements.append((t_down.name, cell))
-    objects.append(ObjectOut(t_down.name, cell, g_room.full_name))
-    c_room = _room_holding(layout, ccell)
-    c_room.furniture.placements.append((t_up.name, ccell))
-    objects.append(ObjectOut(t_up.name, ccell, c_room.full_name))
+    # the stair pairs: the ground stair reads as the way down, the cellar's
+    # as the way back up — the same two objects a storey's portal links. A
+    # bulkhead's ground stair stands in the yard or courtyard with its hatch
+    # above it (the stair stays the portal's pad; the hatch and the stair
+    # share the cell — both walkable, the way a stair shares its landing)
+    if cell is not None:
+        f.stair_below_up = (t_down.name, cell)
+        f.stair_down = (t_up.name, ccell)
+        g_room.furniture.placements.append((t_down.name, cell))
+        objects.append(ObjectOut(t_down.name, cell, g_room.full_name))
+        c_room = _room_holding(layout, ccell)
+        c_room.furniture.placements.append((t_up.name, ccell))
+        objects.append(ObjectOut(t_up.name, ccell, c_room.full_name))
+    if ocell is not None:
+        # the hatch and its stair would share the cell, and the builder
+        # claims each cell once: the hatch wins and the stair rides under
+        # it — the hatch object is the portal's ground pad (the stair
+        # object stands in its place only when the band has no hatch)
+        ground_t = hatch_t or t_down.name
+        if f.stair_down is None:
+            f.stair_below_up = (ground_t, ocell)
+            f.stair_down = (t_up.name, occell)
+            f.main_is_bulkhead = True
+        else:
+            f.out_down = (ground_t, ocell)
+            f.out_up = (t_up.name, occell)
+        f.hatch = (hatch_t, ocell) if hatch_t else None
+        objects.append(ObjectOut(ground_t, ocell, outside[0]))
+        c_room = _room_holding(layout, occell)
+        c_room.furniture.placements.append((t_up.name, occell))
+        objects.append(ObjectOut(t_up.name, occell, c_room.full_name))
 
     world.regions.extend(regions)
     world.objects.extend(objects)
@@ -599,6 +725,176 @@ def _room_holding(layout, cell):
         if r.rect.interior().contains_cell(cell):
             return r
     return layout.rooms[0]
+
+
+def _solid_in_region(world, region, within=None):
+    """The cells covered by the solid objects of one region (walkability 0:
+    a bench, a stack). A walkable stair shares its cell with the hatch, so
+    only a solid piece takes its cell off the free ground."""
+    out = set()
+    for o in world.objects:
+        if o.region != region:
+            continue
+        t = world.templates.get(o.template)
+        if t is None or t.walkability > 0:
+            continue
+        tw, th = t.size
+        cells = {(x, y) for x in range(o.pos[0], o.pos[0] + tw)
+                 for y in range(o.pos[1], o.pos[1] + th)}
+        out |= cells if within is None else cells & within
+    return out
+
+
+def _yard_mouth(yard, building):
+    """The yard cells that touch open ground beyond the yard and the building:
+    the free ground there runs on into the zone, so a bulkhead reached from
+    them is not sealed behind whatever stands in the yard."""
+    inner = set(yard.cells()) | set(building.cells())
+    return {c for c in yard.cells()
+            if any(n not in inner
+                   for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]),
+                             (c[0], c[1] + 1), (c[0], c[1] - 1)))}
+
+
+def _outside_room(world, b):
+    """The building's own outdoor room its bulkhead stands in (8.4): the yard
+    the zone layout gave the building, else the courtyard of the compound it
+    is a part of. (region name, rect, blocked cells, entry cells) — the
+    room's ground, what stands on it, and the cells its free ground must
+    connect to (a yard's mouth; the cell outside a courtyard's gate). None
+    when the layout holds neither."""
+    bl = b.layout
+    if b.yard_rect is not None:
+        name = next((r.name for r in world.regions
+                     if r.kind == "yard" and r.rect == b.yard_rect), None)
+        if name is None:
+            return None
+        blocked = _solid_in_region(world, name)
+        return (name, b.yard_rect, blocked, _yard_mouth(b.yard_rect, bl.rect))
+    comp = None
+    if getattr(b, "compound", None) is not None:
+        comp = next((c for c in getattr(world, "compounds", []) or []
+                     if c.name == b.compound), None)
+    if comp is not None and comp.courtyard is not None:
+        court = comp.courtyard
+        # the furnished courtyard has a region of its own; a bare one is
+        # open ground of the compound's own region
+        name = f"{comp.name} Courtyard" if comp.court is not None else comp.name
+        blocked = set()
+        for part in comp.parts:
+            blocked |= {c for c in part.layout.rect.cells()
+                        if court.contains_cell(c)}
+        for corridor in comp.corridors:
+            blocked |= {c for c in corridor.rect.cells()
+                        if court.contains_cell(c)}
+        blocked |= _solid_in_region(world, name, within=court.cells())
+        from ..layout_compound import gate_courtyard_cell
+        gate = gate_courtyard_cell(comp)
+        starts = {gate} if gate is not None else set()
+        return (name, court, blocked, starts)
+    return None
+
+
+def _pick_outside_cell(world, b, room):
+    """The cell a bulkhead takes in one outdoor room: free ground (nothing
+    solid stands there — the hatch and its stair are walkable, so a path or
+    a landing may lie under them), reachable from the room's open side (its
+    mouth, or the gate a courtyard walks in by) so nothing seals the hatch
+    behind it, with a free neighbour beside it (whoever steps out of the
+    stair lands beside the pad), nearest the building it serves."""
+    name, rect, blocked, starts = room
+    free = set(rect.cells()) - blocked - set(b.layout.rect.cells())
+    if not free:
+        return None
+    # the reachable free ground: flood from the entry cells; a room with
+    # none (no gate, no mouth) keeps its largest run
+    def flood(seed):
+        seed = {c for c in seed if c in free}
+        seen, todo = set(seed), list(seed)
+        while todo:
+            x, y = todo.pop()
+            for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if c in free and c not in seen:
+                    seen.add(c)
+                    todo.append(c)
+        return seen
+
+    if starts:
+        reachable = flood(starts)
+    else:
+        reachable = set()
+        left = set(free)
+        while left:
+            comp = flood({next(iter(left))})
+            left -= comp
+            if len(comp) > len(reachable):
+                reachable = comp
+    # the hatch needs a free neighbour in the room: the stair's landing
+    good = {c for c in (free & reachable)
+            if any(n in free
+                   for n in ((c[0] + 1, c[1]), (c[0] - 1, c[1]),
+                             (c[0], c[1] + 1), (c[0], c[1] - 1)))}
+    cells = good or (free & reachable)
+    if not cells:
+        return None
+    # nearest the building: the hatch leans against the wall it serves
+    cx = b.layout.rect.x + b.layout.rect.w // 2
+    cy = b.layout.rect.y + b.layout.rect.h // 2
+    prefer = (min(max(cx, rect.x), rect.x1), min(max(cy, rect.y), rect.y1))
+    return min(cells, key=lambda c: (abs(c[0] - prefer[0]) + abs(c[1] - prefer[1]),
+                                     c[1], c[0]))
+
+
+def _hatch_template(world, plan_data, band):
+    """The plan's template for the hatch this band covers its outside cellar
+    stair with (HATCH_BY_BAND): the library's own object, rendered the way
+    the registry renders any other — through the assembler's context when
+    it is active (the normal path, whose registry injects the template into
+    the plan), else a one-off registry whose template is written straight to
+    the plan (its libraryId lets the assembler adopt it on a re-run). None
+    when the library holds no hatch for the band."""
+    from .. import assembler
+
+    oid = HATCH_BY_BAND.get(band)
+    if oid is None:
+        return None
+    ctx = assembler.active()
+    lib = ctx.lib if ctx is not None else None
+    if lib is None or oid not in lib.objects:
+        from ..library import load as library_load
+        lib = library_load()
+    obj = lib.objects.get(oid)
+    if obj is None:
+        return None
+    if ctx is not None:
+        t = ctx.registry.get(obj, band, "modest", "kept")
+        assembler._inject_templates(world.templates)
+        return t["name"]
+    from ..library_rooms import Templates
+    reg = Templates(lib, seed=1,
+                    taken={x.get("name") for x in plan_data.get("templates", [])
+                           if isinstance(x, dict)})
+    t = reg.get(obj, band, "modest", "kept")
+    return _adopt_hatch(world, plan_data, t, oid)
+
+
+def _adopt_hatch(world, plan_data, t, oid):
+    """Write a context-free registry's hatch template into the plan and the
+    world (the assembler's own injection, by hand): the plan entry carries
+    the libraryId so an active assembler adopts it on a re-run."""
+    from ..model import ObjectTemplate
+
+    known = {x.get("name") for x in plan_data.setdefault("templates", [])
+             if isinstance(x, dict)}
+    if t["name"] not in known:
+        plan_data["templates"].append(dict(t, libraryId=oid))
+    if t["name"] not in world.templates:
+        world.templates[t["name"]] = ObjectTemplate(
+            name=t["name"], size=tuple(t["size"]), walkability=t["walkability"],
+            description=t["description"], physicalDescription=t["physicalDescription"],
+            tags=list(t["tags"]),
+            extras={"forSleep": t.get("forSleep", False), "light": t.get("light", 0)})
+    return t["name"]
 
 
 def _storey_blocked(world, f):
@@ -844,7 +1140,13 @@ def _name_stairs(world, plan_data):
                                    "a stair object has no builder name"))
             continue
         if f.storey == 0:
-            name = f"{f.building} {_cellar_word(plan_data).title()} Stairs"
+            # a cellar whose only entry is the bulkhead names its portal for
+            # the thing you actually walk through, not a stair room it has not
+            # got; a second entry's pair is a portal of its own (the
+            # courtyard inn's delivery hatch beside its inside stair)
+            word = _cellar_word(plan_data).title()
+            name = f"{f.building} {word} " + \
+                ("Bulkhead" if f.main_is_bulkhead else "Stairs")
         else:
             name = f"{f.building} Stairs {f.storey - 1}-{f.storey}"
         world.portals.append({
@@ -853,6 +1155,18 @@ def _name_stairs(world, plan_data):
             "to": {"object": f.stair_down_object},
             "twoWay": True,
         })
+        if f.out_down is not None and f.out_up is not None:
+            a, b = end(f.out_down), end(f.out_up)
+            if a is None or b is None:
+                world.failures.append((f"stairs of {f.building}",
+                                       "a bulkhead stair object has no builder name"))
+                continue
+            world.portals.append({
+                "name": f"{f.building} {_cellar_word(plan_data).title()} Bulkhead",
+                "from": {"object": a},
+                "to": {"object": b},
+                "twoWay": True,
+            })
     for (wpad, epad) in getattr(world, "walk_links", []) or []:
         a, b = end(wpad), end(epad)
         if a is None or b is None:

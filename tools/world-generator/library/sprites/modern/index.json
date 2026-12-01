@@ -1463,6 +1463,17 @@
    "physical": "Top-down view of a weight bench: a narrow white melamine padded bench, a powder-coated steel rack at the top with a barbell laid across it, weight plates at both ends of the bar.",
    "reviewed": true
   },
+  "hatch.bulkhead": {
+   "template": "Chrome-plated steel bulkhead [hatch.bulkhead]",
+   "tier": "modest",
+   "condition": "kept",
+   "materials": {
+    "doors": "chrome-plated steel",
+    "tread": "polished concrete"
+   },
+   "physical": "Top-down view of a bulkhead: a low steel lid filling the cell, chrome-plated steel leaves with a recessed pull handle, grey polished concrete treads dropping away at the open end into the areaway.",
+   "reviewed": true
+  },
   "hearth.electric_fireplace": {
    "template": "Frosted glass electric fireplace [hearth.electric_fireplace]",
    "tier": "modest",
