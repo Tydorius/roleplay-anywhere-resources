@@ -143,16 +143,30 @@ def main(argv=None):
     chk.add_argument("name", help="provider name from providers.json")
     chk.add_argument("--providers", default=None, help="providers.json path (default: repo root)")
     lib = sub.add_parser("library", help="check the room and item libraries and report coverage")
-    lib.add_argument("action", choices=["check", "items", "groups", "rooms", "built"],
+    lib.add_argument("action", choices=["check", "items", "groups", "rooms", "built", "freeze"],
                      help="check: validate every room library file; "
                           "items: validate every library/items file; "
                           "groups: validate every library/groups file; "
                           "rooms: validate every library/rooms file; "
-                          "built: validate every library/built file")
+                          "built: validate every library/built file; "
+                          "freeze: build every recipe from its gate part alone "
+                          "and report what builds clean")
     lib.add_argument("--path", default=None, help="library folder (default: library/)")
     lib.add_argument("--coverage", action="store_true",
                      help="also list room slots that no object can fill, or the "
                           "item library's coverage table")
+    lib.add_argument("--recipe", action="append",
+                     help="freeze: narrow to one building recipe (repeatable)")
+    lib.add_argument("--band", action="append",
+                     help="freeze: narrow to one band (repeatable)")
+    lib.add_argument("--wealth", action="append",
+                     help="freeze: narrow to one wealth tier (repeatable)")
+    lib.add_argument("--seed", type=int, action="append",
+                     help="freeze: narrow to one seed (repeatable)")
+    lib.add_argument("--out", default=None,
+                     help="freeze: keep each build under this folder")
+    lib.add_argument("--verbose", action="store_true",
+                     help="freeze: show how each wing was assembled")
     args = ap.parse_args(argv)
 
     if args.command == "library":
@@ -216,6 +230,10 @@ def main(argv=None):
                   f"{'; ' + bands if bands else ''}), "
                   f"{len(errors)} error(s), {len(warnings)} warning(s)")
             return 1 if errors else 0
+        if args.action == "freeze":
+            from worldgen import freeze as freeze_mod
+            return freeze_mod.cli(args.recipe, args.band, args.wealth,
+                                  args.seed, args.out, args.verbose)
         from worldgen import library as library_mod
         lb = library_mod.load(args.path or library_mod.LIB_DIR)
         errors, warnings, infos = library_mod.check(lb)

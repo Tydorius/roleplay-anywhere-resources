@@ -770,5 +770,11 @@ sleeps sum and the basement's shape. Geometry past rect math — reachability fr
 entrance, stair alignment on every storey, sealed storeys, the foundation rule — is
 checked later, before a stamp ships.
 
+Before anything is frozen it must build clean: `python -m worldgen library freeze` builds every
+recipe from its gate part alone at each wealth tier and seed, through the builder and the
+validator, and prints what passes and why the rest fail. `--recipe`, `--wealth` and `--seed`
+narrow it, `--out` keeps the builds, `--verbose` shows how each wing was assembled. A recipe
+passes before anything of it is frozen.
+
 Nothing fills this folder yet: the freeze tool writes the first entries in a later phase,
 and until then no built entry exists and nothing changes at generation time.
