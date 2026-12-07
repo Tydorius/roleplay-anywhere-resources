@@ -85,6 +85,14 @@ class TestGate(unittest.TestCase):
         self.assertTrue(r["ok"], r["errors"])
         self.assertEqual(r["errors"], [])
 
+    def test_a_spines_parts_are_reached_through_their_own_doors(self):
+        # a walled spine's parts open on their own front doors: the corridor
+        # opens opposite each of them, and no part is left cut off
+        r = freeze.gate("clinic.spine", "modern", "modest", 1)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+        self.assertFalse(any("part" in f for f in r["failures"]), r["failures"])
+
 
 class TestTrace(unittest.TestCase):
     def test_the_trace_pairs_each_attempt_with_its_world(self):
