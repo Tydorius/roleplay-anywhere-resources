@@ -116,6 +116,19 @@ class Handler(ig.Handler):
                 return self.send(200, {"estimate": wg.estimate(q.get("idea", [""])[0])})
             if u.path == "/api/worldgen/job":
                 return self.send(200, {"job": wg.job()})
+            if u.path == "/api/worldgen/debuglog":
+                try:
+                    body, name = wg.debug_log((q.get("job") or [""])[0])
+                except LookupError as e:
+                    return self.send(404, {"error": str(e)})
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if u.path == "/api/worldgen/plan":
                 return self.send(200, wg.plan_info((q.get("source") or [""])[0]))
             if u.path == "/api/worldgen/drafts":

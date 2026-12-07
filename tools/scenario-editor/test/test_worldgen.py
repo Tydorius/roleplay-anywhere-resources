@@ -462,6 +462,38 @@ class TestWorldgenEndpoints(unittest.TestCase):
         self.assertEqual(done["state"], "cancelled")
         self.assertIn("cancelled", done["error"])
 
+    # ------------------------------------------------------------ debug log
+    def _get_debuglog(self, query=""):
+        req = urllib.request.Request(self.base + "/api/worldgen/debuglog" + query)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, dict(r.headers), r.read()
+
+    def _newest_debug_log(self):
+        return max(wg.OUT_ROOT.glob("*/debug.log"), key=lambda p: p.stat().st_mtime)
+
+    def test_debuglog_serves_the_runs_log_as_a_download(self):
+        newest = self._newest_debug_log()
+        code, headers, body = self._get_debuglog()
+        self.assertEqual(code, 200)
+        self.assertEqual(body, newest.read_bytes())
+        self.assertTrue(headers.get("Content-Type", "").startswith("text/plain"))
+        self.assertTrue(headers.get("Content-Disposition", "").startswith("attachment"))
+        self.assertIn(".log", headers.get("Content-Disposition", ""))
+        # the current job's id names its own log; a stale id falls back to newest
+        code, _h, body = self._get_debuglog("?job=" + urllib.parse.quote(self.finished["id"]))
+        self.assertEqual(code, 200)
+        self.assertEqual(body, (Path(self.finished["outDir"]) / "debug.log").read_bytes())
+        code, _h, body = self._get_debuglog("?job=generate-000")
+        self.assertEqual(code, 200)
+        self.assertEqual(body, newest.read_bytes())
+
+    def test_debuglog_404s_with_no_run_folder_at_all(self):
+        with tempfile.TemporaryDirectory() as t:
+            with patch.object(wg, "OUT_ROOT", Path(t) / "out"):
+                code, raw = self.request("GET", "/api/worldgen/debuglog")
+        self.assertEqual(code, 404)
+        self.assertEqual(json.loads(raw), {"error": "no debug log yet"})
+
     # ------------------------------------------------------------ re-roll
     def test_reroll_replaces_the_layout_in_a_new_workspace(self):
         j = self.post("/api/worldgen/reroll?source=" + urllib.parse.quote(self.sid), {"seed": 42})["job"]
