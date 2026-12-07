@@ -218,6 +218,7 @@ dialog#dlg h3 { margin: 0; padding: 14px 18px 8px; font-size: 16px; }
 .wg-phase { font-size: 15px; font-weight: 600; }
 .wg-label { font-size: 13px; color: var(--muted); margin: 4px 0; overflow-wrap: anywhere; }
 .wg-counts { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.wg-log { margin-top: 10px; }
 .wg-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .wg-mode { padding: 4px 12px; border-radius: 14px; font-size: 13px; }
 .wg-mode.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
