@@ -6,8 +6,10 @@ and the CLI need. No model calls happen here.
 """
 import dataclasses
 import random
+import time
 
-from . import checks, layout_map, layout_zone, schedule as schedule_mod, spec_writer
+from . import checks, debuglog, layout_map, layout_zone, schedule as schedule_mod, \
+    spec_writer
 from .model import (ObjectTemplate, Rect, bed_capacity, green_feature_name,
                     parse_plan)
 
@@ -823,6 +825,7 @@ def _cellars_to_ground(plan):
 def run(plan_data, seed=1, extensions=(), room_assembler=True):
     import copy
     from .extensions import BY_ID, expand
+    t_run = time.time()
     plan = parse_plan(plan_data)
     if not plan_data.get("basements", True):
         _cellars_to_ground(plan)
@@ -842,19 +845,29 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True):
     # composed (worldgen/assembler.py)
     from . import assembler
     store = assembler.new_store() if room_assembler else None
+    n_attempts = 0
 
     def attempt(weight_scale=None):
+        nonlocal n_attempts
+        n_attempts += 1
         data = copy.deepcopy(base)
-        # the room assembler is plan-wide state the build reads as it lays
+        # the room assembler is plan-wide state the build reads as it lays out
         # library buildings out (worldgen/assembler.py, on by default)
         if room_assembler:
             assembler.activate(plan, data, data.get("name", "world"), None,
                                store)
+        t = time.time()
+        built = None
         try:
-            return _build_world(plan, data, seed, exts, weight_scale), data
+            built = _build_world(plan, data, seed, exts, weight_scale)
+            return built, data
         finally:
             if room_assembler:
                 assembler.deactivate()
+            if built is not None:
+                debuglog.write(f"attempt {n_attempts} done "
+                               f"{time.time() - t:.1f}s "
+                               f"dropped={_dropped_count(built)}")
 
     world, winner = attempt()
     # content sizing is a target, not a limit: a zone that dropped a building
@@ -862,6 +875,8 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True):
     # planned is placed
     growth = {}
     stalled = 0
+    giveup = None
+    passes = 0
     for _ in range(MAX_GROWTH_PASSES):
         grow = _growth_scale(plan, world, growth)
         if not grow:
@@ -869,13 +884,22 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True):
         # each pass compounds: a zone keeps the scale it earned even once its
         # own buildings fit (a smaller base would bring the drops back)
         growth = grow
+        passes += 1
+        debuglog.log(f"growth pass {passes}", scale=growth)
         retry, retry_data = attempt(growth)
         if _dropped_count(retry) > _dropped_count(world):
-            break   # growing lost more than it placed; keep the better build
+            giveup = "growing lost more than it placed; kept the better build"
+            break
         stalled = stalled + 1 if _dropped_count(retry) == _dropped_count(world) else 0
         world, winner = retry, retry_data
         if stalled >= MAX_STALLED_PASSES:
+            giveup = f"{stalled} passes in a row placed nothing more"
             break   # room isn't what it lacks, and each pass costs more than the last
+    if giveup:
+        debuglog.log("growth.giveup", reason=giveup)
+    elif passes >= MAX_GROWTH_PASSES:
+        debuglog.log("growth.giveup",
+                     reason=f"max growth passes ({MAX_GROWTH_PASSES}) reached")
     # a settlement zone sized to estimates can miss its measured building
     # coverage; one corrective pass, keeping whichever build landed closer
     # (nothing newly unplaced first, then the smaller coverage drift)
@@ -883,11 +907,22 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True):
     if scale:
         merged = dict(growth)
         merged.update({n: growth.get(n, 1.0) * f for n, f in scale.items()})
+        debuglog.log("coverage pass", scale=merged)
         retry, retry_data = attempt(merged)
         if _build_score(plan, retry) < _build_score(plan, world):
             world, winner = retry, retry_data
+            debuglog.write("coverage.kept true")
+        else:
+            debuglog.write("coverage.kept false")
     plan_data.clear()
     plan_data.update(winner)
+    dropped = checks.dropped_failures(world.failures)
+    grid = getattr(world, "grid", None)
+    debuglog.log(f"layout.done {time.time() - t_run:.1f}s",
+                 grid=f"{grid[0]}x{grid[1]}" if grid else "-",
+                 dropped=len(dropped))
+    for what, reason in dropped:
+        debuglog.write(f"dropped {debuglog.fmt(what)}: {debuglog.fmt(reason)}")
     return world
 
 

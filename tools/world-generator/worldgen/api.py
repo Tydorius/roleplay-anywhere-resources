@@ -25,7 +25,7 @@ import sys
 import time
 
 import worldgen
-from . import phases
+from . import debuglog, phases
 from .phases import Cancelled  # noqa: F401 - callers catch worldgen.api.Cancelled
 
 VENDOR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor")
@@ -71,6 +71,20 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
     extensions = _check_extensions(extensions)
     if floors and "floors" not in extensions:
         extensions = extensions + ("floors",)
+    debuglog.start(out_dir, [
+        ("mode", "generate"),
+        ("idea", str(idea or "")[:80]),
+        ("seed", seed),
+        ("provider", provider if client is None else getattr(client, "provider", None)),
+        ("model", getattr(client, "model", None) if client is not None else None),
+        ("extensions", ",".join(extensions)),
+        ("library", bool(library)),
+        ("item_library", bool(item_library)),
+        ("room_assembler", bool(room_assembler)),
+        ("floors", bool(floors)),
+        ("basements", bool(basements)),
+        ("out_dir", out_dir),
+    ])
     if client is None:
         from . import llm
         kwargs = {"providers_path": providers_path} if providers_path else {}
@@ -79,10 +93,12 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
                     getattr(client, "model", None), emit, item_library=item_library,
                     room_assembler=room_assembler, basements=basements)
     t0 = time.time()
+    logged = _logged_progress(progress)
     plan, stats = phases.run_phases(idea, client, extensions=extensions, library=library,
                                     item_library=item_library,
-                                    progress=progress, cancel=cancel,
+                                    progress=logged, cancel=cancel,
                                     frame=frame, questionnaire=questionnaire, cast=cast)
+    logged.close()
     plan["extensions"] = sorted(set(plan.get("extensions", [])) | set(extensions))
     plan["basements"] = bool(basements)
     phases.write_plan(plan, os.path.join(out_dir, "plan.json"))
@@ -151,6 +167,16 @@ def relayout(plan_path, seed=1, extensions=(), out_dir=None, progress=None,
     if out_dir is None:
         out_dir = os.path.join("out",
                                os.path.splitext(os.path.basename(plan_path))[0])
+    debuglog.start(out_dir, [
+        ("mode", "relayout"),
+        ("plan", str(plan_path)[:80]),
+        ("seed", seed),
+        ("extensions", ",".join(extensions)),
+        ("room_assembler", bool(room_assembler)),
+        ("floors", bool(floors)),
+        ("basements", bool(basements)),
+        ("out_dir", out_dir),
+    ])
     with open(plan_path, "r", encoding="utf-8") as f:
         plan_data = json.load(f)
     return _layout_and_build(plan_data, seed=seed, out_dir=out_dir,
@@ -286,6 +312,7 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     _progress(progress, "layout", "placing roads, zones, buildings and people", gen)
     if cancel is not None and cancel():
         raise Cancelled("cancelled before layout")
+    debuglog.write("layout.start")
     t0 = time.time()
     world = worldgen.run(plan_data, seed=seed, extensions=exts,
                          room_assembler=room_assembler)
@@ -293,11 +320,14 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     os.makedirs(out_dir, exist_ok=True)
     from worldgen import spec_writer as sw
     sw.write_spec(out_dir, spec)
+    debuglog.write("spec.written")
     from worldgen import checks as checks_mod
     checks_mod.write_metrics(os.path.join(out_dir, "metrics.json"), world.metrics)
+    debuglog.write("metrics.written")
     _summary_text(world, spec, seed, emit, plan_data, floors_on="floors" in exts)
 
     _progress(progress, "build", "building and validating the scenario", gen)
+    debuglog.write("build.start")
     builder = os.path.join(VENDOR_DIR, "build_scenario.py")
     validator = os.path.join(VENDOR_DIR, "validate_scenario.py")
     renderer = os.path.join(VENDOR_DIR, "render_map.py")
@@ -306,8 +336,10 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     built = os.path.join(out_dir, folder_name)
     zip_path = os.path.join(out_dir, zip_name)
 
+    t_build = time.time()
     rc_build, _ = _run([sys.executable, builder, os.path.join(out_dir, "spec.py"),
                         "--out", out_dir], emit)
+    debuglog.write(f"build.rc {rc_build} {time.time() - t_build:.1f}s")
     mods_issues = []
     doors = {}
     if rc_build == 0 and os.path.isdir(built):
@@ -321,6 +353,7 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
             os.path.join(built, "scenario.json"), spec)
         for issue in mods_issues:
             _emit(emit, "ERROR " + issue)
+            debuglog.write(f"mods.issue {debuglog.fmt(issue)}")
         from worldgen import native
         with open(os.path.join(built, "scenario.json"), "r", encoding="utf-8") as f:
             doors = native.door_counts(json.load(f))
@@ -332,6 +365,7 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
         n_items, n_tinted = library_art.attach_item_art(built, plan_data)
         if n_items:
             _emit(emit, f"{n_items} shipped item image(s) attached, {n_tinted} recoloured")
+        debuglog.log("art", sprites=n_art, items=n_items, tinted=n_tinted)
     rc_val, val_out = 0, ""
     if rc_build == 0 and os.path.exists(zip_path):
         rc_val, val_out = _run([sys.executable, validator, zip_path], emit)
@@ -348,6 +382,12 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
                             round((time.time() - t0) / 60.0, 1))
     summary["doors"] = doors          # the shipped door objects, by kind
     summary["extensions"] = sorted(exts)
+    debuglog.log(f"done {time.time() - t0:.1f}s",
+                 buildings=len(world.buildings),
+                 storeys=(world.metrics.get("floors") or {}).get("floors", 0),
+                 npcs=len(world.characters) - 1,
+                 grid=f"{world.grid[0]}x{world.grid[1]}")
+    debuglog.stop()
     _progress(progress, "done",
               f"{'FAILED:' if failed else 'built'} {spec['name']}", gen)
     return summary
@@ -420,6 +460,34 @@ def _summary_dict(world, spec, plan_data, seed, zip_path, out_dir, failed,
 
 
 # ------------------------------------------------------------------ output
+
+def _logged_progress(progress):
+    """Wrap ``progress`` so the debug log gets the model phases' starts and
+    ends only: when an event's phase differs from the last logged one, the
+    previous phase closes with its elapsed and the new one opens. Labels
+    inside a phase stay unlogged (the UI already shows them)."""
+    state = {"phase": None, "t0": time.time()}
+
+    def close():
+        if state["phase"] is not None:
+            debuglog.write(
+                f"phase {state['phase']} done {time.time() - state['t0']:.1f}s")
+            state["phase"] = None
+
+    def logged(event):
+        phase = event.get("phase") if isinstance(event, dict) else None
+        if phase != state["phase"]:
+            close()
+            if phase is not None:
+                state["phase"] = phase
+                state["t0"] = time.time()
+                debuglog.write(f"phase {phase} start")
+        if progress is not None:
+            progress(event)
+
+    logged.close = close
+    return logged
+
 
 def _progress(progress, phase, label, gen):
     if progress is None:

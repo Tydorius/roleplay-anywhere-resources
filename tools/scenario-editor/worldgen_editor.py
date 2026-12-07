@@ -16,6 +16,7 @@ import shutil
 import sys
 import threading
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -28,6 +29,7 @@ for _p in (str(GALLERY), str(WORLDGEN_DIR)):
 
 import image_gallery as ig  # noqa: E402  (the editor's workspaces and zip import)
 from worldgen import api as wgapi  # noqa: E402
+from worldgen import debuglog as wgdebug  # noqa: E402
 from worldgen import llm as wgllm  # noqa: E402
 from worldgen import questions as wgquestions  # noqa: E402
 from worldgen import settings as wgsettings  # noqa: E402
@@ -248,6 +250,37 @@ def _run(j, target):
         update(finished=datetime.now().strftime("%H:%M:%S"))
 
 
+def _log_run_failure(e):
+    """The run's own record of its death, into the run's debug log before the
+    job is marked failed: one line, then the traceback indented. The generator
+    leaves the log open when it raises; nothing here raises back."""
+    wgdebug.write(f"error {wgdebug.fmt(f'{type(e).__name__}: {e}')}")
+    for line in traceback.format_exc().rstrip("\n").splitlines():
+        wgdebug.write("    " + line)
+    wgdebug.stop()
+
+
+def debug_log(job_id=None):
+    """(bytes, filename) of a run's debug.log for download: the named job's
+    when ``job_id`` names the current job record, else the newest under
+    OUT_ROOT (a stale id and a not-yet-written log both fall back to it). No
+    path is ever taken from the client; a log mid-write is read as far as it
+    has gone."""
+    path = None
+    if job_id:
+        with _lock:
+            out = _job.get("outDir") if _job and _job.get("id") == job_id else None
+        if out and (Path(out) / "debug.log").is_file():
+            path = Path(out) / "debug.log"
+    if path is None:
+        found = [p for p in OUT_ROOT.glob("*/debug.log") if p.is_file()]
+        if not found:
+            raise LookupError("no debug log yet")
+        path = max(found, key=lambda p: p.stat().st_mtime)
+    name = "debug-" + re.sub(r"[^A-Za-z0-9._-]+", "-", path.parent.name).strip("-.") + ".log"
+    return path.read_bytes(), name
+
+
 def _slug(text, n=30):
     return re.sub(r"[^A-Za-z0-9]+", "-", str(text)).strip("-")[:n].lower() or "world"
 
@@ -315,14 +348,21 @@ def start_generate(idea, provider, extensions=(), seed=1, frame=None, questionna
         if draft:
             _merge_draft(draft, {"run": {"job": j["id"], "outDir": str(out_dir),
                                          "started": j["started"]}})
-        summary = wgapi.generate(
-            idea, provider=entry["name"], extensions=exts, seed=seed, out_dir=str(out_dir),
-            frame=frame, questionnaire=questionnaire, library=bool(library),
-            item_library=bool(item_library), room_assembler=bool(room_assembler),
-            floors="floors" in exts,   # the form's tick is the choice, not the default
-            progress=lambda e: update(phase=e.get("phase"), label=e.get("label"),
-                                      calls=e.get("calls", 0), tokens=e.get("tokens", 0)),
-            cancel=lambda: j["cancelRequested"])
+        try:
+            summary = wgapi.generate(
+                idea, provider=entry["name"], extensions=exts, seed=seed, out_dir=str(out_dir),
+                frame=frame, questionnaire=questionnaire, library=bool(library),
+                item_library=bool(item_library), room_assembler=bool(room_assembler),
+                floors="floors" in exts,   # the form's tick is the choice, not the default
+                progress=lambda e: update(phase=e.get("phase"), label=e.get("label"),
+                                          calls=e.get("calls", 0), tokens=e.get("tokens", 0)),
+                cancel=lambda: j["cancelRequested"])
+        except wgapi.Cancelled:
+            wgdebug.stop()
+            raise
+        except Exception as e:
+            _log_run_failure(e)
+            raise
         sid = _to_workspace(out_dir, summary, Path(out_dir) / "plan.json")
         update(source=sid, summary=summary)
         if draft:
@@ -548,9 +588,16 @@ def start_reroll(source_id, seed=1):
         update(outDir=str(out_dir),
                label=f"re-rolling {ws.name} with seed {seed}")
         out_dir.mkdir(parents=True, exist_ok=True)
-        summary = wgapi.relayout(str(plan_path), seed=seed, out_dir=str(out_dir),
-                                 progress=lambda e: update(phase=e.get("phase"), label=e.get("label")),
-                                 cancel=lambda: j["cancelRequested"])
+        try:
+            summary = wgapi.relayout(str(plan_path), seed=seed, out_dir=str(out_dir),
+                                     progress=lambda e: update(phase=e.get("phase"), label=e.get("label")),
+                                     cancel=lambda: j["cancelRequested"])
+        except wgapi.Cancelled:
+            wgdebug.stop()
+            raise
+        except Exception as e:
+            _log_run_failure(e)
+            raise
         sid = _to_workspace(out_dir, summary, plan_path)
         update(source=sid, summary=summary)
 

@@ -686,6 +686,7 @@ function wgRenderProgress(el, j) {
     <div class="wg-phase">${esc(name)}</div>
     <div class="wg-label">${esc(j.label || "")}</div>
     ${counts}
+    ${j.outDir ? `<div class="wg-log"><a class="button" href="/api/worldgen/debuglog">Download debug log</a></div>` : ""}
     ${j.kind === "reroll" ? `<p class="note">No model calls: the same world, placed again from its saved plan.</p>` : ""}`;
 }
 
@@ -698,7 +699,8 @@ async function wgFinished(j) {
     await openDialog("The generation failed", `
       <p class="note warn">${esc(j.error || "unknown error")}</p>
       <p class="note">Every model call is logged with its prompt and reply:<br>
-        <code>${esc(j.logDir || j.outDir || "")}</code></p>`,
+        <code>${esc(j.logDir || j.outDir || "")}</code></p>
+      <div class="wg-log"><a class="button" href="/api/worldgen/debuglog">Download debug log</a></div>`,
       [{label: "Close", value: null, primary: true}]);
   } else {
     toast("Generation cancelled");
