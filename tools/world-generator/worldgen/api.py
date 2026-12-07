@@ -283,7 +283,7 @@ def _container_counts(spec, plan_data):
 
 def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
                       progress=None, cancel=None, emit=None, room_assembler=True,
-                      floors=True, basements=True):
+                      floors=True, basements=True, trace=None):
     """Layout, checks, spec, then the vendored builder, validator and
     renderer. ``gen`` carries the generate-run context (client, stats,
     minutes, idea) for the summary; relayout passes None.
@@ -295,7 +295,12 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     plan says (the ``--no-floors`` switch). Cellars follow the same rule:
     the plan's own ``"basements"`` record rules, and ``basements=False``
     (the ``--no-basements`` switch) folds every cellar back onto the ground
-    floor whatever the plan says."""
+    floor whatever the plan says.
+
+    ``trace``, a list, comes back holding the winning attempt's ``(world,
+    assembler context)`` from the layout — what ``worldgen.run`` would hand
+    a caller of its own, so a build's layout can be read without laying the
+    plan out a second time."""
     from .extensions import expand
     recorded = plan_data.get("extensions")
     if not isinstance(recorded, list):
@@ -315,7 +320,10 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     debuglog.write("layout.start")
     t0 = time.time()
     world = worldgen.run(plan_data, seed=seed, extensions=exts,
-                         room_assembler=room_assembler)
+                         room_assembler=room_assembler, trace=trace)
+    if trace is not None:
+        # run hands back only the winning world: its pair is the one to keep
+        trace[:] = [(w, c) for (w, c) in trace if w is world]
     spec = worldgen.build_spec(world, plan_data)
     os.makedirs(out_dir, exist_ok=True)
     from worldgen import spec_writer as sw
