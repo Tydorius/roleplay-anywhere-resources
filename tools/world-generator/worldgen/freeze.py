@@ -5,6 +5,10 @@ the validator. An entry is frozen only from a build with 0 errors and 0 dropped
 (14.4), so the gate is how the freeze work is measured: it reports, per recipe,
 wealth tier and seed, what builds clean and why the rest do not.
 
+One configuration lays its plan out once: the build hands back the winning
+attempt's world and assembler context (``api._layout_and_build``'s ``trace``),
+and ``diagnose`` reads both.
+
 This module emits nothing. No entry is written, ``library/built/`` stays
 absent, and nothing changes at generation time. ``api`` and ``library`` are
 imported inside the functions: the package's ``__init__`` must never import
@@ -22,13 +26,19 @@ def freeze_plan(recipe, band, wealth, lib=None):
     only P1 part is the gate makes every other wing a part of the library's
     own, and the recipe rewrites the compound's shape, sides and parts — so
     the plan names one building and one part, and everything else the recipe
-    assembles comes from the library. The recipe dict is left unmodified."""
+    assembles comes from the library.
+
+    A one-room cottage beside it is the player's home: the builder refuses a
+    character who sleeps where no bed stands, and a clinic or a station has
+    none — without the cottage those recipes would fail the gate for the
+    harness, not for themselves. The recipe dict is left unmodified."""
     from worldgen import library as library_mod
     if lib is None:
         lib = library_mod.load()
     entry_wing = lib.wings[recipe["entrance"]["wing"]]
     kind = recipe["kinds"][0]
     gate = recipe["id"] + " gate"
+    cottage = "Gatekeeper's Cottage"
     rooms = [(r.get("name"), r.get("share") or "medium", r.get("purpose"))
              for r in (entry_wing.get("rooms") or [])]
     return {
@@ -45,9 +55,14 @@ def freeze_plan(recipe, band, wealth, lib=None):
             "description": "The building round its yard at the meeting of "
                            "two roads.",
             "ground": "grass", "adjacentTo": [], "outdoor": [],
-            "buildings": [{"name": gate, "kind": kind, "sizeClass": "medium",
-                           "purpose": f"the {kind} itself", "storeys": 2,
-                           "yard": None, "wealth": wealth}],
+            "buildings": [
+                {"name": gate, "kind": kind, "sizeClass": "medium",
+                 "purpose": f"the {kind} itself", "storeys": 2,
+                 "yard": None, "wealth": wealth},
+                {"name": cottage, "kind": "cottage", "sizeClass": "small",
+                 "purpose": "a bed for the traveller", "storeys": 1,
+                 "yard": None, "wealth": wealth},
+            ],
             "dressing": {"paths": "dirt", "props": [], "filler": []},
         }, {
             "name": "Emberford", "kind": "hamlet", "sizeClass": "small",
@@ -71,25 +86,44 @@ def freeze_plan(recipe, band, wealth, lib=None):
             "connections": [],
             "entrance": {"room": rooms[0][0], "side": "south"},
             "furniture": [],
+        }, {
+            "name": cottage, "wall": "timber", "ground": "wood",
+            "rooms": [{"name": "Bedroom", "share": "small", "purpose": "a bed",
+                       "use": "bedroom"}],
+            "connections": [],
+            "entrance": {"room": "Bedroom", "side": "south"},
+            "furniture": [],
         }],
-        "npcs": [], "player": {"name": "Traveller"}, "extensions": [],
+        "npcs": [], "player": {"name": "Traveller", "home": cottage},
+        "extensions": [],
     }
 
 
-def diagnose(plan, seed):
-    """The layout alone, with no build: the recipe's compound as the
-    pipeline placed it — its footprint, each part's rect and storeys, the
-    wings that fell back, the run's failures. The part rects are relative to
-    the compound's rect, the frame a frozen entry's own cells will use."""
+def layout(plan, seed):
+    """``(world, trace)`` for one layout of ``plan``, the assembler on and the
+    floors extension asked for: the run's world, and the trace that pairs
+    each attempt with its assembler context. ``diagnose`` reads both."""
     import worldgen
     trace = []
     world = worldgen.run(plan, seed=seed, extensions=("floors",),
                          room_assembler=True, trace=trace)
+    return world, trace
+
+
+def diagnose(world, trace=()):
+    """What one layout produced, with no build: the recipe's compound as the
+    pipeline placed it — its footprint, each part's rect and storeys, the
+    wings that fell back, the run's failures. The part rects are relative to
+    the compound's rect, the frame a frozen entry's own cells will use.
+    ``trace`` is a run's (from ``layout``, or a build's through
+    ``api._layout_and_build``); the context is the one paired with ``world``
+    in it. A world that is None — a layout that raised before one stood —
+    diagnoses to nothing."""
     ctx = None
-    for w, c in trace:
+    for w, c in trace or ():
         if w is world:
             ctx = c
-    compound = next((c for c in world.compounds
+    compound = next((c for c in getattr(world, "compounds", None) or []
                      if getattr(c.compound, "from_recipe", None)), None)
     parts = []
     if compound is not None:
@@ -110,14 +144,16 @@ def diagnose(plan, seed):
         "parts": parts,
         "fallbacks": {n: reason for n, reason in fallbacks.items()
                       if n in names},
-        "failures": [f"{what}: {reason}" for what, reason in world.failures],
+        "failures": [f"{what}: {reason}"
+                     for what, reason in getattr(world, "failures", ())],
     }
 
 
 def gate(recipe, band, wealth, seed, out_dir=None):
-    """One configuration through the real pipeline: ``diagnose`` on the
-    freeze plan, then the same plan through the builder and the validator.
-    The result is the diagnose dict plus the configuration's name and:
+    """One configuration through the real pipeline, its plan laid out once:
+    the freeze plan through the builder and the validator, the layout's own
+    world and assembler context read back from the build's trace. The result
+    is the diagnose dict plus the configuration's name and:
 
     ``ok`` — the build ran, the validator found no error, the mods check
     raised no issue, and nothing was dropped (14.4's gate); ``zip`` — its
@@ -133,17 +169,15 @@ def gate(recipe, band, wealth, seed, out_dir=None):
     if rd is None:
         raise KeyError(f"no recipe {recipe!r} in the building library")
     plan = freeze_plan(rd, band, wealth, lib=lib)
-    result = diagnose(plan, seed)
-    result.update({"recipe": rd["id"], "band": band, "wealth": wealth,
-                   "seed": seed})
-    lines = []
+    result = {"recipe": rd["id"], "band": band, "wealth": wealth, "seed": seed}
+    lines, trace = [], []
     folder = (os.path.join(out_dir, f"{rd['id']}.{band}.{wealth}.{seed}")
               if out_dir else None)
     tmp = None if folder else tempfile.mkdtemp(prefix="worldgen-freeze-")
     try:
         summary = api._layout_and_build(plan, seed=seed, out_dir=folder or tmp,
                                         extra_exts=("floors",),
-                                        emit=lines.append)
+                                        emit=lines.append, trace=trace)
         result["ok"] = bool(summary["ok"])
         result["validator_errors"] = summary["validator_errors"]
         result["zip"] = summary["zip"]
@@ -156,6 +190,8 @@ def gate(recipe, band, wealth, seed, out_dir=None):
     finally:
         if tmp is not None:
             shutil.rmtree(tmp, ignore_errors=True)
+    # the build's own layout: after a layout that raised, the last attempt's
+    result.update(diagnose(trace[-1][0] if trace else None, trace))
     result["out"] = folder
     return result
 
@@ -163,7 +199,7 @@ def gate(recipe, band, wealth, seed, out_dir=None):
 def sweep(lib=None, recipes=None, bands=None, tiers=None, seeds=(1, 2, 3),
           out_dir=None):
     """``gate`` for every recipe and band pair, wealth tier and seed — a
-    generator, not a list: a configuration costs about twelve seconds and
+    generator, not a list: a configuration costs one layout and a build, and
     the CLI prints as it goes. Recipes come in ``lib.buildings`` order, a
     recipe's own bands narrowed by ``bands`` (a band the recipe does not
     serve is skipped silently), the tiers defaulting to the library's."""
@@ -200,22 +236,40 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
         verbose=False):
     """The ``library freeze`` command's body: a header, one line per
     configuration (with the parts, failures and fallbacks indented above it
-    when ``verbose``), a tally per recipe and band, a tally overall — and 1
-    when any configuration failed, else 0. It is a gate. ``out`` keeps each
-    configuration's build under it."""
+    when ``verbose``), a tally per recipe and band, a tally overall. It is a
+    gate: 1 when any configuration failed, 0 when every one built clean, and
+    2 when there is nothing to judge — a recipe or a wealth tier the library
+    does not have, or no recipe serving the bands asked for. ``out`` keeps
+    each configuration's build under it."""
     from worldgen import library as library_mod
     lib = library_mod.load()
-    tiers = list(wealth) if wealth is not None else list(lib.tiers)
-    seeds = list(seeds) if seeds is not None else [1, 2, 3]
     wanted = set(recipes) if recipes is not None else None
+    unknown = sorted(wanted - set(lib.buildings)) if wanted else []
+    if unknown:
+        print("freeze: no recipe " + ", ".join(repr(u) for u in unknown)
+              + " in the building library (recipes: "
+              + ", ".join(lib.buildings) + ")", flush=True)
+        return 2
+    tiers = list(wealth) if wealth is not None else list(lib.tiers)
+    bad_tiers = sorted(set(tiers) - set(lib.tiers))
+    if bad_tiers:
+        print("freeze: no wealth tier " + ", ".join(repr(t) for t in bad_tiers)
+              + f" (tiers: {', '.join(lib.tiers)})", flush=True)
+        return 2
+    seeds = list(seeds) if seeds is not None else [1, 2, 3]
     pairs = [(rid, band)
              for rid, rd in lib.buildings.items()
              if wanted is None or rid in wanted
              for band in (rd.get("bands") or [])
              if bands is None or band in bands]
+    if not pairs:
+        print("freeze: nothing to check: none of the selected recipes serves "
+              + (", ".join(bands) if bands is not None else "a band"),
+              flush=True)
+        return 2
     print(f"freeze: {len(pairs) * len(tiers) * len(seeds)} configurations — "
           f"{len(pairs)} recipe and band pairs x {len(tiers)} tiers "
-          f"x {len(seeds)} seeds (about 12 s each)", flush=True)
+          f"x {len(seeds)} seeds", flush=True)
     passed = total = 0
     pair, tally = None, [0, 0]
 
@@ -260,13 +314,29 @@ def _detail(result):
 
 
 def _error_lines(chunks):
-    """The ERROR lines the build emitted, in order, each once, the first
-    six — ``emit`` is handed chunks that hold several lines."""
+    """The build's errors, in order, each once, the first six. A line opening
+    with ERROR is one — unless it ends in a colon: then it is a heading, and
+    the indented items under it are the errors (dropped planned content names
+    what it dropped one line at a time). ``emit`` is handed chunks that hold
+    several lines."""
+    lines = [line for chunk in chunks for line in str(chunk).splitlines()]
     out = []
-    for chunk in chunks:
-        for line in str(chunk).splitlines():
-            if line.startswith("ERROR") and line not in out:
-                out.append(line)
+    for i, line in enumerate(lines):
+        if not line.startswith("ERROR"):
+            continue
+        if line.rstrip().endswith(":"):
+            listed = False
+            for item in lines[i + 1:]:
+                if not item.startswith((" ", "\t")):
+                    break
+                text = item.strip().lstrip("- ").strip()
+                if text and text not in out:
+                    out.append(text)
+                    listed = True
+            if listed:
+                continue
+        if line not in out:
+            out.append(line)
     return out[:6]
 
 
