@@ -35,6 +35,7 @@
  "test_fixture_builds": 80.0,
  "test_floors": 173.7,
  "test_floors_native": 2.8,
+ "test_freeze": 537.0,
  "test_hints": 0.3,
  "test_item_library": 2.3,
  "test_json_repair": 0.4,

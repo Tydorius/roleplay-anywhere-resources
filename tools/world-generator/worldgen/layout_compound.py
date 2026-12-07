@@ -1073,11 +1073,16 @@ def _wing_or_plain(ctx, wing_design, r, doors, rng, templates):
     doors pinned to the cells the compound will meet it on. A wing that
     cannot do that falls back to the plain build of its own design (the
     plain footprint is what sized the rect, so it fits by construction),
-    the reason recorded the way the assembler ever records one."""
+    the reason recorded the way the assembler ever records one. The layout
+    comes out marked ``wing_mode`` — True when the wing build filled its
+    rect, False when it fell back — so a report can say which happened
+    (read it elsewhere with ``getattr(bl, "wing_mode", None)``: a part that
+    never went through here has no mark)."""
     from . import assembler
     bl = assembler.wing_build(wing_design, (r.x, r.y), (r.w, r.h),
                               None, doors, templates)
     if bl is not None and bl.rect == r:
+        bl.wing_mode = True
         return bl
     if bl is not None:
         ctx.fallbacks.setdefault(wing_design.name,
@@ -1089,6 +1094,8 @@ def _wing_or_plain(ctx, wing_design, r, doors, rng, templates):
         # footprint): the wing ask's fallback note is stale, not the part's
         # story — the part stands assembled
         ctx.fallbacks.pop(wing_design.name, None)
+    if bl is not None:
+        bl.wing_mode = False
     return bl
 
 

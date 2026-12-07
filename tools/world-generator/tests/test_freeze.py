@@ -1,0 +1,238 @@
+"""The freeze harness and the build gate (bl-02a, design 14): the smallest
+plan builds every recipe from its gate part alone — wings, storeys and cellar
+included, with no model call — and the gate pushes that plan through the
+builder and the validator. A clean recipe passes, a known gap fails (a
+compound wing falls back from wing mode and an upper floor is then
+unreachable on foot), the run trace pairs each attempt with its assembler
+context, and the command exits by what it judged. Nothing here freezes
+anything: library/built stays absent, and the wing fallbacks and the
+unreachable floors are the next brief's to fix.
+
+A layout of one recipe world costs 13–25 seconds, so the pipeline runs few:
+the gate tests lay out two configurations, the command's own tests run over
+canned results, and the trace tests use the village fixture."""
+import contextlib
+import copy
+import io
+import json
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+import worldgen
+from worldgen import __main__ as wgmain
+from worldgen import api, freeze, library as L
+
+FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "fixtures")
+
+
+def shipped():
+    return L.load(L.LIB_DIR)
+
+
+def village_plan():
+    with open(os.path.join(FIXTURES, "village.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+class TestHarness(unittest.TestCase):
+    def test_every_recipe_builds_from_its_gate_alone(self):
+        lib = shipped()
+        for rid, recipe in lib.buildings.items():
+            for band in recipe.get("bands") or []:
+                before = copy.deepcopy(recipe)
+                plan = freeze.freeze_plan(recipe, band, "modest", lib=lib)
+                self.assertEqual(recipe, before,
+                                 f"{rid}: freeze_plan mutated the recipe")
+                world = worldgen.run(plan, seed=1, extensions=("floors",),
+                                     room_assembler=True)
+                comp = next((c for c in world.compounds
+                             if getattr(c.compound, "from_recipe", None) == rid),
+                            None)
+                self.assertIsNotNone(comp,
+                                     f"{rid} [{band}]: no compound from the recipe")
+                # not one part per wing: a wing can lose a part at this
+                # wealth and seed (agri.station drops an agri.dome —
+                # "no slot placed it"), a gap the gate reports; what must
+                # hold is that the recipe built at all
+                self.assertTrue(comp.parts, f"{rid} [{band}]: no parts")
+
+
+class TestGate(unittest.TestCase):
+    def test_a_clean_recipe_passes(self):
+        r = freeze.gate("merchant.house", "medieval", "modest", 1)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+        self.assertTrue(r["zip"], "a clean build ships a zip")
+        self.assertEqual(len(r["footprint"]), 2)
+        self.assertTrue(r["parts"])
+        for p in r["parts"]:
+            self.assertIs(p["wing_mode"], True, p["name"])
+
+    def test_a_wing_fallbacks_upper_floor_cannot_be_reached(self):
+        # the known gap: the gate part's wing falls back from wing mode to
+        # a plain build, and an upper floor is then unreachable on foot in
+        # the built scenario — flip this test when a compound wing's upper
+        # floor can be reached
+        r = freeze.gate("farmstead.l", "medieval", "modest", 1)
+        self.assertFalse(r["ok"])
+        self.assertIsNone(r["zip"])
+        self.assertTrue(any("cannot be reached on foot" in e
+                            for e in r["errors"]), r["errors"])
+        self.assertTrue(all(e.startswith("ERROR") for e in r["errors"]),
+                        r["errors"])
+        gate_part = next(p for p in r["parts"] if p["name"] == "farmstead.l gate")
+        self.assertIs(gate_part["wing_mode"], False)
+        self.assertTrue(gate_part["assembled"])
+
+
+class TestTrace(unittest.TestCase):
+    def test_the_trace_pairs_each_attempt_with_its_world(self):
+        world, trace = freeze.layout(village_plan(), 1)
+        self.assertTrue(trace)
+        self.assertIs(trace[-1][0], world)
+        self.assertIsInstance(trace[-1][1].cache, dict)
+
+    def test_the_context_is_none_with_the_assembler_off(self):
+        trace = []
+        worldgen.run(village_plan(), seed=1, room_assembler=False, trace=trace)
+        self.assertTrue(trace)
+        self.assertIsNone(trace[-1][1])
+
+    def test_run_without_a_trace_still_returns_the_world(self):
+        world = worldgen.run(village_plan(), seed=1, room_assembler=True)
+        self.assertTrue(world.buildings)
+
+    def test_a_build_hands_back_only_the_winning_world(self):
+        trace = []
+        with tempfile.TemporaryDirectory() as tmp:
+            api._layout_and_build(village_plan(), seed=1, out_dir=tmp,
+                                  trace=trace)
+        self.assertTrue(trace)
+        self.assertTrue(all(w is trace[0][0] for w, _c in trace))
+        self.assertIsInstance(trace[0][1].cache, dict)
+
+
+def canned(ok, **kw):
+    """One gate result as the command reads it — no layout run behind it."""
+    r = {"recipe": "inn.courtyard", "band": "medieval", "wealth": "poor",
+         "seed": 1, "ok": ok, "footprint": [40, 30], "validator_errors": 0,
+         "zip": "Freezevale.scenario.zip" if ok else None,
+         "errors": [] if ok else [
+             "ERROR room 'Loft (upper floor)' cannot be reached on foot"],
+         "parts": [{"name": "inn.courtyard gate", "assembled": True,
+                    "wing_mode": ok, "storeys": 1, "rect": [0, 0, 40, 7]}],
+         "failures": [] if ok else [
+             "compound inn.courtyard gate Compound: a part no slot placed"],
+         "fallbacks": {} if ok else {
+             "inn.courtyard gate": "the wing fills 20x9 of the 40x7 it was "
+                                  "placed in"},
+         "out": None}
+    r.update(kw)
+    return r
+
+
+class TestErrorLines(unittest.TestCase):
+    """What the gate keeps of a build's output: its errors, and under a
+    heading the items it lists."""
+
+    def test_a_singular_error_line_is_kept_as_it_is(self):
+        self.assertEqual(
+            freeze._error_lines(["rooms reachable 8/8\n",
+                                 "ERROR room 'Loft (upper floor)' cannot be "
+                                 "reached on foot\nWARN Pewter chest 5\n"]),
+            ["ERROR room 'Loft (upper floor)' cannot be reached on foot"])
+
+    def test_the_items_under_a_heading_are_the_errors(self):
+        self.assertEqual(
+            freeze._error_lines(["ERRORS: dropped planned content (2):\n",
+                                 "  - compound Clinic Compound part Ward: not "
+                                 "reachable\n",
+                                 "  - compound Clinic Compound part Stores: "
+                                 "not reachable\n",
+                                 "unplaced (1):\n  - population Rats in the "
+                                 "Stores: only 0 of 3 members start in place\n"]),
+            ["compound Clinic Compound part Ward: not reachable",
+             "compound Clinic Compound part Stores: not reachable"])
+
+    def test_a_heading_with_nothing_under_it_stands_for_itself(self):
+        self.assertEqual(freeze._error_lines(["ERRORS: none listed:\nok\n"]),
+                         ["ERRORS: none listed:"])
+
+    def test_errors_are_kept_once_and_only_the_first_six(self):
+        chunks = ["ERROR one\nERROR one\n"] + [f"ERROR {n}\n" for n in range(2, 12)]
+        self.assertEqual(freeze._error_lines(chunks),
+                         ["ERROR one"] + [f"ERROR {n}" for n in range(2, 7)])
+
+
+class TestCli(unittest.TestCase):
+    """The command over canned results — its lines, its tallies and its exit
+    codes — with the pipeline itself never run."""
+
+    def cli(self, argv, results=()):
+        out = io.StringIO()
+        with mock.patch.object(freeze, "sweep", return_value=iter(results)), \
+                contextlib.redirect_stdout(out):
+            rc = wgmain.main(["library", "freeze"] + argv)
+        return rc, out.getvalue()
+
+    def test_a_failing_configuration_fails_the_command(self):
+        rc, text = self.cli(
+            ["--recipe", "inn.courtyard", "--band", "medieval",
+             "--wealth", "poor", "--wealth", "modest", "--seed", "1"],
+            [canned(False), canned(True, wealth="modest")])
+        self.assertEqual(rc, 1)
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "freeze: 2 configurations — 1 recipe and "
+                                   "band pairs x 2 tiers x 1 seeds")
+        self.assertIn("FAIL  40x30  room 'Loft (upper floor)' cannot be "
+                      "reached on foot", lines[1])
+        self.assertTrue(lines[1].startswith("inn.courtyard"), lines[1])
+        self.assertNotIn("cannot be reached", lines[2])
+        self.assertTrue(lines[2].startswith("inn.courtyard"), lines[2])
+        self.assertIn("modest    seed 1  ok  40x30", lines[2])
+        self.assertEqual(lines[3:], ["inn.courtyard [medieval]: 1 of 2 build clean",
+                                     "freeze: 1 of 2 build clean"])
+
+    def test_a_clean_run_passes_the_command(self):
+        rc, text = self.cli(["--recipe", "inn.courtyard", "--band", "medieval",
+                             "--wealth", "modest", "--seed", "1"],
+                            [canned(True, wealth="modest")])
+        self.assertEqual(rc, 0)
+        self.assertNotIn("FAIL", text)
+        self.assertTrue(text.endswith("freeze: 1 of 1 build clean\n"), text)
+
+    def test_verbose_shows_how_each_part_was_assembled(self):
+        rc, text = self.cli(["--recipe", "inn.courtyard", "--band", "medieval",
+                             "--wealth", "poor", "--seed", "1", "--verbose"],
+                            [canned(False)])
+        self.assertEqual(rc, 1)
+        self.assertIn("  part inn.courtyard gate  fallback  1 storey  at 0,0 "
+                      "40x7", text)
+        self.assertIn("  failure compound inn.courtyard gate Compound: a part "
+                      "no slot placed", text)
+        self.assertIn("  fallback inn.courtyard gate: the wing fills 20x9 of "
+                      "the 40x7 it was placed in", text)
+
+    def test_an_unknown_recipe_judges_nothing(self):
+        rc, text = self.cli(["--recipe", "no.such"])
+        self.assertEqual(rc, 2)
+        self.assertTrue(text.startswith("freeze: no recipe 'no.such' in the "
+                                        "building library (recipes: "), text)
+
+    def test_an_unknown_wealth_tier_judges_nothing(self):
+        rc, text = self.cli(["--recipe", "inn.courtyard", "--wealth", "rich"])
+        self.assertEqual(rc, 2)
+        self.assertIn("freeze: no wealth tier 'rich'", text)
+
+    def test_a_band_no_selected_recipe_serves_judges_nothing(self):
+        rc, text = self.cli(["--recipe", "inn.courtyard", "--band", "scifi"])
+        self.assertEqual(rc, 2)
+        self.assertIn("freeze: nothing to check: none of the selected recipes "
+                      "serves scifi", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

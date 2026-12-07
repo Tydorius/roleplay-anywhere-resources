@@ -822,7 +822,7 @@ def _cellars_to_ground(plan):
             d.basement = None
 
 
-def run(plan_data, seed=1, extensions=(), room_assembler=True):
+def run(plan_data, seed=1, extensions=(), room_assembler=True, trace=None):
     import copy
     from .extensions import BY_ID, expand
     t_run = time.time()
@@ -862,6 +862,12 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True):
             built = _build_world(plan, data, seed, exts, weight_scale)
             return built, data
         finally:
+            if trace is not None:
+                # one (world, assembler context) pair per attempt, the
+                # context as it stood for that world — run hands back only
+                # the winner, so this is how a caller tells which attempt's
+                # context that was (compare with ``is``)
+                trace.append((built, assembler.active()))
             if room_assembler:
                 assembler.deactivate()
             if built is not None:
