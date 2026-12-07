@@ -17,6 +17,7 @@
  "test_assembler_storeys": 226.6,
  "test_attached_wings": 0.4,
  "test_basements": 382.6,
+ "test_build_time_door": 0.2,
  "test_building": 0.4,
  "test_built_library": 1.8,
  "test_cast": 1.0,
