@@ -1210,7 +1210,8 @@ def _build_world(plan, plan_data, seed, exts, weight_scale=None):
                         corridor.name, corridor.rect, "building", parent=comp.name,
                         wall=corridor.wall, ground=g, ground_texture=tex,
                         ambience={"day": "nature_outdoors", "night": "crickets"},
-                        description=f"The wall of {comp.name}."))
+                        description=f"The wall of {comp.name}.",
+                        doors=set(corridor.doors)))
                 for i, strip in enumerate(comp.wall_strips):
                     tname = f"{comp.name} Wall Section {i + 1}"
                     t = ObjectTemplate(name=tname, size=tuple(strip.size),

@@ -5,8 +5,7 @@ builder and the validator. A clean recipe passes, a known gap fails (a
 compound wing falls back from wing mode and an upper floor is then
 unreachable on foot), the run trace pairs each attempt with its assembler
 context, and the command exits by what it judged. Nothing here freezes
-anything: library/built stays absent, and the wing fallbacks and the
-unreachable floors are the next brief's to fix.
+anything: library/built stays absent.
 
 A layout of one recipe world costs 13–25 seconds, so the pipeline runs few:
 the gate tests lay out two configurations, the command's own tests run over
@@ -71,21 +70,28 @@ class TestGate(unittest.TestCase):
         for p in r["parts"]:
             self.assertIs(p["wing_mode"], True, p["name"])
 
-    def test_a_wing_fallbacks_upper_floor_cannot_be_reached(self):
-        # the known gap: the gate part's wing falls back from wing mode to
-        # a plain build, and an upper floor is then unreachable on foot in
-        # the built scenario — flip this test when a compound wing's upper
-        # floor can be reached
+    def test_a_plain_built_wing_builds_clean_with_its_upper_floor(self):
+        # the gate part's wing fell back from wing mode to a plain build,
+        # and its upper floor's build-time door then opened onto a wall —
+        # the door now opens into floor, so the plain build ships too
         r = freeze.gate("farmstead.l", "medieval", "modest", 1)
-        self.assertFalse(r["ok"])
-        self.assertIsNone(r["zip"])
-        self.assertTrue(any("cannot be reached on foot" in e
-                            for e in r["errors"]), r["errors"])
-        self.assertTrue(all(e.startswith("ERROR") for e in r["errors"]),
-                        r["errors"])
-        gate_part = next(p for p in r["parts"] if p["name"] == "farmstead.l gate")
-        self.assertIs(gate_part["wing_mode"], False)
-        self.assertTrue(gate_part["assembled"])
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+
+    def test_a_storeys_build_time_door_opens_into_floor(self):
+        # the four-storey keep: every upper storey's build-time door opens
+        # into floor, so the builder's flood reaches each storey
+        r = freeze.gate("castle.courtyard", "medieval", "modest", 1)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+
+    def test_a_spines_parts_are_reached_through_their_own_doors(self):
+        # a walled spine's parts open on their own front doors: the corridor
+        # opens opposite each of them, and no part is left cut off
+        r = freeze.gate("clinic.spine", "modern", "modest", 1)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+        self.assertFalse(any("part" in f for f in r["failures"]), r["failures"])
 
 
 class TestTrace(unittest.TestCase):

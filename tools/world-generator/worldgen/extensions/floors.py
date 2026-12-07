@@ -12,11 +12,12 @@ like ground rooms do.
 An upper storey is sealed: no opening on its outer border, no exterior
 doors — its only ways in and out are its stairs, 1.0 portal objects pointing
 at each other ("Link Portal"). The flat-map builder cannot know that, so the
-spec it reads carries one build-time door per storey where the ground
-entrance sits; finish_scenario strips those cells again — and writes the
-pockets and the portal links — in the shipped scenario, which the checks
-then verify. 1.0 has no see-through openings between floors, so a planned
-gallery or well simply stays ordinary room floor.
+spec it reads carries one build-time door per storey — the cell over the
+ground entrance when floor lies behind it, else the nearest ring cell with
+floor behind it (`build_time_door`); finish_scenario strips those cells
+again — and writes the pockets and the portal links — in the shipped
+scenario, which the checks then verify. 1.0 has no see-through openings
+between floors, so a planned gallery or well simply stays ordinary room floor.
 
 A compound's wall walk (the storey above a walkable wall) is a floor too,
 reached like any other: a walkable 1x1 passage object in the walk and one
@@ -42,8 +43,9 @@ it serves — Michael's rule — while a cellar with an inside stair keeps the
 footprint cap.
 """
 from ..layout_building import layout_rooms
-from ..layout_room import layout_room
-from ..model import BuildingDesign, ObjectTemplate, Rect, shared_wall_cells
+from ..layout_room import _footprint, layout_room, turned
+from ..model import (BuildingDesign, ObjectTemplate, Rect, door_inner_cell,
+                     shared_wall_cells)
 
 FLOOR_GAP = 24     # 1.0 lays floors out east of the map, 24 cells apart
 FLOOR_Y = 1        # the floors' row: a south build-time door keeps a cell to open onto
@@ -294,6 +296,53 @@ def _stairs_room(bl):
     return room if room is not None else bl.entrance_room
 
 
+def build_time_door(templates, rect, rooms, side, door):
+    """The cell the builder is handed as a sealed plane's one build-time door:
+    ``door`` when floor lies behind it; else the ring cell of ``rect`` that has
+    floor behind it, nearest the middle of ``side``, then of south, north, west
+    and east; ties by coordinate. ``door`` again when no ring cell has floor
+    behind it, so the builder reports the plane as it does today. Floor behind
+    a non-corner ring cell: the cell one step inside ``rect`` is on no room's
+    ring unless that room already opens it, and no walkability-0 piece of
+    ``rooms`` covers it. A corner is never picked."""
+
+    def floor_behind(cell):
+        inner = door_inner_cell(rect, cell)
+        for room in rooms:
+            r = room.rect
+            if r.contains_cell(inner) and inner not in room.doors and \
+                    (inner[0] in (r.x, r.x1) or inner[1] in (r.y, r.y1)):
+                return False
+        for room in rooms:
+            if room.furniture is None:
+                continue
+            for (tname, pos) in room.furniture.placements:
+                if templates[tname].walkability != 0:
+                    continue
+                if inner in _footprint(tuple(pos), turned(templates[tname].size,
+                                                          room.furniture.rot(tname, pos))):
+                    return False
+        return True
+
+    if door is not None and floor_behind(door):
+        return door
+    mx = rect.x + (rect.w - 1) // 2
+    my = rect.y + (rect.h - 1) // 2
+    mids = {"south": (mx, rect.y), "north": (mx, rect.y1),
+            "west": (rect.x, my), "east": (rect.x1, my)}
+    sides = ([side] if side in mids else []) + ["south", "north", "west", "east"]
+    ring = [(x, rect.y) for x in range(rect.x + 1, rect.x1)] + \
+           [(x, rect.y1) for x in range(rect.x + 1, rect.x1)] + \
+           [(rect.x, y) for y in range(rect.y + 1, rect.y1)] + \
+           [(rect.x1, y) for y in range(rect.y + 1, rect.y1)]
+    for cell in sorted(ring, key=lambda c: tuple(
+            abs(c[0] - mids[s][0]) + abs(c[1] - mids[s][1]) for s in sides)
+            + (c[0], c[1])):
+        if floor_behind(cell):
+            return cell
+    return door
+
+
 def _build_storeys(world, b, uppers, rects, stairs, rng):
     """Lay out one building's upper storeys and commit them (regions,
     objects, floors and stair objects) only when every storey got the stairs
@@ -344,7 +393,8 @@ def _build_storeys(world, b, uppers, rects, stairs, rng):
 
         f = FloorOut(design.name, storey, region_name, above, rect, layout)
         single = len(layout.rooms) == 1 and layout.rooms[0].rect == rect
-        f.builder_door = layout.entrance_door
+        f.builder_door = build_time_door(world.templates, rect, layout.rooms,
+                                         layout.entrance_side, layout.entrance_door)
         # sealed: an upper storey has no opening on its outer border — its
         # only ways in and out are its stairs (the builder_door is a
         # build-time fiction the spec writer adds and finish_scenario strips)
@@ -579,7 +629,8 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     regions, objects = [], []
     f = FloorOut(design.name, 0, region_name, design.name, layout.rect, layout)
     single = len(layout.rooms) == 1 and layout.rooms[0].rect == layout.rect
-    f.builder_door = layout.entrance_door \
+    f.builder_door = build_time_door(world.templates, layout.rect, layout.rooms,
+                                     layout.entrance_side, layout.entrance_door) \
         or (layout.rect.x, layout.rect.y + (layout.rect.h - 1) // 2)
     # the floor follows its band: flagstone under the older buildings,
     # concrete under a modern one

@@ -31,7 +31,8 @@ import random
 
 from .layout_building import building_footprint, layout_building
 from .model import (OPPOSITE_SIDE, SIDE_DX_DY, CompoundPart, Rect,
-                    kind_phrases_hit, settlement_size, shared_wall_cells)
+                    door_inner_cell, kind_phrases_hit, settlement_size,
+                    shared_wall_cells)
 
 WALL_WIDTH = 3        # a walkable wall corridor's outer width (1-cell interior)
 MIN_WALL_RUN = 3      # the shortest corridor run that still has an interior
@@ -51,6 +52,7 @@ class CorridorOut:
         self.name = name
         self.rect = rect
         self.wall = wall
+        self.doors = set()   # absolute door cells on its ring, set once the parts stand
 
 
 class WallStrip:
@@ -1099,6 +1101,42 @@ def _wing_or_plain(ctx, wing_design, r, doors, rng, templates):
     return bl
 
 
+def _ring_cell(rect, cell):
+    """Whether ``cell`` lies on ``rect``'s ring but is not one of its corners."""
+    x, y = cell
+    return rect.contains_cell(cell) and \
+        (x in (rect.x, rect.x1) or y in (rect.y, rect.y1)) and not \
+        (x in (rect.x, rect.x1) and y in (rect.y, rect.y1))
+
+
+def _corridor_opens(layout, corridors):
+    """The cells a part's front door asks of the corridors it touches: the cell
+    facing ``layout.entrance_door``, one step outward across the wall — only
+    where a corridor's ring holds that cell as a non-corner cell, and only
+    where the builder would not open it itself (the middle cell of a shared
+    wall, which ``shared_wall_cells`` names)."""
+    door = getattr(layout, "entrance_door", None)
+    if door is None:
+        return set()
+    x, y = door
+    r = layout.rect
+    if y == r.y and x not in (r.x, r.x1):
+        facing = (x, y - 1)
+    elif y == r.y1 and x not in (r.x, r.x1):
+        facing = (x, y + 1)
+    elif x == r.x and y not in (r.y, r.y1):
+        facing = (x - 1, y)
+    elif x == r.x1 and y not in (r.y, r.y1):
+        facing = (x + 1, y)
+    else:
+        return set()
+    cells = set()
+    for crect in corridors:
+        if _ring_cell(crect, facing) and facing not in shared_wall_cells(r, crect):
+            cells.add(facing)
+    return cells
+
+
 def _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
                  furnish, doors_extra=None, rdata=None):
     """Every part's BuildingOut under its final orientation, furnished, with
@@ -1150,6 +1188,14 @@ def _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
             for cell in shared_wall_cells(ra, corridor.rect):
                 if ra.contains_cell(cell):
                     _door_into_room(bl_a, cell)
+    # a part whose own front door faces a corridor's wall asks the corridor
+    # to open opposite it; a part whose door already is the middle cell of
+    # the wall they share gains nothing (the builder opens that itself)
+    for b in out.parts:
+        for cell in _corridor_opens(b.layout, [c.rect for c in out.corridors]):
+            for corridor in out.corridors:
+                if _ring_cell(corridor.rect, cell):
+                    corridor.doors.add(cell)
     for b in out.parts:
         furnish(b)
 
@@ -1485,14 +1531,32 @@ def _fill_courtyard(out):
     out.court = {"room": room, "at": at}
 
 
+def _floor_behind(bl, cell):
+    """Whether the cell one step into the building from ``cell`` — a non-corner
+    ring cell of the layout's rect — can be walked: it is on no room's ring
+    unless that room already opens it."""
+    inner = door_inner_cell(bl.rect, cell)
+    for room in bl.rooms:
+        r = room.rect
+        if r.contains_cell(inner) and inner not in room.doors and \
+                (inner[0] in (r.x, r.x1) or inner[1] in (r.y, r.y1)):
+            return False
+    return True
+
+
 def _door_into_room(bl, cell):
     """Record an auto-connect door cell on the building and the room whose
-    wall it sits on, so the room's furniture keeps it clear."""
+    wall it sits on, so the room's furniture keeps it clear. The room's door
+    is recorded only where floor lies behind the cell — the builder opens the
+    cell on the building whatever the spec says, and a door onto a room's
+    wall would show a hole into its corner, not a passage."""
     extra = list(getattr(bl, "extra_doors", []))
     if cell not in extra:
         extra.append(cell)
     bl.extra_doors = extra
     x, y = cell
+    if _ring_cell(bl.rect, cell) and not _floor_behind(bl, cell):
+        return
     for room in bl.rooms:
         if room.rect.contains_cell(cell) and \
                 (x in (room.rect.x, room.rect.x1) or y in (room.rect.y, room.rect.y1)):
