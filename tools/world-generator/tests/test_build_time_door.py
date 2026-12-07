@@ -47,12 +47,12 @@ class TestBuildTimeDoor(unittest.TestCase):
                          (3, 0))
 
     def test_a_door_over_a_dividing_wall_moves_to_the_nearest_floor(self):
-        # the inn's shape: the door sits where a chamber's wall, not its
-        # floor, meets the plane's edge — it moves to the south-edge cell
-        # over the chambers' own door nearest the middle
+        # the inn's shape: the door sits on the east edge where the wall
+        # between chamber and landing, not a room's floor, meets it — it
+        # moves along the same edge onto the landing's floor
         plane, rooms = inn_storey()
-        self.assertEqual(build_time_door(TEMPLATES, plane, rooms, "south", (8, 0)),
-                         (3, 0))
+        self.assertEqual(build_time_door(TEMPLATES, plane, rooms, "east", (8, 1)),
+                         (8, 2))
 
     def test_a_door_with_a_solid_piece_behind_it_moves(self):
         # the barn's shape: a chest stands on the cell inside the door

@@ -15,10 +15,9 @@ at each other ("Link Portal"). The flat-map builder cannot know that, so the
 spec it reads carries one build-time door per storey — the cell over the
 ground entrance when floor lies behind it, else the nearest ring cell with
 floor behind it (`build_time_door`); finish_scenario strips those cells
-again — and writes the
-pockets and the portal links — in the shipped scenario, which the checks
-then verify. 1.0 has no see-through openings between floors, so a planned
-gallery or well simply stays ordinary room floor.
+again — and writes the pockets and the portal links — in the shipped
+scenario, which the checks then verify. 1.0 has no see-through openings
+between floors, so a planned gallery or well simply stays ordinary room floor.
 
 A compound's wall walk (the storey above a walkable wall) is a floor too,
 reached like any other: a walkable 1x1 passage object in the walk and one
