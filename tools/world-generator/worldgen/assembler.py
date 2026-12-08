@@ -3083,6 +3083,8 @@ def _building_layout(asm, origin):
         room = RoomOut(p.name, Rect(p.rect.x + ox, p.rect.y + oy,
                                     p.rect.w, p.rect.h))
         room.doors = {(x + ox, y + oy) for (x, y) in p.doors}
+        room.record = p.room        # the fixed-room dict, already oriented
+        room.synthetic = p.synthetic
         layout = asm.layouts[p.name]
         moved = RoomLayout()
         for (tname, pos) in layout.placements:
@@ -3122,6 +3124,8 @@ def upper_layout(bl, index, rect):
         room = RoomOut(p.name, Rect(p.rect.x + ox, p.rect.y + oy,
                                     p.rect.w, p.rect.h))
         room.doors = {(x + ox, y + oy) for (x, y) in p.doors}
+        room.record = p.room        # the fixed-room dict, already oriented
+        room.synthetic = p.synthetic
         layout = st.layouts[p.name]
         moved = RoomLayout()
         for (tname, pos) in layout.placements:

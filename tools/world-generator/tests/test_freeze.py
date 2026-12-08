@@ -15,6 +15,7 @@ import copy
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from unittest import mock
@@ -25,6 +26,8 @@ from worldgen import api, freeze, library as L
 
 FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "fixtures")
+BUILT_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "fixtures", "built")
 
 
 def shipped():
@@ -34,6 +37,33 @@ def shipped():
 def village_plan():
     with open(os.path.join(FIXTURES, "village.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+def first_difference(want, have, path="entry"):
+    """The first place two entries differ, as one short line — dicts key for
+    key, lists item for item — or None when they are equal. The fixtures are
+    the truth: a difference is a wrong port, never a wrong fixture."""
+    if isinstance(want, dict) and isinstance(have, dict):
+        for k in want:
+            if k not in have:
+                return f"{path}: key {k!r} missing"
+        for k in have:
+            if k not in want:
+                return f"{path}: extra key {k!r}"
+        for k in want:
+            diff = first_difference(want[k], have[k], f"{path}.{k}")
+            if diff:
+                return diff
+        return None
+    if isinstance(want, list) and isinstance(have, list):
+        if len(want) != len(have):
+            return f"{path}: {len(want)} items, not {len(have)}"
+        for i, (a, b) in enumerate(zip(want, have)):
+            diff = first_difference(a, b, f"{path}[{i}]")
+            if diff:
+                return diff
+        return None
+    return None if want == have else f"{path}: {want!r}, not {have!r}"
 
 
 class TestHarness(unittest.TestCase):
@@ -98,6 +128,157 @@ class TestGate(unittest.TestCase):
         self.assertEqual(r["errors"], [])
         self.assertEqual({p["name"] for p in r["parts"]},
                          {"agri.station gate", "agri.dome", "station.quarters"})
+
+
+class TestEntry(unittest.TestCase):
+    """The entry a configuration that builds clean yields (bl-02b-2): the
+    seven real entries bl-02b-1 froze from this same code, reproduced key
+    for key, and the elite builds whose parts the assembler gave up on,
+    which yield no entry and say which part. One real build per
+    configuration, made once for the class and shared by the tests."""
+
+    SEVEN = [
+        ("inn.courtyard", "medieval", "modest", 1),
+        ("inn.courtyard", "medieval", "wealthy", 1),
+        ("castle.courtyard", "medieval", "modest", 1),
+        ("clinic.spine", "modern", "modest", 1),
+        ("agri.station", "scifi", "modest", 1),
+        ("farmstead.industrial", "industrial", "modest", 1),
+        ("merchant.house", "medieval", "poor", 1),
+    ]
+    ABANDONED = [
+        ("agri.station", "scifi", "elite", 1, "station.quarters"),
+        ("ranch.courtyard", "modern", "elite", 1, "ranch.courtyard gate"),
+        ("merchant.house", "medieval", "elite", 1, "merchant.living"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gates = {config: freeze.gate(*config)
+                     for config in
+                     cls.SEVEN + [c[:4] for c in cls.ABANDONED]}
+
+    def test_the_seven_real_entries_are_reproduced(self):
+        for rid, band, wealth, seed in self.SEVEN:
+            with self.subTest(config=f"{rid} {band} {wealth} {seed}"):
+                r = self.gates[(rid, band, wealth, seed)]
+                self.assertTrue(r["ok"], r["errors"])
+                path = os.path.join(BUILT_FIXTURES,
+                                    f"entry-{rid}.{band}.{wealth}.{seed}.json")
+                with open(path, encoding="utf-8") as f:
+                    want = json.load(f)
+                diff = first_difference(want, r["entry"])
+                self.assertIsNone(
+                    diff, f"{rid} {band} {wealth} seed {seed}: {diff} "
+                          "(the port is wrong, not the fixture)")
+
+    def test_a_build_whose_part_was_not_assembled_yields_no_entry(self):
+        for rid, band, wealth, seed, part in self.ABANDONED:
+            with self.subTest(recipe=rid):
+                r = self.gates[(rid, band, wealth, seed)]
+                self.assertTrue(r["ok"], r["errors"])
+                self.assertIsNone(r["entry"])
+                self.assertTrue(
+                    any(f"part {part}" in line
+                        and "placed without a room record" in line
+                        for line in r["entry_blocked"]),
+                    r["entry_blocked"])
+
+    def test_an_entrance_opens_outward_only_once(self):
+        e = self.gates[("inn.courtyard", "medieval", "modest", 1)]["entry"]
+        doors = [d for w in e["wings"] for st in w["storeys"]
+                 for d in st["doors"]]
+        cells = [c for d in doors for c in d["cells"]]
+        self.assertNotIn(e["entrance"]["cell"], cells)
+        self.assertIn({"a": "Taproom", "b": None, "cells": [[30, 6]]}, doors)
+
+
+def staged_entry(recipe, band, wealth, seed):
+    """One of the fixtures bl-02b-1 froze, renamed to another tag: an entry
+    in memory the checker passes, with no build behind it."""
+    with open(os.path.join(BUILT_FIXTURES,
+                           f"entry-{recipe}.{band}.{wealth}.1.json"),
+              encoding="utf-8") as f:
+        e = json.load(f)
+    e["id"], e["seed"] = f"{recipe}.{band}.{wealth}.s{seed}", seed
+    return e
+
+
+class TestWrite(unittest.TestCase):
+    """``freeze.write`` over entries staged in memory into a temporary
+    folder: the files it leaves, the merge, and what the checker refuses
+    or only warns about."""
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp(prefix="worldgen-freeze-write-")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+
+    def load(self, name, folder=None):
+        with open(os.path.join(folder or self.folder, name),
+                  encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_one_file_per_band_holds_its_entries_sorted_by_id(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        c = staged_entry("clinic.spine", "modern", "modest", 2)
+        folder = os.path.join(self.folder, "fresh")  # the write makes it
+        out = freeze.write([a, b, c], folder)
+        self.assertEqual([i for i, _ in out["written"]],
+                         [a["id"], b["id"], c["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual(sorted(os.listdir(folder)),
+                         ["medieval.json", "modern.json"])
+        self.assertEqual(self.load("medieval.json", folder),
+                         {"built": sorted([a, b], key=lambda e: e["id"])})
+        self.assertEqual(self.load("modern.json", folder), {"built": [c]})
+
+    def test_a_second_write_merges_into_the_file_and_keeps_its_entries(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        b = staged_entry("inn.courtyard", "medieval", "wealthy", 2)
+        freeze.write([a], self.folder)
+        out = freeze.write([b], self.folder)
+        self.assertEqual([i for i, _ in out["written"]], [b["id"]])
+        ids = [e["id"] for e in self.load("medieval.json")["built"]]
+        self.assertEqual(ids, sorted([a["id"], b["id"]]))
+
+    def test_the_same_id_with_other_content_is_refused_until_overwritten(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        other = copy.deepcopy(a)
+        other["footprint"] = [a["footprint"][0], 66]
+        freeze.write([a], self.folder)
+        out = freeze.write([other], self.folder)
+        self.assertEqual(out["written"], [])
+        (bid, lines), = out["refused"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(lines[0].startswith(f"built {a['id']}:"), lines)
+        self.assertIn("other content", lines[0])
+        self.assertEqual(self.load("medieval.json")["built"], [a])
+        out = freeze.write([other], self.folder, overwrite=True)
+        self.assertEqual([i for i, _ in out["written"]], [a["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual(self.load("medieval.json")["built"], [other])
+
+    def test_an_entry_the_checker_refuses_is_not_written(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        a["wealth"] = "opulent"
+        out = freeze.write([a], self.folder)
+        self.assertEqual(out["written"], [])
+        (bid, lines), = out["refused"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(any("wealth must be one of" in line for line in lines),
+                        lines)
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_an_entry_the_checker_only_warns_about_is_written(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        a["footprint"] = [a["footprint"][0], 66]
+        out = freeze.write([a], self.folder)
+        self.assertEqual(out["refused"], [])
+        (bid, warnings), = out["written"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(any("past 64 cells" in w for w in warnings), warnings)
+        self.assertEqual(self.load("medieval.json")["built"], [a])
 
 
 class TestTrace(unittest.TestCase):

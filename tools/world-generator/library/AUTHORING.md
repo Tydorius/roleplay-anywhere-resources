@@ -814,9 +814,19 @@ Before anything is frozen it must build clean: `python -m worldgen library freez
 recipe from its gate part alone at each wealth tier and seed — one layout and one build per
 configuration, twenty seconds or so each — through the builder and the validator, and prints
 what passes and why the rest fail. `--recipe`, `--band`, `--wealth` and `--seed` narrow it,
-`--out` keeps the builds, `--verbose` shows how each wing was assembled. It is a gate: the
-command exits 1 when any configuration failed, 0 when every one built clean, and 2 when there
-was nothing to judge. A recipe passes before anything of it is frozen.
+`--out` keeps the builds, `--verbose` shows how each wing was assembled and the entry it
+yielded. It is a gate: the command exits 1 when any configuration failed or an entry was
+refused, 0 when every one built clean (a configuration without an entry alone is no failure),
+and 2 when there was nothing to judge.
 
-Nothing fills this folder yet: the freeze tool writes the first entries in a later phase,
-and until then no built entry exists and nothing changes at generation time.
+Every configuration that builds clean carries an entry. `--write DIR` stages those entries in
+a folder you name — one file per band, `<band>.json`, each `{"built": [...]}` sorted by id; a
+file that already stands there is merged, and an id already staged is refused when its content
+differs unless `--overwrite` replaces it. An entry is staged only after the checker passes it:
+an error refuses it and the checker's lines say why, a warning does not — the entry is staged
+and its warning printed. A configuration whose part the assembler gave up on — a wing laid out
+the old method, its rooms placed without records — yields no entry, and the command names the
+part and the room.
+
+Nothing in `library/built/` changes until a person copies staged entries in: which entries
+graduate from a staging folder into the library is a reviewed step, not the tool's.
