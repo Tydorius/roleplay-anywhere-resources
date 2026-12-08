@@ -9,7 +9,8 @@ castle, a monastery, a prison or a walled campus.
 
 The enclosure: corner parts set the corner squares of a rectangular
 perimeter band, edge parts sit on their side of the band, and wall segments
-fill every perimeter gap between consecutive parts. Walkable walls are
+fill every perimeter gap between consecutive parts. Wings attached to one
+part on perpendicular sides are kept apart. Walkable walls are
 3-wide single-room walled corridors (a 1-cell interior, per the feasibility
 checks) that end one cell from the parts they join, so the builder's
 auto-connect gives each end a facing-pair door into the room behind it.
@@ -907,7 +908,71 @@ def _place_rows(compound, plans, geo, court):
             x += g["width"] + clear
         if i + 1 < len(shapes):
             y = y - clear - shapes[i + 1][2]
+    # the wings one host carries on perpendicular sides can meet in the corner
+    # beside it; what cannot be parted is left for _place_enclosure to name
+    for (groups, _w, _h) in shapes:
+        for g in groups:
+            _part_wings(out, g, clear)
     return out
+
+
+def _part_wings(out, g, clear):
+    """Part the wings one host carries on perpendicular sides, in place in
+    ``out`` ({building: Rect}): a side wing that meets a wing above or below
+    the host is brought inside the host's own length when it fits there, else
+    those wings slide along their row off the side wing's columns, never past
+    the clear margin the courtyard keeps between groups. Returns the pairs of
+    buildings that still share a cell, in the group's order — the host, then
+    east, west, over, under; a group that cannot be parted is left exactly as
+    it was placed, a half-parted host being worse than an honest failure."""
+    names = [g["part"].building]
+    names += [q.building for k in ("east", "west", "over", "under") for q in g[k]]
+    names = [n for n in names if n in out]
+    host = out.get(g["part"].building)
+    if host is None:
+        return []
+    placed = {n: out[n] for n in names}      # what cannot be parted stays as placed
+    for _pass in range(4):     # a slide made for one side wing may meet another's columns
+        again = False
+        for q in g["east"] + g["west"]:
+            side = out.get(q.building)
+            if side is None:
+                continue
+            over = [o for o in g["over"] if o.building in out
+                    and out[o.building].intersects(side)]
+            under = [u for u in g["under"] if u.building in out
+                     and out[u.building].intersects(side)]
+            if not over and not under:
+                continue
+            # the band the side wing fits into: the host's own top and bottom,
+            # clear of the wings above and below it meets
+            lo = max([host.y] + [out[u.building].y1 + 1 for u in under])
+            hi = min([host.y1] + [out[o.building].y - 1 for o in over])
+            if lo <= hi - side.h + 1:
+                ny = min(max(side.y, lo), hi - side.h + 1)   # the least move into the band
+                if ny != side.y:
+                    out[q.building] = Rect(side.x, ny, side.w, side.h)
+                    again = True
+                continue
+            for x in over + under:
+                wing = out[x.building]
+                if q in g["east"]:    # slid away from an east wing, one cell left of it
+                    nx = min(wing.x, side.x - wing.w)
+                    too_far = host.x - nx > clear
+                else:                 # slid toward a west wing, one cell right of it
+                    nx = max(wing.x, side.x1 + 1)
+                    too_far = nx + wing.w - 1 - host.x1 > clear
+                if too_far or nx == wing.x:
+                    continue
+                out[x.building] = Rect(nx, wing.y, wing.w, wing.h)
+                again = True
+        if not again:
+            break
+    if any(out[a].intersects(out[b])
+           for i, a in enumerate(names) for b in names[i + 1:]):
+        out.update(placed)      # as placed: a half-parted host is worse than none
+    return [(a, b) for i, a in enumerate(names) for b in names[i + 1:]
+            if out[a].intersects(out[b])]
 
 
 def _wall_spans(compound, placed, geo, rect):
@@ -1339,6 +1404,14 @@ def _place_enclosure(zone, compound, rect, templates, rng, furnish,
             r = Rect(hrect.x + (hrect.w - fp[0]) // 2, hrect.y - fp[1], fp[0], fp[1])
         inside[p.building] = r
     placed.update(inside)
+    # a pair of parts that still shares a cell is named here, not left to the
+    # builder to refuse the world over; the parts stay as they were placed
+    placed_names = [p.building for p in compound.parts if p.building in placed]
+    for i, a in enumerate(placed_names):
+        for b in placed_names[i + 1:]:
+            if placed[a].intersects(placed[b]):
+                out.failures.append((f"compound {compound.name} parts {a} and {b}",
+                                     "their rects overlap"))
 
     # ---- the walls between the perimeter parts
     materials = [d.wall for d in zone.buildings if d.name in plans]

@@ -1,0 +1,6252 @@
+{
+ "name": "Thornwick Barony",
+ "worldBackground": "The Barony of Thornwick is a debt-crushed estate of crumbling walls and warm hearths, its manor and outbuildings sheltering some fifty monster-girls the crown ledger lists as the new heir's property. Cozy domestic chaos fills the bunkhouses, roosts, bathhouse, and warrens, while a greedy neighbor's riders probe the borders and fresh refugees hide in the Gloamwood. The tension is years of unpaid back tax: if the crown seizes Thornwick, it seizes everyone the ledger names.",
+ "setting": {
+  "era": "Late-medieval kingdom under a distant crown",
+  "technology": "Enchanted pre-industrial craftsmanship and waterpower",
+  "density": "sparse",
+  "climate": "Temperate with four distinct seasons",
+  "band": "medieval",
+  "genre": "fantasy"
+ },
+ "mapSize": "large",
+ "roads": [
+  {
+   "from": "Hollowmere",
+   "to": "Gloamwood",
+   "kind": "dirt"
+  },
+  {
+   "from": "Gloamwood",
+   "to": "Thornwick Grounds",
+   "kind": "dirt"
+  },
+  {
+   "from": "Thornwick Grounds",
+   "to": "Thornwick Fields",
+   "kind": "gravel"
+  },
+  {
+   "from": "Thornwick Fields",
+   "to": "Hollowmere",
+   "kind": "dirt"
+  }
+ ],
+ "items": [
+  {
+   "name": "Animal hide",
+   "type": "material",
+   "quality": "common",
+   "value": 9,
+   "description": "A rolled hide, raw and heavy with the field's smell still on it.",
+   "physicalDescription": "A rolled brown hide tied with a leather strap, fur side out, white background",
+   "library": {
+    "item": "material.hide",
+    "look": "rolled",
+    "tint": null
+   }
+  },
+  {
+   "name": "Apple",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A crisp apple, sweet with a little bite behind it.",
+   "physicalDescription": "A red apple with a short brown stem, white background",
+   "library": {
+    "item": "food.apple",
+    "look": "red",
+    "tint": null
+   }
+  },
+  {
+   "name": "Arachne silk scrap",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "An offcut of arachne silk kept for the girls' nightwear, stronger than steel and soft as a whisper.",
+   "physicalDescription": "pink-coloured A folded scrap of coarse brown cloth with frayed edges and a patch, white background",
+   "library": {
+    "item": "material.cloth_scrap",
+    "look": "folded",
+    "tint": "pink"
+   }
+  },
+  {
+   "name": "Bag of beans",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "Beans, plain and filling, the meal that waits for you.",
+   "physicalDescription": "A small cloth bag of dried beans tied at the neck, white background",
+   "library": {
+    "item": "food.beans",
+    "look": "bag",
+    "tint": null
+   }
+  },
+  {
+   "name": "Balance scales",
+   "type": "misc",
+   "quality": "common",
+   "value": 32,
+   "description": "A set of balance scales for weighing honestly, in public anyway.",
+   "physicalDescription": "A brass balance scale with a set of stacked weights, white background",
+   "library": {
+    "item": "tool.scales",
+    "look": "brass",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ball of twine",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A ball of twine that ties the world's loose ends together.",
+   "physicalDescription": "A ball of brown waxed twine with a looped end and loose wraps, white background",
+   "library": {
+    "item": "material.twine",
+    "look": "ball",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bandage roll",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A clean roll of bandage, the first thing everyone reaches for.",
+   "physicalDescription": "A tight roll of oat-coloured cloth bandage bound with a brass pin, white background",
+   "library": {
+    "item": "medicine.bandage",
+    "look": "roll",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bar of soap",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A honest bar of soap, good for people and floors alike.",
+   "physicalDescription": "A worn oval bar of yellow soap with a rope loop through it, white background",
+   "library": {
+    "item": "medicine.soap",
+    "look": "bar",
+    "tint": null
+   }
+  },
+  {
+   "name": "Basket of berries",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A basket of berries, picked this morning and stained fingers to prove it.",
+   "physicalDescription": "A small woven basket piled with dark purple berries, white background",
+   "library": {
+    "item": "food.berries",
+    "look": "basket",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bath slime jelly",
+   "type": "consumable",
+   "quality": "uncommon",
+   "value": 28,
+   "description": "A jar of the bathhouse slimes' warm healing jelly, faintly affectionate to the touch.",
+   "physicalDescription": "teal-coloured A round glass flask of rose-red potion stoppered with cork and wax, white background",
+   "library": {
+    "item": "magic.healing_potion",
+    "look": "flask",
+    "tint": "teal"
+   }
+  },
+  {
+   "name": "Bathhouse robe",
+   "type": "torso",
+   "quality": "common",
+   "value": 8,
+   "description": "A short pink robe that never quite closes, loaned to bathers who 'forgot' their towels.",
+   "physicalDescription": "pink-coloured A plain robe of coarse brown wool with a rope belt, white background",
+   "library": {
+    "item": "clothing.robe",
+    "look": "plain",
+    "tint": "pink"
+   }
+  },
+  {
+   "name": "Blanket",
+   "type": "misc",
+   "quality": "common",
+   "value": 8,
+   "description": "A wool blanket, scratchy and irreplaceable.",
+   "physicalDescription": "A folded grey wool blanket with a striped border and fringe, white background",
+   "library": {
+    "item": "clothing.blanket",
+    "look": "wool",
+    "tint": null
+   }
+  },
+  {
+   "name": "Block of beeswax",
+   "type": "material",
+   "quality": "common",
+   "value": 8,
+   "description": "A block of beeswax, sweet to smell and too dear to waste.",
+   "physicalDescription": "A golden block of beeswax with a stamped hive mark and honey-coloured sheen, white background",
+   "library": {
+    "item": "material.beeswax",
+    "look": "block",
+    "tint": null
+   }
+  },
+  {
+   "name": "Boiled sweets",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A twist of boiled sweets, make them last.",
+   "physicalDescription": "A paper twist of amber boiled sweets, one spilled loose, white background",
+   "library": {
+    "item": "food.sweets",
+    "look": "twist",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bone amulet",
+   "type": "necklace",
+   "quality": "common",
+   "value": 7,
+   "description": "A carved bone amulet, older than anyone who can explain it.",
+   "physicalDescription": "A carved bone amulet of a stylised face on a leather cord, white background",
+   "library": {
+    "item": "jewellery.amulet",
+    "look": "bone",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bone shard",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A weathered bone, cracked at one end and old beyond asking.",
+   "physicalDescription": "A weathered yellow-grey bone shard cracked at one end, white background",
+   "library": {
+    "item": "material.bone",
+    "look": "weathered",
+    "tint": null
+   }
+  },
+  {
+   "name": "Book",
+   "type": "misc",
+   "quality": "common",
+   "value": 31,
+   "description": "A book read so often it falls open at the best part.",
+   "physicalDescription": "A thick leather-bound book with a brass clasp and burgundy spine, white background",
+   "library": {
+    "item": "document.book",
+    "look": "bound",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bottle of wine",
+   "type": "consumable",
+   "quality": "common",
+   "value": 30,
+   "description": "A corked bottle of red wine, drinkable and then some.",
+   "physicalDescription": "A dark green glass wine bottle with a cork stopper and a plain tan label, white background",
+   "library": {
+    "item": "drink.wine_bottle",
+    "look": "glass",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bowl of stew",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A hot bowl of thick stew, whatever the pot held today.",
+   "physicalDescription": "A clay bowl of thick brown stew with a wooden spoon resting in it, white background",
+   "library": {
+    "item": "food.stew",
+    "look": "bowl",
+    "tint": null
+   }
+  },
+  {
+   "name": "Breeches",
+   "type": "pants",
+   "quality": "common",
+   "value": 8,
+   "description": "Loose breeches tied at the knee, wool that has seen every season.",
+   "physicalDescription": "Loose brown wool breeches with a drawstring waist and knee ties, white background",
+   "library": {
+    "item": "clothing.breeches",
+    "look": "loose",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bridle",
+   "type": "misc",
+   "quality": "common",
+   "value": 31,
+   "description": "A bridle with its bit, the firmer word after that.",
+   "physicalDescription": "A leather bridle with a curved steel bit, looped cheek straps and gathered reins, white background",
+   "library": {
+    "item": "tool.bridle",
+    "look": "leather",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bucket",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A bucket that has hauled more water than a river would miss.",
+   "physicalDescription": "A wooden pail with a rope handle and blackened iron bands, white background",
+   "library": {
+    "item": "container.bucket",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bunch of carrots",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A bunch of carrots, green tops still on.",
+   "physicalDescription": "A bunch of three orange carrots tied with green tops, white background",
+   "library": {
+    "item": "food.carrot",
+    "look": "bunch",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bundle of dried herbs",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A bundle of dried herbs hanging where the smoke keeps the weevils off.",
+   "physicalDescription": "A bundle of dried grey-green herbs bound with brown twine, white background",
+   "library": {
+    "item": "material.herb_bundle",
+    "look": "bundle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Bundle of firewood",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A bundle of split firewood, counted because winters are long.",
+   "physicalDescription": "A bundle of split firewood tied with cord and bark strips, white background",
+   "library": {
+    "item": "material.firewood",
+    "look": "bundle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Burlap sack",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A coarse sack that has carried everything the farm grows.",
+   "physicalDescription": "A coarse burlap sack laced at the neck with frayed jute, white background",
+   "library": {
+    "item": "container.burlap_sack",
+    "look": "coarse",
+    "tint": null
+   }
+  },
+  {
+   "name": "Candle",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A tallow candle, an hour of light and a lot of drips.",
+   "physicalDescription": "A stub of cream tallow candle with a blackened wick and drip skirt, white background",
+   "library": {
+    "item": "light.candle",
+    "look": "tallow",
+    "tint": null
+   }
+  },
+  {
+   "name": "Canvas tarp",
+   "type": "material",
+   "quality": "common",
+   "value": 8,
+   "description": "A folded sheet that keeps the rain off everything that matters.",
+   "physicalDescription": "A folded canvas tarpaulin, mildewed at the folds and rope-tied, white background",
+   "library": {
+    "item": "material.tarp",
+    "look": "canvas",
+    "tint": null
+   }
+  },
+  {
+   "name": "Chalk",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A stub of chalk for marks that wash away.",
+   "physicalDescription": "A stub of pale blue chalk worn at one end, white background",
+   "library": {
+    "item": "tool.chalk",
+    "look": "stub",
+    "tint": null
+   }
+  },
+  {
+   "name": "Clay jug",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A glazed jug with a chip that never quite comes clean.",
+   "physicalDescription": "A glazed clay jug with one handle, brown drip glaze and chipped lip, white background",
+   "library": {
+    "item": "container.jug",
+    "look": "glazed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Cloth scrap",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A folded scrap of cloth, too good to burn and too small to wear.",
+   "physicalDescription": "A folded scrap of coarse brown cloth with frayed edges and a patch, white background",
+   "library": {
+    "item": "material.cloth_scrap",
+    "look": "folded",
+    "tint": null
+   }
+  },
+  {
+   "name": "Coin purse",
+   "type": "misc",
+   "quality": "common",
+   "value": 8,
+   "description": "A drawstring purse that jingles when it should not.",
+   "physicalDescription": "A drawstring leather coin purse bulging with coins, white background",
+   "library": {
+    "item": "money.coin_purse",
+    "look": "drawstring",
+    "tint": null
+   }
+  },
+  {
+   "name": "Coldmere toll token",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A cold-stamped token carried by Lord Coldmere's riders when they probe the barony's borders.",
+   "physicalDescription": "purple-coloured A worn brass token with a ribbed edge and square hole, white background",
+   "library": {
+    "item": "money.token",
+    "look": "brass",
+    "tint": "purple"
+   }
+  },
+  {
+   "name": "Comb",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A comb with two teeth missing and no regrets.",
+   "physicalDescription": "A wooden comb with coarse and fine teeth, cracked at one end, white background",
+   "library": {
+    "item": "trinket.comb",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Comb of honey",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A broken comb of honey, wax and all, straight from the hive.",
+   "physicalDescription": "A broken slab of honeycomb with hexagonal wax cells oozing golden honey, white background",
+   "library": {
+    "item": "food.honeycomb",
+    "look": "comb",
+    "tint": null
+   }
+  },
+  {
+   "name": "Copper kettle",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A copper kettle, dented in exactly the places that don't matter.",
+   "physicalDescription": "A copper kettle with a blackened base, curved spout and bent handle, white background",
+   "library": {
+    "item": "container.kettle",
+    "look": "copper",
+    "tint": null
+   }
+  },
+  {
+   "name": "Crock of butter",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A small crock of butter, salted to keep it sweet.",
+   "physicalDescription": "A small clay crock of pale yellow butter covered with a blue cloth, white background",
+   "library": {
+    "item": "food.butter",
+    "look": "crock",
+    "tint": null
+   }
+  },
+  {
+   "name": "Crock of tallow",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A crock of rendered tallow, frying, candles and squeaking cart wheels out of one pot.",
+   "physicalDescription": "An open clay crock of pale tallow with a wooden dipper standing in it, white background",
+   "library": {
+    "item": "material.tallow",
+    "look": "crock",
+    "tint": null
+   }
+  },
+  {
+   "name": "Crown tax roll",
+   "type": "misc",
+   "quality": "common",
+   "value": 26,
+   "description": "The crown's black-bound roll of arrears, naming every soul of Thornwick as the new baron's taxable property.",
+   "physicalDescription": "black-coloured A heavy bound ledger with a ribbon marker and ink-stained cover, white background",
+   "library": {
+    "item": "document.ledger",
+    "look": "bound",
+    "tint": "black"
+   }
+  },
+  {
+   "name": "Crucifix",
+   "type": "necklace",
+   "quality": "common",
+   "value": 34,
+   "description": "A worn crucifix, kissed so often the figure has no face left.",
+   "physicalDescription": "A small silver crucifix on a knotted brown cord, white background",
+   "library": {
+    "item": "jewellery.crucifix",
+    "look": "silver",
+    "tint": null
+   }
+  },
+  {
+   "name": "Dagger",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 9,
+   "description": "A straight dagger, close work and quiet work.",
+   "physicalDescription": "A straight iron dagger with a wooden grip and ring pommel, white background",
+   "library": {
+    "item": "weapon.dagger",
+    "look": "iron",
+    "tint": null
+   }
+  },
+  {
+   "name": "Deck of cards",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A worn deck of cards, short the queen of something.",
+   "physicalDescription": "A worn deck of playing cards fanned against its tattered box, white background",
+   "library": {
+    "item": "trinket.playing_cards",
+    "look": "deck",
+    "tint": null
+   }
+  },
+  {
+   "name": "Devotion ribbon",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A ribbon a girl ties wherever she pleases, to show which house she serves and whom she favours.",
+   "physicalDescription": "pink-coloured A length of blue silk ribbon loosely coiled with a frayed end, white background",
+   "library": {
+    "item": "trinket.ribbon",
+    "look": "silk",
+    "tint": "pink"
+   }
+  },
+  {
+   "name": "Dried apple rings",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "Strung apple rings, chewy and sweet through the winter.",
+   "physicalDescription": "A string of curled dried apple rings on brown twine, white background",
+   "library": {
+    "item": "food.dried_apple",
+    "look": "string",
+    "tint": null
+   }
+  },
+  {
+   "name": "Dried meat",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "Strips of dried meat, tough and salty, they keep forever.",
+   "physicalDescription": "Strips of dark dried meat tied together with brown twine, white background",
+   "library": {
+    "item": "food.jerky",
+    "look": "strips",
+    "tint": null
+   }
+  },
+  {
+   "name": "Fish hook",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A barbed hook, bait it and wait.",
+   "physicalDescription": "A barbed steel fish hook with a ringed eye, white background",
+   "library": {
+    "item": "tool.fish_hook",
+    "look": "barbed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Flail",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 8,
+   "description": "A threshing flail, the day's work measured in aching shoulders.",
+   "physicalDescription": "A threshing flail of two wooden staves joined by a leather strap, white background",
+   "library": {
+    "item": "tool.flail",
+    "look": "joined",
+    "tint": null
+   }
+  },
+  {
+   "name": "Flannel shirt",
+   "type": "innerTorso",
+   "quality": "common",
+   "value": 8,
+   "description": "A check flannel shirt, soft with age and sawdust.",
+   "physicalDescription": "A red-and-black check flannel shirt with buttoned cuffs, white background",
+   "library": {
+    "item": "clothing.flannel_shirt",
+    "look": "check",
+    "tint": null
+   }
+  },
+  {
+   "name": "Flask of lamp oil",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A flask of lamp oil, and the night gets cheaper.",
+   "physicalDescription": "A corked flask of amber lamp oil with a wire bail handle, white background",
+   "library": {
+    "item": "material.lamp_oil",
+    "look": "flask",
+    "tint": null
+   }
+  },
+  {
+   "name": "Flyer",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A crumpled handbill, somebody's cause in cheap print.",
+   "physicalDescription": "A crumpled printed handbill with a torn corner and bold ink, white background",
+   "library": {
+    "item": "document.flyer",
+    "look": "crumpled",
+    "tint": null
+   }
+  },
+  {
+   "name": "Fresh cheese",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A soft fresh cheese, made this week and gone by the next.",
+   "physicalDescription": "A small round of soft white cheese on a wilted green leaf, white background",
+   "library": {
+    "item": "food.fresh_cheese",
+    "look": "soft",
+    "tint": null
+   }
+  },
+  {
+   "name": "Gatehouse tabard",
+   "type": "torso",
+   "quality": "common",
+   "value": 8,
+   "description": "Thornwick's faded blue tabard, handed to whichever girl draws gate duty this week.",
+   "physicalDescription": "blue-coloured A plain uniform tunic in undyed wool with a cord belt and stitched hem, white background",
+   "library": {
+    "item": "clothing.uniform_tunic",
+    "look": "issued",
+    "tint": "blue"
+   }
+  },
+  {
+   "name": "Glass vial",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A small glass vial, empty of whatever it used to hold.",
+   "physicalDescription": "A small green glass vial with a cork stopper, white background",
+   "library": {
+    "item": "container.glass_vial",
+    "look": "green",
+    "tint": null
+   }
+  },
+  {
+   "name": "Greenmother charm",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A knot of oak leaves and green thread from the forest altar, warding its bearer from the Gloamwood's thorns.",
+   "physicalDescription": "green-coloured A pale yellow paper talisman marked with red brush strokes and a pin, white background",
+   "library": {
+    "item": "magic.talisman",
+    "look": "paper",
+    "tint": "green"
+   }
+  },
+  {
+   "name": "Grimoire",
+   "type": "misc",
+   "quality": "rare",
+   "value": 116,
+   "description": "A heavy grimoire that is warm to the hand and should not be.",
+   "physicalDescription": "A heavy grimoire bound in cracked black leather with iron clasps, white background",
+   "library": {
+    "item": "magic.grimoire",
+    "look": "bound",
+    "tint": null
+   }
+  },
+  {
+   "name": "Halter",
+   "type": "misc",
+   "quality": "common",
+   "value": 9,
+   "description": "A rope halter, the first word a hand says to a horse.",
+   "physicalDescription": "A folded rope halter with knotted cheek pieces and a trailing lead line, white background",
+   "library": {
+    "item": "tool.halter",
+    "look": "rope",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hammer",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 7,
+   "description": "A workman's hammer, face worn smooth by years of blows.",
+   "physicalDescription": "A round iron hammer head on a worn ash handle, white background",
+   "library": {
+    "item": "tool.hammer",
+    "look": "iron",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hand axe",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 34,
+   "description": "A small axe for kindling, stakes and stubborn knots.",
+   "physicalDescription": "A small steel axe head fitted on a curved wooden haft, white background",
+   "library": {
+    "item": "tool.hand_axe",
+    "look": "steel",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hand saw",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 32,
+   "description": "A hand saw that sings through board after board.",
+   "physicalDescription": "A long hand saw with an open wooden handle and rusted teeth, white background",
+   "library": {
+    "item": "tool.saw",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hand shears",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 9,
+   "description": "Hand shears, the flock's yearly haircut in two blades of iron.",
+   "physicalDescription": "A pair of iron hand shears with wide blades and a spring bow between the grips, white background",
+   "library": {
+    "item": "tool.shears",
+    "look": "bow",
+    "tint": null
+   }
+  },
+  {
+   "name": "Handful of nuts",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A handful of nuts, good for the pocket on a long walk.",
+   "physicalDescription": "A small pile of brown walnuts with two cracked shells, white background",
+   "library": {
+    "item": "food.nuts",
+    "look": "walnuts",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hardtack biscuit",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A ship's biscuit, hard as a roof slate and about as tasty.",
+   "physicalDescription": "A pale square biscuit riddled with cracks and browned at the corners, white background",
+   "library": {
+    "item": "food.hardtack",
+    "look": "square",
+    "tint": null
+   }
+  },
+  {
+   "name": "Harness set",
+   "type": "misc",
+   "quality": "common",
+   "value": 126,
+   "description": "A draught harness of buckled leather, a horse's whole working wardrobe.",
+   "physicalDescription": "A draught harness of broad leather straps with brass buckles and a curved hame collar, white background",
+   "library": {
+    "item": "tool.harness_set",
+    "look": "straps",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hen's egg",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A fresh egg, still warm if you're lucky.",
+   "physicalDescription": "A speckled brown hen's egg, white background",
+   "library": {
+    "item": "food.egg",
+    "look": "brown",
+    "tint": null
+   }
+  },
+  {
+   "name": "Herbal salve",
+   "type": "consumable",
+   "quality": "common",
+   "value": 9,
+   "description": "A pot of herbal salve for cuts, bruises and everything else.",
+   "physicalDescription": "A small clay pot of green herbal salve with a cork lid, white background",
+   "library": {
+    "item": "medicine.healing_salve",
+    "look": "pot",
+    "tint": null
+   }
+  },
+  {
+   "name": "Herbal tonic",
+   "type": "consumable",
+   "quality": "common",
+   "value": 7,
+   "description": "A bitter tonic, foul to sip and quick to work.",
+   "physicalDescription": "A corked brown bottle of herbal tonic, half full of dark liquid, white background",
+   "library": {
+    "item": "medicine.herbal_tonic",
+    "look": "bottle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hidden household ledger",
+   "type": "misc",
+   "quality": "common",
+   "value": 32,
+   "description": "The late Baron's private green ledger, sealed above the dovecote with the debts and dowries of every girl he housed.",
+   "physicalDescription": "green-coloured A heavy bound ledger with a ribbon marker and ink-stained cover, white background",
+   "library": {
+    "item": "document.ledger",
+    "look": "bound",
+    "tint": "green"
+   }
+  },
+  {
+   "name": "Hoe",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 8,
+   "description": "A hoe that cuts the weeds down at the neck, row after row.",
+   "physicalDescription": "A garden hoe with a flat steel blade set at an angle on a smooth wooden shaft, white background",
+   "library": {
+    "item": "tool.hoe",
+    "look": "blade",
+    "tint": null
+   }
+  },
+  {
+   "name": "Holy book",
+   "type": "misc",
+   "quality": "common",
+   "value": 28,
+   "description": "A small holy book, spine cracked from devout thumbs.",
+   "physicalDescription": "A small black holy book with gilt page edges and a ribbon marker, white background",
+   "library": {
+    "item": "document.holy_book",
+    "look": "black",
+    "tint": null
+   }
+  },
+  {
+   "name": "Honey cake",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A small honey cake, a fair-day treat.",
+   "physicalDescription": "A small round cake glazed to a deep amber with a drip down its side, white background",
+   "library": {
+    "item": "food.honey_cake",
+    "look": "glazed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Horseshoe",
+   "type": "material",
+   "quality": "common",
+   "value": 9,
+   "description": "A steel horseshoe, nail holes and luck included.",
+   "physicalDescription": "A steel horseshoe with nail holes and a rusted heel, white background",
+   "library": {
+    "item": "material.horseshoe",
+    "look": "steel",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hunting bow",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 106,
+   "description": "A hunting bow, strung and ready for the long shot.",
+   "physicalDescription": "A recurved wooden hunting bow with a hemp string and leather grip, white background",
+   "library": {
+    "item": "weapon.bow",
+    "look": "recurve",
+    "tint": null
+   }
+  },
+  {
+   "name": "Hunting knife",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 29,
+   "description": "A fixed-blade knife for skinning, gutting and the rest of the messy work.",
+   "physicalDescription": "A fixed-blade knife with a wooden handle and brass rivets, white background",
+   "library": {
+    "item": "tool.hunting_knife",
+    "look": "fixed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Incense",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A bundle of incense for the shrine, the window, or the dead.",
+   "physicalDescription": "A bundle of incense sticks bound with red paper and a gold thread, white background",
+   "library": {
+    "item": "trinket.incense",
+    "look": "bundle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Iron helm",
+   "type": "head",
+   "quality": "common",
+   "value": 30,
+   "description": "A dented helm that has already done its job once.",
+   "physicalDescription": "A dented iron kettle helm with a wide brim and chin strap, white background",
+   "library": {
+    "item": "armour.helmet",
+    "look": "kettle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Iron ingot",
+   "type": "material",
+   "quality": "common",
+   "value": 31,
+   "description": "A rough iron ingot, a smith's raw argument.",
+   "physicalDescription": "A rough iron ingot with a hammered skin and rust bloom, white background",
+   "library": {
+    "item": "material.iron_ingot",
+    "look": "rough",
+    "tint": null
+   }
+  },
+  {
+   "name": "Iron key",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A heavy iron key that fits a door somebody cares about.",
+   "physicalDescription": "A heavy iron key with a looped bow and square-cut teeth, white background",
+   "library": {
+    "item": "key.iron",
+    "look": "heavy",
+    "tint": null
+   }
+  },
+  {
+   "name": "Iron nails",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A handful of nails, straight ones and hopeful ones.",
+   "physicalDescription": "A scattering of bent iron nails on a dark wood block, white background",
+   "library": {
+    "item": "material.iron_nails",
+    "look": "handful",
+    "tint": null
+   }
+  },
+  {
+   "name": "Journal",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 30,
+   "description": "A journal that has taken more confessions than any priest.",
+   "physicalDescription": "A worn leather journal with a strap closure and bulging pages, white background",
+   "library": {
+    "item": "document.journal",
+    "look": "leather",
+    "tint": null
+   }
+  },
+  {
+   "name": "Jug of ale",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A jug of ale, small beer for a big thirst.",
+   "physicalDescription": "A squat clay jug of ale with a wooden lid and foam dribbled down the side, white background",
+   "library": {
+    "item": "drink.ale",
+    "look": "jug",
+    "tint": null
+   }
+  },
+  {
+   "name": "Jug of cider",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A jug of rough cider, sharp enough to strip a beard.",
+   "physicalDescription": "A corked stoneware jug of cloudy cider with a dribble down the belly, white background",
+   "library": {
+    "item": "drink.cider",
+    "look": "stoneware",
+    "tint": null
+   }
+  },
+  {
+   "name": "Kitchen knife",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 8,
+   "description": "The kitchen knife that does all the real work.",
+   "physicalDescription": "A straight kitchen knife with a wooden handle and forged tang, white background",
+   "library": {
+    "item": "tool.kitchen_knife",
+    "look": "plain",
+    "tint": null
+   }
+  },
+  {
+   "name": "Knitted sweater",
+   "type": "innerTorso",
+   "quality": "common",
+   "value": 26,
+   "description": "A hand-knit sweater that smells faintly of lanolin and home.",
+   "physicalDescription": "A cable-knit sweater in cream wool with elbow patches, white background",
+   "library": {
+    "item": "clothing.sweater",
+    "look": "cable",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ladle",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 2,
+   "description": "A long ladle for the pot that feeds the household.",
+   "physicalDescription": "A long wooden ladle with a deep bowl and hooked handle, white background",
+   "library": {
+    "item": "tool.ladle",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Lantern",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 32,
+   "description": "A lantern that keeps its flame alive through wind, rain and dark.",
+   "physicalDescription": "A dented tin lantern with horn panes and a wire swing handle, white background",
+   "library": {
+    "item": "light.lantern",
+    "look": "tin",
+    "tint": null
+   }
+  },
+  {
+   "name": "Leather belt",
+   "type": "innerTorso",
+   "quality": "common",
+   "value": 8,
+   "description": "A leather belt with a buckle worn bright by hands.",
+   "physicalDescription": "A brown leather belt with a brass frame buckle and extra punched holes, white background",
+   "library": {
+    "item": "clothing.belt",
+    "look": "leather",
+    "tint": null
+   }
+  },
+  {
+   "name": "Leather boots",
+   "type": "boots",
+   "quality": "common",
+   "value": 106,
+   "description": "Scuffed leather boots that know every road their owner walks.",
+   "physicalDescription": "A pair of scuffed brown leather boots with laced ankles and worn heels, white background",
+   "library": {
+    "item": "clothing.leather_boots",
+    "look": "scuffed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Leather gloves",
+   "type": "gloves",
+   "quality": "common",
+   "value": 29,
+   "description": "Thin leather gloves, soft enough for reins and tough enough for rope.",
+   "physicalDescription": "Thin brown leather gloves with stitched seams and a buttoned wrist, white background",
+   "library": {
+    "item": "clothing.leather_gloves",
+    "look": "thin",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ledger",
+   "type": "misc",
+   "quality": "common",
+   "value": 28,
+   "description": "A heavy ledger where every debt and kindness is written down.",
+   "physicalDescription": "A heavy bound ledger with a ribbon marker and ink-stained cover, white background",
+   "library": {
+    "item": "document.ledger",
+    "look": "bound",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ledger Room Key",
+   "type": "misc",
+   "quality": "rare",
+   "value": 60,
+   "plot": true,
+   "description": "The small key the late Baron kept hidden, which unjams the trapdoor above the dovecote's pigeon nests.",
+   "physicalDescription": "A slender iron key with a rose-shaped bow and a long shank, drawn large and centered on a white background"
+  },
+  {
+   "name": "Letter",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A letter, sent late, read early, kept always.",
+   "physicalDescription": "A folded letter closed with a dark red wax seal, white background",
+   "library": {
+    "item": "document.letter",
+    "look": "sealed",
+    "tint": null
+   }
+  },
+  {
+   "name": "Linen shirt",
+   "type": "innerTorso",
+   "quality": "common",
+   "value": 9,
+   "description": "A linen shirt boiled clean and patched at the collar.",
+   "physicalDescription": "A cream linen shirt with a drawstring collar and brown stitching, white background",
+   "library": {
+    "item": "clothing.linen_shirt",
+    "look": "linen",
+    "tint": null
+   }
+  },
+  {
+   "name": "Loaf of bread",
+   "type": "consumable",
+   "quality": "common",
+   "value": 9,
+   "description": "A crusty loaf, heavy for its size and smelling of the morning's bake.",
+   "physicalDescription": "A round crusty loaf of bread with a split golden-brown top and a dusting of flour, white background",
+   "library": {
+    "item": "food.bread",
+    "look": "round",
+    "tint": null
+   }
+  },
+  {
+   "name": "Locket",
+   "type": "necklace",
+   "quality": "uncommon",
+   "value": 103,
+   "description": "A locket with a face inside that only its wearer looks at.",
+   "physicalDescription": "An oval brass locket on a chain, slightly open on its hinge, white background",
+   "library": {
+    "item": "jewellery.locket",
+    "look": "oval",
+    "tint": null
+   }
+  },
+  {
+   "name": "Lute",
+   "type": "misc",
+   "quality": "common",
+   "value": 103,
+   "description": "A small lute with a voice bigger than the room.",
+   "physicalDescription": "A small lute with a ribbed brown body and a full set of strings, white background",
+   "library": {
+    "item": "trinket.lute",
+    "look": "lute",
+    "tint": null
+   }
+  },
+  {
+   "name": "Mage-light lantern",
+   "type": "wieldable",
+   "quality": "uncommon",
+   "value": 32,
+   "description": "A lantern holding a sphere of cold light that never needs oil.",
+   "physicalDescription": "A brass cage lantern holding a pale blue sphere of glowing light, white background",
+   "library": {
+    "item": "magic.mage_light",
+    "look": "sphere",
+    "tint": null
+   }
+  },
+  {
+   "name": "Mana crystal",
+   "type": "material",
+   "quality": "uncommon",
+   "value": 103,
+   "description": "A rough crystal that hums faintly and drinks the light.",
+   "physicalDescription": "A rough crystal glowing faint violet with cloudy inclusions, white background",
+   "library": {
+    "item": "magic.mana_crystal",
+    "look": "rough",
+    "tint": null
+   }
+  },
+  {
+   "name": "Map",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 30,
+   "description": "A map soft at the folds, marked in somebody's shorthand.",
+   "physicalDescription": "A folded map creased soft from use with coloured road lines and a compass rose, white background",
+   "library": {
+    "item": "document.map",
+    "look": "folded",
+    "tint": null
+   }
+  },
+  {
+   "name": "Mirror",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A small mirror, for the quick check and the quick hide.",
+   "physicalDescription": "A round silver hand mirror with a carved handle, white background",
+   "library": {
+    "item": "trinket.mirror",
+    "look": "hand",
+    "tint": null
+   }
+  },
+  {
+   "name": "Mittens",
+   "type": "gloves",
+   "quality": "common",
+   "value": 2,
+   "description": "Thick mittens, clumsy and warm, and nobody minds.",
+   "physicalDescription": "A pair of thick knitted mittens in grey wool with red cuffs, white background",
+   "library": {
+    "item": "clothing.mittens",
+    "look": "thick",
+    "tint": null
+   }
+  },
+  {
+   "name": "Mutton joint",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A joint of mutton, strong-flavoured and best slow-cooked.",
+   "physicalDescription": "A butchered leg of mutton with a fatted bone end and butcher's string around the shank, white background",
+   "library": {
+    "item": "food.mutton",
+    "look": "joint",
+    "tint": null
+   }
+  },
+  {
+   "name": "Notes",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "Loose notes in a hurry of handwriting.",
+   "physicalDescription": "Loose handwritten notes on rough paper with a brown ink blot, white background",
+   "library": {
+    "item": "document.notes",
+    "look": "loose",
+    "tint": null
+   }
+  },
+  {
+   "name": "Official decree",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 9,
+   "description": "An official paper with a hanging seal, trouble in formal language.",
+   "physicalDescription": "An official document with a heavy pendant wax seal and ribbon, white background",
+   "library": {
+    "item": "document.decree",
+    "look": "seal",
+    "tint": null
+   }
+  },
+  {
+   "name": "Onion",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "An onion that will make you cry and thank it.",
+   "physicalDescription": "A golden-brown onion with papery skin and thin root whiskers, white background",
+   "library": {
+    "item": "food.onion",
+    "look": "golden",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ox yoke",
+   "type": "misc",
+   "quality": "common",
+   "value": 33,
+   "description": "A carved ox yoke, the beam that makes two animals one.",
+   "physicalDescription": "A carved wooden ox yoke beam with two bow staples and worn rope fastenings, white background",
+   "library": {
+    "item": "tool.yoke",
+    "look": "beam",
+    "tint": null
+   }
+  },
+  {
+   "name": "Parchment",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "Blank paper, the beginning of every record and rumour.",
+   "physicalDescription": "A roll of cream parchment tied with a linen band and wax blob, white background",
+   "library": {
+    "item": "material.paper",
+    "look": "roll",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pear",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A ripe pear, juice waiting behind the skin.",
+   "physicalDescription": "A green pear with a brown stem, white background",
+   "library": {
+    "item": "food.pear",
+    "look": "green",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pewter goblet",
+   "type": "misc",
+   "quality": "common",
+   "value": 27,
+   "description": "A dull goblet, raised often and admired rarely.",
+   "physicalDescription": "A dull pewter goblet with a dented bowl and stamped base, white background",
+   "library": {
+    "item": "trinket.goblet",
+    "look": "pewter",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pitchfork",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 9,
+   "description": "A pitchfork, for the hay, the straw and the muck, in that order.",
+   "physicalDescription": "A long-handled pitchfork with three curved steel tines and a polished ash shaft, white background",
+   "library": {
+    "item": "tool.pitchfork",
+    "look": "tined",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pot of honey",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A pot of honey, sweet and thick enough to hold a spoon upright.",
+   "physicalDescription": "A clay pot of golden honey sealed with a waxed cloth cover, white background",
+   "library": {
+    "item": "food.honey",
+    "look": "pot",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pot of pigment",
+   "type": "material",
+   "quality": "common",
+   "value": 7,
+   "description": "A small pot of ground pigment, precious as paint always is.",
+   "physicalDescription": "A small squat pot of deep blue pigment with a wooden lid, white background",
+   "library": {
+    "item": "material.pigment",
+    "look": "pot",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pot of tar",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A pot of black tar for hulls, wheels and everything that leaks.",
+   "physicalDescription": "An open iron pot of black pine tar with a wooden stir stick, white background",
+   "library": {
+    "item": "material.tar",
+    "look": "pot",
+    "tint": null
+   }
+  },
+  {
+   "name": "Potato",
+   "type": "consumable",
+   "quality": "common",
+   "value": 2,
+   "description": "A plain potato, dull until it hits the fire.",
+   "physicalDescription": "A dirty brown potato with a few dark eye spots, white background",
+   "library": {
+    "item": "food.potato",
+    "look": "dirty",
+    "tint": null
+   }
+  },
+  {
+   "name": "Potion of healing",
+   "type": "consumable",
+   "quality": "uncommon",
+   "value": 33,
+   "description": "A stoppered flask of rose-red potion that knits flesh while you watch.",
+   "physicalDescription": "A round glass flask of rose-red potion stoppered with cork and wax, white background",
+   "library": {
+    "item": "magic.healing_potion",
+    "look": "flask",
+    "tint": null
+   }
+  },
+  {
+   "name": "Pouch of salt",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A pouch of coarse salt, the spice that keeps the meat and the peace.",
+   "physicalDescription": "A cloth pouch of coarse grey salt spilling onto a board, white background",
+   "library": {
+    "item": "material.salt",
+    "look": "pouch",
+    "tint": null
+   }
+  },
+  {
+   "name": "Practice sword",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 8,
+   "description": "A blunted practice sword, for drills and bruises.",
+   "physicalDescription": "A wooden practice sword worn smooth at the grip with a flared crossguard, white background",
+   "library": {
+    "item": "weapon.practice_sword",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Prayer beads",
+   "type": "necklace",
+   "quality": "common",
+   "value": 7,
+   "description": "A string of prayer beads worn smooth by thumbs.",
+   "physicalDescription": "A loop of dark wooden prayer beads with a tasselled cross, white background",
+   "library": {
+    "item": "jewellery.prayer_beads",
+    "look": "beads",
+    "tint": null
+   }
+  },
+  {
+   "name": "Purge edict",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 9,
+   "description": "A black-sealed edict from across the border, offering silver for monster-blooded heads.",
+   "physicalDescription": "black-coloured A rolled parchment scroll tied with a red ribbon and wax seal, white background",
+   "library": {
+    "item": "document.scroll",
+    "look": "rolled",
+    "tint": "black"
+   }
+  },
+  {
+   "name": "Quill and inkwell",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A quill and inkwell, the start of every record and most trouble.",
+   "physicalDescription": "A grey goose quill pen beside a corked glass inkwell, white background",
+   "library": {
+    "item": "tool.quill_ink",
+    "look": "quill",
+    "tint": null
+   }
+  },
+  {
+   "name": "Rain hat",
+   "type": "head",
+   "quality": "common",
+   "value": 9,
+   "description": "A wide oilskin hat that sheds the worst of the weather.",
+   "physicalDescription": "A wide-brimmed yellow oilskin hat with a chin cord and rolled sides, white background",
+   "library": {
+    "item": "clothing.rain_hat",
+    "look": "oilskin",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ration pack",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A ration pack, packed to keep body and soul on speaking terms.",
+   "physicalDescription": "A compact block of rations in waxed paper wrapping with a strapped band, white background",
+   "library": {
+    "item": "food.ration_pack",
+    "look": "block",
+    "tint": null
+   }
+  },
+  {
+   "name": "Raw wool",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A greasy handful of raw wool straight off the sheep's back.",
+   "physicalDescription": "A greasy handful of cream raw wool with burrs caught in it, white background",
+   "library": {
+    "item": "material.raw_wool",
+    "look": "greasy",
+    "tint": null
+   }
+  },
+  {
+   "name": "Reagent vial",
+   "type": "material",
+   "quality": "common",
+   "value": 8,
+   "description": "A corked vial of something the apothecary keeps behind the counter.",
+   "physicalDescription": "A corked vial of crimson reagent sealed with black wax, white background",
+   "library": {
+    "item": "magic.reagent_vial",
+    "look": "vial",
+    "tint": null
+   }
+  },
+  {
+   "name": "Ribbon",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A length of silk ribbon, keepsake of something soft.",
+   "physicalDescription": "A length of blue silk ribbon loosely coiled with a frayed end, white background",
+   "library": {
+    "item": "trinket.ribbon",
+    "look": "silk",
+    "tint": null
+   }
+  },
+  {
+   "name": "Robe",
+   "type": "torso",
+   "quality": "common",
+   "value": 9,
+   "description": "A plain robe, worn threadbare at the knees and cuffs.",
+   "physicalDescription": "A plain robe of coarse brown wool with a rope belt, white background",
+   "library": {
+    "item": "clothing.robe",
+    "look": "plain",
+    "tint": null
+   }
+  },
+  {
+   "name": "Rope",
+   "type": "material",
+   "quality": "common",
+   "value": 8,
+   "description": "A coil of good rope, worth its weight in saved trouble.",
+   "physicalDescription": "A coiled hemp rope bound with a stray end and frayed tips, white background",
+   "library": {
+    "item": "material.rope",
+    "look": "coil",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sack of feed",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A sack of mixed feed, the ration the whole yard waits on.",
+   "physicalDescription": "A rolled burlap sack of coarse brown feed with a scoop resting in the open top, white background",
+   "library": {
+    "item": "material.feed_sack",
+    "look": "rolled",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sack of grain",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A heavy sack of grain, the household's whole hope in one bag.",
+   "physicalDescription": "A heavy cloth sack of grain tied at the neck with a wooden scoop, white background",
+   "library": {
+    "item": "material.grain_sack",
+    "look": "heavy",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sack of seed grain",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A half-sack of seed grain, next year's harvest measured out.",
+   "physicalDescription": "A cloth sack of pale seed grain tied at the neck with a wooden scoop in the top, white background",
+   "library": {
+    "item": "material.seed_sack",
+    "look": "half",
+    "tint": null
+   }
+  },
+  {
+   "name": "Saddle",
+   "type": "misc",
+   "quality": "common",
+   "value": 109,
+   "description": "A riding saddle worn to the shape of one horse's back.",
+   "physicalDescription": "A leather riding saddle with stirrup leathers, a high rounded cantle and a folded blanket, white background",
+   "library": {
+    "item": "tool.saddle",
+    "look": "leather",
+    "tint": null
+   }
+  },
+  {
+   "name": "Salted herring",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "Cured fish, the smell of it will follow you all day.",
+   "physicalDescription": "Two whole cured herring in silvery-brown skins laid on a wooden board, white background",
+   "library": {
+    "item": "food.herring",
+    "look": "fish",
+    "tint": null
+   }
+  },
+  {
+   "name": "Salted pork",
+   "type": "consumable",
+   "quality": "common",
+   "value": 31,
+   "description": "A salted haunch of pork, cured to last the winter.",
+   "physicalDescription": "A salted haunch of pink-brown pork wrapped in brown cloth and bound with cord, white background",
+   "library": {
+    "item": "food.salted_pork",
+    "look": "haunch",
+    "tint": null
+   }
+  },
+  {
+   "name": "Scarf",
+   "type": "necklace",
+   "quality": "common",
+   "value": 2,
+   "description": "A long scarf wound twice and still with length to spare.",
+   "physicalDescription": "A long knitted scarf in rust-red wool with fringed ends, white background",
+   "library": {
+    "item": "clothing.scarf",
+    "look": "long",
+    "tint": null
+   }
+  },
+  {
+   "name": "Scroll",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 7,
+   "description": "A rolled scroll, sealed and waiting on the wrong reader.",
+   "physicalDescription": "A rolled parchment scroll tied with a red ribbon and wax seal, white background",
+   "library": {
+    "item": "document.scroll",
+    "look": "rolled",
+    "tint": null
+   }
+  },
+  {
+   "name": "Scythe",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 33,
+   "description": "A scythe with a curved blade, the harvest's oldest argument.",
+   "physicalDescription": "A scythe with a long curved blade lashed to a bent wooden snath, white background",
+   "library": {
+    "item": "tool.scythe",
+    "look": "curved",
+    "tint": null
+   }
+  },
+  {
+   "name": "Seal matrix",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 127,
+   "description": "A bronze seal matrix, and whoever holds it speaks with its crest.",
+   "physicalDescription": "A bronze seal matrix with a cut crest and turned wooden handle, white background",
+   "library": {
+    "item": "document.seal_matrix",
+    "look": "bronze",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sewing kit",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A rolled sewing kit for clothes that must last another year.",
+   "physicalDescription": "A rolled cloth sewing kit with needles and small spools of coloured thread, white background",
+   "library": {
+    "item": "tool.sewing_kit",
+    "look": "roll",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sewing needle",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A steel needle, small enough to lose and sharp enough to matter.",
+   "physicalDescription": "A long steel sewing needle with a grey thread tail through its eye, white background",
+   "library": {
+    "item": "tool.sewing_needle",
+    "look": "steel",
+    "tint": null
+   }
+  },
+  {
+   "name": "Sheaf of arrows",
+   "type": "misc",
+   "quality": "common",
+   "value": 9,
+   "description": "A sheaf of arrows, fletched straight and points honed.",
+   "physicalDescription": "A sheaf of bound arrows with grey goose fletching and bodkin points, white background",
+   "library": {
+    "item": "weapon.arrows",
+    "look": "sheaf",
+    "tint": null
+   }
+  },
+  {
+   "name": "Shield",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 32,
+   "description": "A shield of wood and iron that has turned blows before.",
+   "physicalDescription": "A round wooden shield painted red with a riveted iron boss, white background",
+   "library": {
+    "item": "weapon.shield",
+    "look": "round",
+    "tint": null
+   }
+  },
+  {
+   "name": "Smoking pipe",
+   "type": "misc",
+   "quality": "common",
+   "value": 8,
+   "description": "A pipe that has thought through more problems than its smoker.",
+   "physicalDescription": "A curved wooden smoking pipe with a darkened bowl, white background",
+   "library": {
+    "item": "trinket.pipe",
+    "look": "briar",
+    "tint": null
+   }
+  },
+  {
+   "name": "Spade",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 9,
+   "description": "A spade for ground that will not dig itself.",
+   "physicalDescription": "A wooden spade with a cracked iron edge and a T-handle, white background",
+   "library": {
+    "item": "tool.spade",
+    "look": "iron",
+    "tint": null
+   }
+  },
+  {
+   "name": "Spear",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 30,
+   "description": "A spear on an ash shaft, the weapon of formed men.",
+   "physicalDescription": "A spear with a leaf-shaped iron head socketed on an ash shaft, white background",
+   "library": {
+    "item": "weapon.spear",
+    "look": "leaf",
+    "tint": null
+   }
+  },
+  {
+   "name": "Spectacles",
+   "type": "face",
+   "quality": "common",
+   "value": 27,
+   "description": "Round spectacles that turn the blur back into letters.",
+   "physicalDescription": "Round gold wire spectacles with curled ear wires, white background",
+   "library": {
+    "item": "clothing.spectacles",
+    "look": "round",
+    "tint": null
+   }
+  },
+  {
+   "name": "Spell scroll",
+   "type": "misc",
+   "quality": "uncommon",
+   "value": 33,
+   "description": "A rolled scroll with a spell written in a hand that moved on its own.",
+   "physicalDescription": "A rolled scroll sealed with a wax sigil and faintly glowing runes, white background",
+   "library": {
+    "item": "magic.spell_scroll",
+    "look": "rolled",
+    "tint": null
+   }
+  },
+  {
+   "name": "Spool of thread",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "A spool of thread for the mending that never ends.",
+   "physicalDescription": "A wooden spool of grey thread with a loose tail wound round it, white background",
+   "library": {
+    "item": "material.thread",
+    "look": "spool",
+    "tint": null
+   }
+  },
+  {
+   "name": "Straw bundle",
+   "type": "material",
+   "quality": "common",
+   "value": 2,
+   "description": "Straw, bedding for the stock and mulch for the beds.",
+   "physicalDescription": "A tight bundle of golden straw bound with twisted straw rope, white background",
+   "library": {
+    "item": "material.straw_bale",
+    "look": "bundle",
+    "tint": null
+   }
+  },
+  {
+   "name": "Straw hat",
+   "type": "head",
+   "quality": "common",
+   "value": 2,
+   "description": "A wide straw hat, shade for a whole day in the field.",
+   "physicalDescription": "A wide woven straw hat with a dark cloth band and frayed brim, white background",
+   "library": {
+    "item": "clothing.straw_hat",
+    "look": "wide",
+    "tint": null
+   }
+  },
+  {
+   "name": "Tally stick",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A split tally stick, notches that two people remember differently.",
+   "physicalDescription": "A notched wooden tally stick with a split half and knife marks, white background",
+   "library": {
+    "item": "document.tally_stick",
+    "look": "notched",
+    "tint": null
+   }
+  },
+  {
+   "name": "Tankard",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A drinking tankard, raised often and returned rarely.",
+   "physicalDescription": "A carved wooden tankard with iron bands and thumb notch, white background",
+   "library": {
+    "item": "container.tankard",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Thornwick Signet",
+   "type": "ring",
+   "quality": "rare",
+   "value": 150,
+   "plot": true,
+   "description": "The barony's rose-and-thorn seal, without which no writ or answer to the crown carries Thornwick's voice.",
+   "physicalDescription": "A heavy silver signet ring engraved with a thorn-wreathed rose, shown centered on a white background"
+  },
+  {
+   "name": "Thornwick Watch-Bell",
+   "type": "misc",
+   "quality": "rare",
+   "value": 200,
+   "plot": true,
+   "description": "The barony's bronze watch-bell, sold off for back tax, whose voice once warned of riders on the road.",
+   "physicalDescription": "A small bronze bell with a hanging loop and a worn crest, shown centered on a white background"
+  },
+  {
+   "name": "Thornwick cider",
+   "type": "consumable",
+   "quality": "common",
+   "value": 9,
+   "description": "The estate's rough cider, pressed from the orchard's windfalls and stronger than it tastes.",
+   "physicalDescription": "brown-coloured A corked stoneware jug of cloudy cider with a dribble down the belly, white background",
+   "library": {
+    "item": "drink.cider",
+    "look": "stoneware",
+    "tint": "brown"
+   }
+  },
+  {
+   "name": "Tin mug",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A dented tin mug that has held everything from water to worse.",
+   "physicalDescription": "A dented tin mug with a bent handle and soldered seam, white background",
+   "library": {
+    "item": "container.tin_mug",
+    "look": "dented",
+    "tint": null
+   }
+  },
+  {
+   "name": "Tinderbox",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A tinderbox, flint and patience, the start of every fire.",
+   "physicalDescription": "A hinged metal tinderbox with flint, steel and charred cloth, white background",
+   "library": {
+    "item": "light.tinderbox",
+    "look": "hinged",
+    "tint": null
+   }
+  },
+  {
+   "name": "Tongs",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 9,
+   "description": "A pair of long tongs for holding what hands should not.",
+   "physicalDescription": "A pair of long blacksmith's tongs, blackened at the tips, white background",
+   "library": {
+    "item": "tool.tongs",
+    "look": "long",
+    "tint": null
+   }
+  },
+  {
+   "name": "Torch",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 2,
+   "description": "A pitch torch, more smoke than light but light all the same.",
+   "physicalDescription": "A pitch-soaked torch with a wrapped rag head on a split shaft, white background",
+   "library": {
+    "item": "light.torch",
+    "look": "pitch",
+    "tint": null
+   }
+  },
+  {
+   "name": "Towel",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A thin towel, dried stiff and folded anyway.",
+   "physicalDescription": "A folded striped towel with a hanging loop and frayed corner, white background",
+   "library": {
+    "item": "clothing.towel",
+    "look": "striped",
+    "tint": null
+   }
+  },
+  {
+   "name": "Tunic",
+   "type": "innerTorso",
+   "quality": "common",
+   "value": 8,
+   "description": "A coarse tunic that has been somebody's whole wardrobe.",
+   "physicalDescription": "A coarse oatmeal tunic with rolled cuffs and a rope-tied waist, white background",
+   "library": {
+    "item": "clothing.tunic",
+    "look": "coarse",
+    "tint": null
+   }
+  },
+  {
+   "name": "Vial of holy water",
+   "type": "consumable",
+   "quality": "uncommon",
+   "value": 8,
+   "description": "A vial of blessed water, comfort against what ails you and some things that don't.",
+   "physicalDescription": "A small glass vial of holy water stoppered with cork and wax, white background",
+   "library": {
+    "item": "medicine.holy_water",
+    "look": "vial",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wand",
+   "type": "wieldable",
+   "quality": "uncommon",
+   "value": 29,
+   "description": "A slim wand, carved, warmed and pointed with intent.",
+   "physicalDescription": "A slim rune-carved wand of dark wood with a clear crystal tip, white background",
+   "library": {
+    "item": "magic.wand",
+    "look": "carved",
+    "tint": null
+   }
+  },
+  {
+   "name": "Waterskin",
+   "type": "misc",
+   "quality": "common",
+   "value": 8,
+   "description": "A leather waterskin, the traveller's first friend.",
+   "physicalDescription": "A leather waterskin with a shoulder strap and carved stopper, white background",
+   "library": {
+    "item": "container.waterskin",
+    "look": "leather",
+    "tint": null
+   }
+  },
+  {
+   "name": "Weaving shuttle",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A weaver's shuttle, worn satin-smooth from the warp.",
+   "physicalDescription": "A boat-shaped wooden weaving shuttle holding a pirn of thread, white background",
+   "library": {
+    "item": "tool.loom_shuttle",
+    "look": "boat",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wedge of cheese",
+   "type": "consumable",
+   "quality": "common",
+   "value": 8,
+   "description": "A wedge of hard cheese, sharp on the tongue and keeps for weeks.",
+   "physicalDescription": "A wedge of hard yellow cheese with a waxed orange rind, white background",
+   "library": {
+    "item": "food.cheese",
+    "look": "wedge",
+    "tint": null
+   }
+  },
+  {
+   "name": "Whetstone",
+   "type": "wieldable",
+   "quality": "common",
+   "value": 2,
+   "description": "A whetstone, and a blade is only as good as the last time it touched one.",
+   "physicalDescription": "A flat grey whetstone bevelled by long use and darkened with oil, white background",
+   "library": {
+    "item": "tool.whetstone",
+    "look": "flat",
+    "tint": null
+   }
+  },
+  {
+   "name": "Winnowing basket",
+   "type": "misc",
+   "quality": "common",
+   "value": 7,
+   "description": "A wide basket for throwing grain at the wind and letting the chaff go.",
+   "physicalDescription": "A wide shallow woven basket with a rim of plaited straw and a dusting of chaff, white background",
+   "library": {
+    "item": "tool.winnowing_basket",
+    "look": "wide",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wooden bowl",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A carved bowl with dark rings from a thousand meals.",
+   "physicalDescription": "A carved wooden bowl with dark grain rings and chipped rim, white background",
+   "library": {
+    "item": "container.wooden_bowl",
+    "look": "carved",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wooden plank",
+   "type": "material",
+   "quality": "common",
+   "value": 7,
+   "description": "A rough plank with saw marks still fresh along the grain.",
+   "physicalDescription": "A rough wooden plank with saw marks and a split end, white background",
+   "library": {
+    "item": "material.plank",
+    "look": "rough",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wooden spoon",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A wooden spoon worn smooth by a thousand meals.",
+   "physicalDescription": "A carved wooden spoon worn smooth and dark at the bowl, white background",
+   "library": {
+    "item": "tool.spoon",
+    "look": "wood",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wool hood",
+   "type": "head",
+   "quality": "common",
+   "value": 2,
+   "description": "A laced wool hood, better than any hat in the rain.",
+   "physicalDescription": "A laced wool hood with a pointed crown and deep shoulder cape, white background",
+   "library": {
+    "item": "clothing.hood",
+    "look": "laced",
+    "tint": null
+   }
+  },
+  {
+   "name": "Wool socks",
+   "type": "misc",
+   "quality": "common",
+   "value": 2,
+   "description": "A pair of wool socks, darned at the heel by somebody patient.",
+   "physicalDescription": "A pair of grey wool socks, one darned at the heel with red thread, white background",
+   "library": {
+    "item": "clothing.socks",
+    "look": "grey",
+    "tint": null
+   }
+  },
+  {
+   "name": "Work apron",
+   "type": "torso",
+   "quality": "common",
+   "value": 7,
+   "description": "A leather apron scarred by sparks, blades and worse.",
+   "physicalDescription": "A heavy leather work apron with a neck strap and burn marks, white background",
+   "library": {
+    "item": "clothing.work_apron",
+    "look": "leather",
+    "tint": null
+   }
+  }
+ ],
+ "lootPools": {
+  "airlock": {
+   "items": [
+    "Tally stick",
+    "Iron key",
+    "Torch",
+    "Rain hat",
+    "Waterskin"
+   ],
+   "weights": {}
+  },
+  "alchemy_lab": {
+   "items": [
+    "Herbal tonic",
+    "Reagent vial",
+    "Glass vial",
+    "Grimoire",
+    "Mana crystal"
+   ],
+   "weights": {}
+  },
+  "apiary": {
+   "items": [
+    "Pot of honey",
+    "Comb of honey",
+    "Block of beeswax",
+    "Straw hat",
+    "Smoking pipe",
+    "Straw bundle"
+   ],
+   "weights": {}
+  },
+  "apothecary": {
+   "items": [
+    "Herbal salve",
+    "Herbal tonic",
+    "Bundle of dried herbs",
+    "Glass vial",
+    "Bandage roll",
+    "Reagent vial"
+   ],
+   "weights": {}
+  },
+  "archive": {
+   "items": [
+    "Ledger",
+    "Scroll",
+    "Parchment",
+    "Quill and inkwell",
+    "Hidden household ledger"
+   ],
+   "weights": {
+    "Hidden household ledger": 0.25
+   }
+  },
+  "armoury": {
+   "items": [
+    "Practice sword",
+    "Sheaf of arrows",
+    "Shield",
+    "Iron helm",
+    "Dagger",
+    "Hunting bow"
+   ],
+   "weights": {}
+  },
+  "bakery": {
+   "items": [
+    "Loaf of bread",
+    "Honey cake",
+    "Sack of grain",
+    "Wooden spoon",
+    "Tinderbox",
+    "Crock of butter"
+   ],
+   "weights": {}
+  },
+  "barn": {
+   "items": [
+    "Sack of grain",
+    "Pitchfork",
+    "Straw bundle",
+    "Canvas tarp",
+    "Hand axe",
+    "Burlap sack"
+   ],
+   "weights": {}
+  },
+  "barracks": {
+   "items": [
+    "Blanket",
+    "Gatehouse tabard",
+    "Tankard",
+    "Wool socks",
+    "Practice sword",
+    "Tinderbox"
+   ],
+   "weights": {}
+  },
+  "bath": {
+   "items": [
+    "Towel",
+    "Bar of soap",
+    "Bathhouse robe",
+    "Comb",
+    "Candle",
+    "Bath slime jelly"
+   ],
+   "weights": {
+    "Bath slime jelly": 0.3
+   }
+  },
+  "bathhouse": {
+   "items": [
+    "Towel",
+    "Bathhouse robe",
+    "Bar of soap",
+    "Bucket",
+    "Copper kettle",
+    "Bath slime jelly"
+   ],
+   "weights": {
+    "Bath slime jelly": 0.3
+   }
+  },
+  "bedroom": {
+   "items": [
+    "Blanket",
+    "Candle",
+    "Devotion ribbon",
+    "Comb",
+    "Linen shirt",
+    "Wool socks"
+   ],
+   "weights": {}
+  },
+  "boiler_room": {
+   "items": [
+    "Flask of lamp oil",
+    "Tongs",
+    "Hammer",
+    "Iron nails",
+    "Tinderbox",
+    "Mittens"
+   ],
+   "weights": {}
+  },
+  "brewery": {
+   "items": [
+    "Jug of ale",
+    "Jug of cider",
+    "Clay jug",
+    "Tankard",
+    "Sack of grain",
+    "Bundle of dried herbs"
+   ],
+   "weights": {}
+  },
+  "bridge": {
+   "items": [
+    "Rope",
+    "Iron nails",
+    "Wooden plank",
+    "Hand axe",
+    "Torch",
+    "Fish hook"
+   ],
+   "weights": {}
+  },
+  "broom_closet": {
+   "items": [
+    "Straw bundle",
+    "Ball of twine",
+    "Bucket",
+    "Bar of soap",
+    "Cloth scrap"
+   ],
+   "weights": {}
+  },
+  "butchery": {
+   "items": [
+    "Salted pork",
+    "Dried meat",
+    "Mutton joint",
+    "Kitchen knife",
+    "Animal hide",
+    "Bone shard"
+   ],
+   "weights": {}
+  },
+  "byre": {
+   "items": [
+    "Halter",
+    "Sack of feed",
+    "Bucket",
+    "Straw bundle",
+    "Pitchfork"
+   ],
+   "weights": {}
+  },
+  "carpentry": {
+   "items": [
+    "Hammer",
+    "Iron nails",
+    "Wooden plank",
+    "Hand saw",
+    "Hand axe",
+    "Chalk"
+   ],
+   "weights": {}
+  },
+  "cart_shed": {
+   "items": [
+    "Ox yoke",
+    "Rope",
+    "Canvas tarp",
+    "Wooden plank",
+    "Pot of tar",
+    "Sack of grain"
+   ],
+   "weights": {}
+  },
+  "cell": {
+   "items": [
+    "Iron key",
+    "Torch",
+    "Blanket",
+    "Wooden bowl",
+    "Tally stick",
+    "Tin mug"
+   ],
+   "weights": {}
+  },
+  "cellar": {
+   "items": [
+    "Bottle of wine",
+    "Jug of cider",
+    "Wedge of cheese",
+    "Salted pork",
+    "Pot of honey",
+    "Apple"
+   ],
+   "weights": {}
+  },
+  "chapel": {
+   "items": [
+    "Holy book",
+    "Vial of holy water",
+    "Crucifix",
+    "Candle",
+    "Prayer beads",
+    "Incense"
+   ],
+   "weights": {}
+  },
+  "chicken_house": {
+   "items": [
+    "Hen's egg",
+    "Straw bundle",
+    "Sack of grain",
+    "Sack of feed"
+   ],
+   "weights": {}
+  },
+  "classroom": {
+   "items": [
+    "Book",
+    "Chalk",
+    "Quill and inkwell",
+    "Parchment",
+    "Spectacles",
+    "Apple"
+   ],
+   "weights": {}
+  },
+  "clinic": {
+   "items": [
+    "Bandage roll",
+    "Herbal salve",
+    "Herbal tonic",
+    "Potion of healing",
+    "Glass vial",
+    "Towel"
+   ],
+   "weights": {}
+  },
+  "cloister": {
+   "items": [
+    "Holy book",
+    "Prayer beads",
+    "Candle",
+    "Robe",
+    "Scroll",
+    "Vial of holy water"
+   ],
+   "weights": {}
+  },
+  "closet": {
+   "items": [
+    "Flannel shirt",
+    "Breeches",
+    "Wool socks",
+    "Scarf",
+    "Leather belt",
+    "Devotion ribbon"
+   ],
+   "weights": {}
+  },
+  "clothes_closet": {
+   "items": [
+    "Robe",
+    "Tunic",
+    "Knitted sweater",
+    "Mittens",
+    "Wool hood",
+    "Devotion ribbon"
+   ],
+   "weights": {}
+  },
+  "common_room": {
+   "items": [
+    "Deck of cards",
+    "Lute",
+    "Tankard",
+    "Jug of ale",
+    "Candle",
+    "Boiled sweets"
+   ],
+   "weights": {}
+  },
+  "control_room": {
+   "items": [
+    "Map",
+    "Torch",
+    "Lantern",
+    "Tally stick",
+    "Letter",
+    "Hunting knife"
+   ],
+   "weights": {}
+  },
+  "coop_room": {
+   "items": [
+    "Straw bundle",
+    "Sack of grain",
+    "Sack of feed",
+    "Hen's egg",
+    "Tally stick"
+   ],
+   "weights": {}
+  },
+  "courtyard": {
+   "items": [
+    "Bucket",
+    "Bundle of firewood",
+    "Work apron",
+    "Iron nails",
+    "Waterskin",
+    "Burlap sack"
+   ],
+   "weights": {}
+  },
+  "cowshed": {
+   "items": [
+    "Halter",
+    "Sack of feed",
+    "Bucket",
+    "Pitchfork",
+    "Straw bundle"
+   ],
+   "weights": {}
+  },
+  "creamery": {
+   "items": [
+    "Wedge of cheese",
+    "Fresh cheese",
+    "Crock of butter",
+    "Clay jug",
+    "Wooden bowl",
+    "Pouch of salt"
+   ],
+   "weights": {}
+  },
+  "crew_quarters": {
+   "items": [
+    "Blanket",
+    "Tin mug",
+    "Breeches",
+    "Candle",
+    "Ration pack",
+    "Wool socks"
+   ],
+   "weights": {}
+  },
+  "dairy": {
+   "items": [
+    "Crock of butter",
+    "Fresh cheese",
+    "Wedge of cheese",
+    "Clay jug",
+    "Wooden bowl",
+    "Pouch of salt"
+   ],
+   "weights": {}
+  },
+  "dining": {
+   "items": [
+    "Loaf of bread",
+    "Wooden bowl",
+    "Tankard",
+    "Pewter goblet",
+    "Bowl of stew",
+    "Dried meat"
+   ],
+   "weights": {}
+  },
+  "dormitory": {
+   "items": [
+    "Blanket",
+    "Knitted sweater",
+    "Wool socks",
+    "Candle",
+    "Devotion ribbon",
+    "Book"
+   ],
+   "weights": {}
+  },
+  "fabricator": {
+   "items": [
+    "Mana crystal",
+    "Reagent vial",
+    "Wand",
+    "Iron ingot",
+    "Spell scroll"
+   ],
+   "weights": {}
+  },
+  "farmyard": {
+   "items": [
+    "Pitchfork",
+    "Bucket",
+    "Straw bundle",
+    "Waterskin",
+    "Hand axe",
+    "Work apron"
+   ],
+   "weights": {}
+  },
+  "fold": {
+   "items": [
+    "Raw wool",
+    "Sack of feed",
+    "Halter",
+    "Straw bundle",
+    "Hand shears"
+   ],
+   "weights": {}
+  },
+  "forge": {
+   "items": [
+    "Iron ingot",
+    "Hammer",
+    "Tongs",
+    "Horseshoe",
+    "Iron nails",
+    "Whetstone",
+    "Leather gloves"
+   ],
+   "weights": {}
+  },
+  "galley": {
+   "items": [
+    "Kitchen knife",
+    "Ladle",
+    "Wooden bowl",
+    "Tin mug",
+    "Dried meat",
+    "Salted herring"
+   ],
+   "weights": {}
+  },
+  "garage": {
+   "items": [
+    "Ox yoke",
+    "Rope",
+    "Pot of tar",
+    "Wooden plank",
+    "Harness set",
+    "Iron nails"
+   ],
+   "weights": {}
+  },
+  "garden": {
+   "items": [
+    "Bunch of carrots",
+    "Onion",
+    "Potato",
+    "Bundle of dried herbs",
+    "Handful of nuts",
+    "Pear"
+   ],
+   "weights": {}
+  },
+  "garderobe": {
+   "items": [
+    "Bar of soap",
+    "Cloth scrap",
+    "Towel",
+    "Bundle of dried herbs",
+    "Robe"
+   ],
+   "weights": {}
+  },
+  "general_store": {
+   "items": [
+    "Rope",
+    "Candle",
+    "Pouch of salt",
+    "Sewing needle",
+    "Tin mug",
+    "Scarf",
+    "Thornwick Watch-Bell"
+   ],
+   "weights": {
+    "Thornwick Watch-Bell": 0.05
+   }
+  },
+  "granary": {
+   "items": [
+    "Sack of grain",
+    "Sack of seed grain",
+    "Bag of beans",
+    "Canvas tarp",
+    "Tally stick"
+   ],
+   "weights": {}
+  },
+  "great_hall": {
+   "items": [
+    "Pewter goblet",
+    "Jug of ale",
+    "Loaf of bread",
+    "Candle",
+    "Flyer",
+    "Crown tax roll"
+   ],
+   "weights": {
+    "Crown tax roll": 0.2
+   }
+  },
+  "greenhouse": {
+   "items": [
+    "Bundle of dried herbs",
+    "Clay jug",
+    "Glass vial",
+    "Sack of seed grain",
+    "Basket of berries"
+   ],
+   "weights": {}
+  },
+  "guardroom": {
+   "items": [
+    "Iron helm",
+    "Spear",
+    "Torch",
+    "Tally stick",
+    "Tankard",
+    "Leather gloves"
+   ],
+   "weights": {}
+  },
+  "guest_room": {
+   "items": [
+    "Blanket",
+    "Candle",
+    "Towel",
+    "Tin mug",
+    "Jug of cider",
+    "Journal"
+   ],
+   "weights": {}
+  },
+  "gym": {
+   "items": [
+    "Practice sword",
+    "Sheaf of arrows",
+    "Waterskin",
+    "Bandage roll",
+    "Mittens",
+    "Linen shirt"
+   ],
+   "weights": {}
+  },
+  "hallway": {
+   "items": [
+    "Candle",
+    "Letter",
+    "Leather boots",
+    "Iron key",
+    "Robe"
+   ],
+   "weights": {}
+  },
+  "hayloft": {
+   "items": [
+    "Blanket",
+    "Straw bundle",
+    "Handful of nuts",
+    "Waterskin",
+    "Devotion ribbon"
+   ],
+   "weights": {}
+  },
+  "henhouse": {
+   "items": [
+    "Hen's egg",
+    "Straw bundle",
+    "Sack of grain",
+    "Sack of feed"
+   ],
+   "weights": {}
+  },
+  "herb_garden": {
+   "items": [
+    "Bundle of dried herbs",
+    "Basket of berries",
+    "Hand shears",
+    "Clay jug",
+    "Glass vial"
+   ],
+   "weights": {}
+  },
+  "hut": {
+   "items": [
+    "Straw bundle",
+    "Blanket",
+    "Wooden bowl",
+    "Waterskin",
+    "Dried meat",
+    "Coldmere toll token",
+    "Purge edict"
+   ],
+   "weights": {
+    "Coldmere toll token": 0.2,
+    "Purge edict": 0.2
+   }
+  },
+  "hydroponics_bay": {
+   "items": [
+    "Glass vial",
+    "Clay jug",
+    "Reagent vial",
+    "Bundle of dried herbs",
+    "Mana crystal"
+   ],
+   "weights": {}
+  },
+  "implement_shed": {
+   "items": [
+    "Hoe",
+    "Spade",
+    "Scythe",
+    "Flail",
+    "Hand axe",
+    "Whetstone"
+   ],
+   "weights": {}
+  },
+  "infirmary": {
+   "items": [
+    "Bandage roll",
+    "Herbal salve",
+    "Herbal tonic",
+    "Potion of healing",
+    "Blanket",
+    "Vial of holy water"
+   ],
+   "weights": {}
+  },
+  "inn_yard": {
+   "items": [
+    "Waterskin",
+    "Torch",
+    "Sack of feed",
+    "Jug of ale",
+    "Rope",
+    "Bucket"
+   ],
+   "weights": {}
+  },
+  "kitchen": {
+   "items": [
+    "Kitchen knife",
+    "Wooden spoon",
+    "Ladle",
+    "Loaf of bread",
+    "Hen's egg",
+    "Crock of tallow",
+    "Onion",
+    "Pot of honey"
+   ],
+   "weights": {}
+  },
+  "kitchen_garden": {
+   "items": [
+    "Bunch of carrots",
+    "Onion",
+    "Potato",
+    "Pear",
+    "Handful of nuts",
+    "Bundle of dried herbs"
+   ],
+   "weights": {}
+  },
+  "laboratory": {
+   "items": [
+    "Reagent vial",
+    "Mana crystal",
+    "Grimoire",
+    "Glass vial",
+    "Spell scroll",
+    "Quill and inkwell"
+   ],
+   "weights": {}
+  },
+  "latrine": {
+   "items": [
+    "Bar of soap",
+    "Cloth scrap",
+    "Straw bundle"
+   ],
+   "weights": {}
+  },
+  "laundry": {
+   "items": [
+    "Bar of soap",
+    "Towel",
+    "Cloth scrap",
+    "Rope",
+    "Raw wool",
+    "Leather gloves"
+   ],
+   "weights": {}
+  },
+  "library": {
+   "items": [
+    "Book",
+    "Map",
+    "Parchment",
+    "Spectacles",
+    "Quill and inkwell",
+    "Candle"
+   ],
+   "weights": {}
+  },
+  "linen_closet": {
+   "items": [
+    "Blanket",
+    "Towel",
+    "Robe",
+    "Wool socks",
+    "Linen shirt",
+    "Bathhouse robe"
+   ],
+   "weights": {}
+  },
+  "living_room": {
+   "items": [
+    "Blanket",
+    "Smoking pipe",
+    "Lute",
+    "Deck of cards",
+    "Candle",
+    "Tin mug"
+   ],
+   "weights": {}
+  },
+  "lobby": {
+   "items": [
+    "Candle",
+    "Letter",
+    "Iron key",
+    "Rain hat",
+    "Towel"
+   ],
+   "weights": {}
+  },
+  "lounge": {
+   "items": [
+    "Lute",
+    "Deck of cards",
+    "Smoking pipe",
+    "Tankard",
+    "Ribbon",
+    "Mirror"
+   ],
+   "weights": {}
+  },
+  "machine_shed": {
+   "items": [
+    "Tongs",
+    "Hammer",
+    "Iron nails",
+    "Flask of lamp oil",
+    "Rope",
+    "Whetstone"
+   ],
+   "weights": {}
+  },
+  "master_bedroom": {
+   "items": [
+    "Blanket",
+    "Robe",
+    "Book",
+    "Candle",
+    "Locket",
+    "Thornwick Signet"
+   ],
+   "weights": {
+    "Thornwick Signet": 0.15
+   }
+  },
+  "mess_hall": {
+   "items": [
+    "Bowl of stew",
+    "Loaf of bread",
+    "Wooden bowl",
+    "Tankard",
+    "Dried meat",
+    "Hardtack biscuit"
+   ],
+   "weights": {}
+  },
+  "milk_house": {
+   "items": [
+    "Bucket",
+    "Clay jug",
+    "Fresh cheese",
+    "Crock of butter",
+    "Ladle"
+   ],
+   "weights": {}
+  },
+  "milking_parlour": {
+   "items": [
+    "Bucket",
+    "Halter",
+    "Straw bundle",
+    "Fresh cheese",
+    "Towel"
+   ],
+   "weights": {}
+  },
+  "mill": {
+   "items": [
+    "Sack of grain",
+    "Balance scales",
+    "Tally stick",
+    "Sack of seed grain",
+    "Canvas tarp",
+    "Whetstone"
+   ],
+   "weights": {}
+  },
+  "nursery": {
+   "items": [
+    "Knitted sweater",
+    "Mittens",
+    "Honey cake",
+    "Devotion ribbon",
+    "Blanket",
+    "Comb"
+   ],
+   "weights": {}
+  },
+  "office": {
+   "items": [
+    "Ledger",
+    "Quill and inkwell",
+    "Official decree",
+    "Seal matrix",
+    "Letter",
+    "Coin purse",
+    "Crown tax roll"
+   ],
+   "weights": {
+    "Crown tax roll": 0.3
+   }
+  },
+  "orchard": {
+   "items": [
+    "Apple",
+    "Pear",
+    "Dried apple rings",
+    "Thornwick cider",
+    "Basket of berries",
+    "Jug of cider"
+   ],
+   "weights": {}
+  },
+  "outhouse": {
+   "items": [
+    "Bar of soap",
+    "Cloth scrap",
+    "Straw bundle"
+   ],
+   "weights": {}
+  },
+  "oxhouse": {
+   "items": [
+    "Ox yoke",
+    "Harness set",
+    "Sack of feed",
+    "Straw bundle",
+    "Bucket"
+   ],
+   "weights": {}
+  },
+  "paddock": {
+   "items": [
+    "Halter",
+    "Saddle",
+    "Bridle",
+    "Waterskin",
+    "Straw bundle",
+    "Leather gloves"
+   ],
+   "weights": {}
+  },
+  "pantry": {
+   "items": [
+    "Pot of honey",
+    "Salted pork",
+    "Dried apple rings",
+    "Hardtack biscuit",
+    "Pouch of salt",
+    "Loaf of bread",
+    "Bag of beans"
+   ],
+   "weights": {}
+  },
+  "pen_room": {
+   "items": [
+    "Halter",
+    "Straw bundle",
+    "Sack of feed",
+    "Bucket"
+   ],
+   "weights": {}
+  },
+  "pig_pen": {
+   "items": [
+    "Sack of feed",
+    "Bucket",
+    "Straw bundle",
+    "Onion"
+   ],
+   "weights": {}
+  },
+  "pigsty": {
+   "items": [
+    "Sack of feed",
+    "Bucket",
+    "Straw bundle",
+    "Hoe"
+   ],
+   "weights": {}
+  },
+  "pottery": {
+   "items": [
+    "Clay jug",
+    "Wooden bowl",
+    "Tankard",
+    "Pot of pigment",
+    "Candle"
+   ],
+   "weights": {}
+  },
+  "preserving_cellar": {
+   "items": [
+    "Pot of honey",
+    "Salted herring",
+    "Dried meat",
+    "Dried apple rings",
+    "Crock of butter",
+    "Pouch of salt"
+   ],
+   "weights": {}
+  },
+  "printshop": {
+   "items": [
+    "Parchment",
+    "Quill and inkwell",
+    "Flyer",
+    "Book",
+    "Pot of pigment",
+    "Notes"
+   ],
+   "weights": {}
+  },
+  "privy": {
+   "items": [
+    "Bar of soap",
+    "Cloth scrap",
+    "Straw bundle"
+   ],
+   "weights": {}
+  },
+  "reception": {
+   "items": [
+    "Iron key",
+    "Candle",
+    "Letter",
+    "Flyer",
+    "Tankard",
+    "Thornwick cider"
+   ],
+   "weights": {}
+  },
+  "scullery": {
+   "items": [
+    "Wooden bowl",
+    "Bucket",
+    "Bar of soap",
+    "Kitchen knife",
+    "Cloth scrap",
+    "Ladle"
+   ],
+   "weights": {}
+  },
+  "security_office": {
+   "items": [
+    "Iron key",
+    "Tally stick",
+    "Torch",
+    "Lantern",
+    "Map",
+    "Spear"
+   ],
+   "weights": {}
+  },
+  "server_room": {
+   "items": [
+    "Mana crystal",
+    "Mage-light lantern",
+    "Wand",
+    "Reagent vial",
+    "Spell scroll"
+   ],
+   "weights": {}
+  },
+  "shop": {
+   "items": [
+    "Ribbon",
+    "Candle",
+    "Scarf",
+    "Tin mug",
+    "Sewing kit",
+    "Deck of cards",
+    "Boiled sweets"
+   ],
+   "weights": {}
+  },
+  "shrine": {
+   "items": [
+    "Incense",
+    "Bone amulet",
+    "Ribbon",
+    "Honey cake",
+    "Comb of honey",
+    "Greenmother charm"
+   ],
+   "weights": {
+    "Greenmother charm": 0.25
+   }
+  },
+  "silo_room": {
+   "items": [
+    "Sack of grain",
+    "Sack of seed grain",
+    "Canvas tarp",
+    "Bucket",
+    "Tally stick"
+   ],
+   "weights": {}
+  },
+  "stable": {
+   "items": [
+    "Saddle",
+    "Bridle",
+    "Halter",
+    "Harness set",
+    "Straw bundle",
+    "Sack of feed"
+   ],
+   "weights": {}
+  },
+  "storage": {
+   "items": [
+    "Canvas tarp",
+    "Rope",
+    "Wooden plank",
+    "Iron nails",
+    "Bucket",
+    "Burlap sack"
+   ],
+   "weights": {}
+  },
+  "study": {
+   "items": [
+    "Book",
+    "Ledger",
+    "Map",
+    "Spectacles",
+    "Ledger Room Key"
+   ],
+   "weights": {
+    "Ledger Room Key": 0.1
+   }
+  },
+  "surgery": {
+   "items": [
+    "Bandage roll",
+    "Herbal tonic",
+    "Potion of healing",
+    "Glass vial",
+    "Herbal salve",
+    "Cloth scrap"
+   ],
+   "weights": {}
+  },
+  "taproom": {
+   "items": [
+    "Tankard",
+    "Jug of ale",
+    "Bottle of wine",
+    "Deck of cards",
+    "Boiled sweets",
+    "Smoking pipe",
+    "Thornwick cider"
+   ],
+   "weights": {}
+  },
+  "threshing_floor": {
+   "items": [
+    "Flail",
+    "Winnowing basket",
+    "Sack of grain",
+    "Straw bundle",
+    "Canvas tarp"
+   ],
+   "weights": {}
+  },
+  "training_hall": {
+   "items": [
+    "Practice sword",
+    "Hunting bow",
+    "Sheaf of arrows",
+    "Shield",
+    "Bandage roll",
+    "Mittens"
+   ],
+   "weights": {}
+  },
+  "utility_room": {
+   "items": [
+    "Bucket",
+    "Rope",
+    "Iron nails",
+    "Hammer",
+    "Flask of lamp oil",
+    "Tinderbox"
+   ],
+   "weights": {}
+  },
+  "vat_farm": {
+   "items": [
+    "Animal hide",
+    "Pot of tar",
+    "Bucket",
+    "Rope",
+    "Cloth scrap"
+   ],
+   "weights": {}
+  },
+  "vegetable_garden": {
+   "items": [
+    "Bunch of carrots",
+    "Onion",
+    "Potato",
+    "Bag of beans",
+    "Handful of nuts",
+    "Basket of berries"
+   ],
+   "weights": {}
+  },
+  "vestry": {
+   "items": [
+    "Robe",
+    "Holy book",
+    "Prayer beads",
+    "Candle",
+    "Incense",
+    "Scroll"
+   ],
+   "weights": {}
+  },
+  "washroom": {
+   "items": [
+    "Bar of soap",
+    "Towel",
+    "Comb",
+    "Mirror",
+    "Robe",
+    "Bathhouse robe"
+   ],
+   "weights": {}
+  },
+  "water_closet": {
+   "items": [
+    "Bar of soap",
+    "Towel",
+    "Cloth scrap",
+    "Robe"
+   ],
+   "weights": {}
+  },
+  "workshop": {
+   "items": [
+    "Weaving shuttle",
+    "Spool of thread",
+    "Sewing needle",
+    "Raw wool",
+    "Cloth scrap",
+    "Sewing kit",
+    "Arachne silk scrap"
+   ],
+   "weights": {}
+  },
+  "yard": {
+   "items": [
+    "Bundle of firewood",
+    "Bucket",
+    "Bundle of dried herbs",
+    "Work apron",
+    "Waterskin",
+    "Burlap sack"
+   ],
+   "weights": {}
+  }
+ },
+ "player": {
+  "name": "Rowan Thornwick",
+  "gender": "male",
+  "role": "Newly arrived inheritor of the barony and deeded owner of its nonhuman residents",
+  "home": "Great Hall",
+  "work": "Solar Wing",
+  "description": "A distant-cousin heir newly arrived to a debt-crushed barony he could walk away from, except leaving means the crown seizes Thornwick and every girl its ledger names, so he means to grind the back tax down to nothing while keeping all fifty of them fed, safe, and glad he came.",
+  "physicalDescription": "Lean and road-worn from a week in the saddle, wearing a travel-creased linen shirt still too fine for the estate he found, with the late Baron's signet riding loose on his thumb until he grows into it.",
+  "inventory": [
+   [
+    "Crown tax roll",
+    1
+   ],
+   [
+    "Letter",
+    1
+   ]
+  ],
+  "equipment": {
+   "torso": "Linen shirt",
+   "wieldable1": "Practice sword",
+   "ring": "Thornwick Signet"
+  }
+ },
+ "narrativeRules": [
+  "Keep the hearth cozy and flirtatious — shared meals, bath-house steam, teasing bunks — while the crown's debt stays deadly serious underneath.",
+  "Play the fifty-odd girls each to her own nature: devotion, boldness, and wariness of their deeded baron vary girl by girl, so kindness must be earned anew with each one.",
+  "Let danger be genuine: listers, purges, and the neighbor's riders can hurt, take, or kill residents, and the story never blinks when they do.",
+  "Treat Hollowmere as human, wary, and a full league away — news travels slow, the village counts coins as closely as the baron, and its grudging goodwill must be won.",
+  "Run the debt as a live clock: interest grows, the lister returns, and if the crown seizes Thornwick it seizes everyone the ledger names.",
+  "Seed the Gloamwood with hungry, hunted refugees whom the baron may shelter, court, or fail — and let the purges abroad press closer each season.",
+  "Grow devotion through small domestic deeds — mended roofs, remembered names, warm baths — as surely as through heroics on the border.",
+  "Let the four true seasons turn and bite: sowing, harvest, and snowfall shape both the fields' yield and how cold the bunkhouses get."
+ ],
+ "narrativeFlavor": "adaptive",
+ "difficulty": "medium",
+ "currency": {
+  "name": "crowns",
+  "description": "Worn silver coins stamped with the distant king's profile — the very coin his tax-listers keep counting back out of Thornwick.",
+  "format": "5 crowns"
+ },
+ "startingCurrency": 200,
+ "attributes": {
+  "strength": 4,
+  "dexterity": 4,
+  "intellect": 6,
+  "perception": 5,
+  "charisma": 6
+ },
+ "skills": {
+  "Stewardship": 2,
+  "Baronial Law": 1,
+  "Bargaining": 2,
+  "Charming": 3,
+  "Consoling": 2,
+  "Command": 1,
+  "Carousing": 2,
+  "Riding": 1,
+  "Blade-work": 1,
+  "Bow-craft": 0,
+  "Woodscraft": 0,
+  "Foraging": 0,
+  "Husbandry": 1,
+  "Mending": 1,
+  "Hearth-magic": 1,
+  "Herbalism": 0,
+  "Cookery": 0,
+  "Scribing": 1
+ },
+ "weatherKinds": [
+  "clear",
+  "fog",
+  "rain",
+  "thunderstorm",
+  "snow",
+  "wind",
+  "heat"
+ ],
+ "variables": [
+  {
+   "name": "Crown Debt",
+   "emoji": "📜",
+   "type": "number",
+   "value": 2400,
+   "initial": 2400,
+   "min": 0,
+   "max": 9000,
+   "ratePerHour": 0.05,
+   "highZone": {
+    "threshold": 4000,
+    "effectDesc": "seizure of the barony looms",
+    "emoji": "⚠️"
+   }
+  },
+  {
+   "name": "Lister's Deadline",
+   "emoji": "⏳",
+   "type": "number",
+   "value": 14,
+   "initial": 14,
+   "min": 0,
+   "max": 60,
+   "ratePerHour": -0.05,
+   "lowZone": {
+    "threshold": 3,
+    "effectDesc": "the tax-listers are riding this way",
+    "emoji": "⚠️"
+   }
+  },
+  {
+   "name": "Granary",
+   "emoji": "🌾",
+   "type": "number",
+   "value": 10,
+   "initial": 10,
+   "min": 0,
+   "max": 20,
+   "ratePerHour": -0.1,
+   "lowZone": {
+    "threshold": 3,
+    "effectDesc": "hungry bunkhouses",
+    "emoji": "⚠️"
+   }
+  },
+  {
+   "name": "Household Devotion",
+   "emoji": "💗",
+   "type": "number",
+   "value": 25,
+   "initial": 25,
+   "min": 0,
+   "max": 100,
+   "ratePerHour": 0.02,
+   "highZone": {
+    "threshold": 80,
+    "effectDesc": "the girls dote on their baron",
+    "emoji": "💞"
+   }
+  },
+  {
+   "name": "Border Watch",
+   "emoji": "🏇",
+   "type": "number",
+   "value": 3,
+   "initial": 3,
+   "min": 0,
+   "max": 10,
+   "ratePerHour": 0.02,
+   "highZone": {
+    "threshold": 7,
+    "effectDesc": "riders probing the borders",
+    "emoji": "⚠️"
+   }
+  },
+  {
+   "name": "Gloamwood Refugees",
+   "emoji": "🌲",
+   "type": "number",
+   "value": 5,
+   "initial": 5,
+   "min": 0,
+   "max": 15,
+   "ratePerHour": 0.01
+  },
+  {
+   "name": "Rumours",
+   "emoji": "🗣️",
+   "type": "text",
+   "value": "Grey riders watered at the mill ford; five hungry runaways shelter in the Gloamwood; the crown's lister returns within a fortnight.",
+   "initial": "Grey riders watered at the mill ford; five hungry runaways shelter in the Gloamwood; the crown's lister returns within a fortnight."
+  },
+  {
+   "name": "Season",
+   "emoji": "🍃",
+   "type": "text",
+   "value": "Early spring — thaw-mud on the league road, sowing due in the strips, and the bath-house boiler half-mended.",
+   "initial": "Early spring — thaw-mud on the league road, sowing due in the strips, and the bath-house boiler half-mended."
+  }
+ ],
+ "questionnaire": {
+  "mode": "long",
+  "answers": {
+   "genre": {
+    "choices": [
+     "Fantasy"
+    ],
+    "other": "Darker themes - Nonhumans treated as lesser and often enslaved or indentured."
+   },
+   "extraordinary": {
+    "choices": [],
+    "other": "Enchantment is common, but nonhumans are rare and expensive/strictly-controlled"
+   },
+   "tone": {
+    "choices": [],
+    "other": "Comedic and cozy, but with the undertones of darker happenings in the broader world and past trauma"
+   },
+   "player": {
+    "choices": [],
+    "other": "Inheritor of the estate, newly arrived"
+   },
+   "drive": {
+    "choices": [],
+    "other": "Community and relationships, the need to start making money with the estate to pay back taxes and prevent seizure of the estate (And its non-human residents, as they are considered property by the world at large)"
+   },
+   "play": {
+    "choices": [
+     "Trade and craft",
+     "Everyday life"
+    ],
+    "other": ""
+   },
+   "avoid": {
+    "choices": [],
+    "other": "The village should be mostly humans, it's the estate residents that should be nonhuman girls."
+   },
+   "stakes": {
+    "choices": [],
+    "other": "The estate and its residents"
+   },
+   "power": {
+    "choices": [],
+    "other": "The player rules the barony, but only for so long as they can catch up on taxes and pay the moving forward."
+   },
+   "source": {
+    "choices": [],
+    "other": "Birth and bloodline for non-humans and sorcery, but technology, study, pacts with outside forces, and other methods are possible."
+   },
+   "growth": {
+    "choices": [],
+    "other": "Training and skill which lead to gear, wealth, and improving/restoring the estate."
+   },
+   "danger": {
+    "choices": [
+     "Deadly"
+    ],
+    "other": ""
+   },
+   "time": {
+    "choices": [],
+    "other": "Debts due to maintain the estate and prevent seizure by the crown"
+   },
+   "inspirations": {
+    "choices": [],
+    "other": "Ashita no Familia (Manga); Monster Musume: Everyday Life with Monster Girls (Anime); No Umbrellas Allowed (Game - Not an estate, but inheriting a debt ridden shop); Shield Hero (Anime/Manga - Darker themes around slavery)"
+   }
+  },
+  "population": [
+   40,
+   60
+  ],
+  "notes": "This is leaning toward lewd/ecchi tropes in spite of the mixture of cozy and dark themes, so lean into the 'monster GIRLS' aspect. Below is a list of groups to consider including:\nSuccubi\nOni\n\nWhen working on the map, ensure there is some distance between the village and the manor/estate. You can also have characters hiding in the forests around the estate, refugees that the player can invite inside.\nBeast-blooded/beastkin (Cat, fox, wolf, bunny, etc)\nAvians/Harpies\nLamia\nArachne\nSlimes\nElves (Dark elves, wood elves, high elves, etc)\nNymphs, Sylphs, Dryads\nCentuar\nSatyr/Faun\nDwarves\nGnomes\nGoblins\nOrcs\nKobolds\nDragonborn\nYukai"
+ },
+ "extensions": [
+  "floors",
+  "lights",
+  "region-groups",
+  "secret-passages"
+ ],
+ "basements": true,
+ "zones": [
+  {
+   "name": "Thornwick Grounds",
+   "kind": "walled estate",
+   "sizeClass": "large",
+   "description": "A crumbling walled manor and its scatter of workshops, roosts, bathhouse, and warrens that shelter the barony's fifty-odd monster-girl residents.",
+   "ground": "grass",
+   "adjacentTo": [],
+   "arrangement": "scattered",
+   "outdoor": [
+    "kitchen garden",
+    "herb beds",
+    "orchard trees",
+    "drying lines",
+    "archery butts",
+    {
+     "name": "Stew Pond",
+     "water": "pond"
+    }
+   ],
+   "buildings": [
+    {
+     "name": "Gatehouse",
+     "kind": "gatehouse",
+     "sizeClass": "small",
+     "purpose": "guard the gate road and log every visitor",
+     "storeys": 1,
+     "wealth": "poor",
+     "condition": "worn",
+     "status": "staffed",
+     "residents": 2
+    },
+    {
+     "name": "Great Hall",
+     "kind": "manor hall",
+     "sizeClass": "hall",
+     "purpose": "long-table meals, assizes, and household revels",
+     "storeys": 2,
+     "wealth": "modest",
+     "condition": "worn",
+     "status": "staffed"
+    },
+    {
+     "name": "Solar Wing",
+     "kind": "family quarters",
+     "sizeClass": "medium",
+     "purpose": "private chambers of the baron and his favored ladies",
+     "units": {
+      "name": "Chamber",
+      "count": 1,
+      "residents": 3
+     },
+     "storeys": 1,
+     "wealth": "modest",
+     "condition": "worn",
+     "status": "home"
+    },
+    {
+     "name": "Kitchen Court",
+     "kind": "kitchen",
+     "sizeClass": "small",
+     "purpose": "twin-hearth cooking for fifty hungry girls",
+     "wealth": "modest",
+     "condition": "worn",
+     "status": "staffed",
+     "residents": 2
+    },
+    {
+     "name": "Dovecote Tower",
+     "kind": "dovecote",
+     "sizeClass": "small",
+     "purpose": "pigeon nests above the late Baron's sealed ledger room",
+     "storeys": 1,
+     "wealth": "modest",
+     "condition": "ruined",
+     "status": "vacant",
+     "why": "Sealed since the late Baron's death; his ledger room waits behind a jammed trapdoor above the pigeon nests, and no one has yet found the key."
+    },
+    {
+     "name": "Watch Tower",
+     "kind": "watchtower",
+     "sizeClass": "small",
+     "purpose": "ruined lookout over the road and the neighbor's riders",
+     "storeys": 3,
+     "wealth": "poor",
+     "condition": "ruined",
+     "status": "abandoned",
+     "why": "The stair rotted through and the watch-bell was sold off for back tax, so riders on the road are now spotted late, if at all."
+    },
+    {
+     "name": "Hearth Longhouse",
+     "kind": "dormitory",
+     "sizeClass": "large",
+     "purpose": "bunkhouse and warm communal nest for unpaired residents",
+     "wealth": "poor",
+     "condition": "kept",
+     "status": "home",
+     "residents": 10,
+     "couples": 1
+    },
+    {
+     "name": "Roost Loft",
+     "kind": "aviary",
+     "sizeClass": "medium",
+     "purpose": "straw perch-nests for the winged girls",
+     "wealth": "poor",
+     "condition": "worn",
+     "status": "home",
+     "residents": 4,
+     "couples": 1
+    },
+    {
+     "name": "Stable Court",
+     "kind": "stables",
+     "sizeClass": "medium",
+     "purpose": "loose-boxes where the equine girls sleep in the straw",
+     "units": {
+      "name": "Stall",
+      "count": 1,
+      "residents": 3
+     },
+     "wealth": "poor",
+     "condition": "worn",
+     "status": "home"
+    },
+    {
+     "name": "Weaving Shed",
+     "kind": "silk workshop",
+     "sizeClass": "medium",
+     "purpose": "arachne looms with web-hammock bunks above",
+     "wealth": "modest",
+     "condition": "kept",
+     "status": "staffed",
+     "residents": 4,
+     "couples": 1
+    },
+    {
+     "name": "Bath House",
+     "kind": "bathhouse",
+     "sizeClass": "medium",
+     "purpose": "charmed-boiler steam and pools the slimes bed down in",
+     "wealth": "modest",
+     "condition": "worn",
+     "status": "staffed",
+     "residents": 3,
+     "couples": 1
+    },
+    {
+     "name": "Forge Cottage",
+     "kind": "smithy",
+     "sizeClass": "small",
+     "purpose": "oni-run forge with a loft bed over the quench tanks",
+     "wealth": "modest",
+     "condition": "kept",
+     "status": "staffed",
+     "residents": 2,
+     "couples": 1
+    },
+    {
+     "name": "Infirmary Stillroom",
+     "kind": "clinic",
+     "sizeClass": "small",
+     "purpose": "herbal cots, splints, and midnight confessions",
+     "wealth": "modest",
+     "condition": "kept",
+     "status": "staffed",
+     "residents": 2
+    },
+    {
+     "name": "Burrow Cottage",
+     "kind": "cottage",
+     "sizeClass": "hut",
+     "purpose": "half-sunken warren home of a beastkin household",
+     "wealth": "poor",
+     "condition": "kept",
+     "status": "home",
+     "residents": 4,
+     "couples": 1
+    }
+   ],
+   "dressing": {
+    "paths": "dirt",
+    "props": [
+     {
+      "template": "Village Well",
+      "count": 1,
+      "hint": "behind:Kitchen Court"
+     },
+     {
+      "template": "Kitchen Garden Bed",
+      "count": 6,
+      "hint": "behind:Kitchen Court+behind:Infirmary Stillroom"
+     },
+     {
+      "template": "Orchard Tree",
+      "count": 7,
+      "hint": "cluster"
+     },
+     {
+      "template": "Beehive Skep",
+      "count": 4,
+      "hint": "cluster+edge"
+     },
+     {
+      "template": "Trellis Line",
+      "count": 4,
+      "hint": "behind:Bath House+behind:Kitchen Court"
+     },
+     {
+      "template": "Straw Stack",
+      "count": 2,
+      "hint": "behind:Stable Court"
+     },
+     {
+      "template": "Wooden Cask",
+      "count": 4,
+      "hint": "beside:Stable Court"
+     },
+     {
+      "template": "Rubble Pile",
+      "count": 8,
+      "hint": "scatter+edge"
+     },
+     {
+      "template": "Field Fence",
+      "count": 8,
+      "hint": "along_path"
+     },
+     {
+      "template": "Oil Lantern",
+      "count": 2,
+      "hint": "beside:Gatehouse"
+     },
+     {
+      "template": "Bench",
+      "count": 2,
+      "hint": "front:Great Hall"
+     }
+    ],
+    "filler": [
+     {
+      "template": "Old Oak",
+      "density": "low"
+     }
+    ]
+   }
+  }
+ ],
+ "compounds": [
+  {
+   "name": "Thornwick Hall",
+   "zone": "Thornwick Grounds",
+   "shape": "enclosure",
+   "courtyard": "medium",
+   "walls": "walkable",
+   "parts": [
+    {
+     "building": "Gatehouse",
+     "at": "edge:south:center",
+     "gate": true
+    },
+    {
+     "building": "Great Hall",
+     "at": "inside:center"
+    },
+    {
+     "building": "Solar Wing",
+     "at": "attached:Great Hall:north"
+    },
+    {
+     "building": "Kitchen Court",
+     "at": "attached:Great Hall:east"
+    },
+    {
+     "building": "Dovecote Tower",
+     "at": "corner:nw"
+    },
+    {
+     "building": "Watch Tower",
+     "at": "corner:se"
+    }
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "name": "Gatehouse",
+   "suite": "tower.watch",
+   "wall": "stone",
+   "ground": "worn flagstone",
+   "rooms": [
+    {
+     "name": "Gate room",
+     "share": "medium",
+     "use": "guardroom",
+     "purpose": "draughty arched passage through the south wall where every rider, peddler and refugee is halted at the sagging bar and scratched into the cracked visitor ledger"
+    },
+    {
+     "name": "Bunk room",
+     "share": "small",
+     "use": "barracks",
+     "purpose": "two worn bunks tucked beside the gate winch where the gate girls sleep in shifts, close enough to kick the bar down at a shout"
+    },
+    {
+     "name": "Wall stair",
+     "share": "small",
+     "use": "hallway",
+     "purpose": "cramped crumbling spiral climbing from the passage to the walkable wall-top, running west to the Watch Tower and east to the Dovecote"
+    }
+   ],
+   "connections": [
+    [
+     "Gate room",
+     "Bunk room"
+    ],
+    [
+     "Gate room",
+     "Wall stair"
+    ]
+   ],
+   "entrance": {
+    "room": "Gate room",
+    "side": "south"
+   },
+   "wealth": {},
+   "yard": null,
+   "furniture": [
+    {
+     "template": "Elm plank table",
+     "room": "Gate room",
+     "count": 1,
+     "hint": "center"
+    },
+    {
+     "template": "Beech wooden chair",
+     "room": "Gate room",
+     "count": 2,
+     "hint": "around:Elm plank table"
+    },
+    {
+     "template": "Wrought iron weapon rack",
+     "room": "Gate room",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "guardroom"
+    },
+    {
+     "template": "Pewter chest",
+     "room": "Gate room",
+     "count": 2,
+     "hint": "row:side",
+     "lootPool": "guardroom"
+    },
+    {
+     "template": "Beech peg stand",
+     "room": "Gate room",
+     "count": 1,
+     "hint": "near_door"
+    },
+    {
+     "template": "Rush straw pallet",
+     "room": "Bunk room",
+     "count": 2,
+     "hint": "row:far"
+    },
+    {
+     "template": "Ash kit chest",
+     "room": "Bunk room",
+     "count": 4,
+     "hint": "beside:Rush straw pallet",
+     "lootPool": "barracks"
+    },
+    {
+     "template": "Beech clothes cupboard",
+     "room": "Bunk room",
+     "count": 1,
+     "hint": "wall:side",
+     "lootPool": "barracks"
+    },
+    {
+     "template": "Slate fire pit",
+     "room": "Bunk room",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Pewter candle stand",
+     "room": "Bunk room",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Beech peg stand",
+     "room": "Bunk room",
+     "count": 1,
+     "hint": "near_door"
+    },
+    {
+     "template": "Pewter torch stand",
+     "room": "Wall stair",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Willow pot of herbs",
+     "room": "Wall stair",
+     "count": 1,
+     "hint": "wall:side"
+    }
+   ],
+   "upper": [],
+   "stairs": null,
+   "libraryLayouts": {
+    "Gate room": "guardroom.medium.a",
+    "Bunk room": "dormitory.medium.c",
+    "Wall stair": "passage.small.a"
+   }
+  },
+  {
+   "name": "Great Hall",
+   "wall": "stone",
+   "ground": "worn flagstone",
+   "lootPool": "great_hall",
+   "rooms": [
+    {
+     "name": "Main Hall",
+     "share": "large",
+     "purpose": "Smoke-blackened hall of patched flagstones: long-table meals for the household, assizes read from the high table, and revels round the great hearth."
+    },
+    {
+     "name": "Buttery & Pantry",
+     "share": "small",
+     "purpose": "Cramped serving room off the hall where ale casks and pantry stores feed the benches."
+    },
+    {
+     "name": "Counting Room",
+     "share": "small",
+     "purpose": "The steward's ink-stained counting room; assize rolls, coin and the crown's tax demands pile on the desk.",
+     "lootPool": "office"
+    }
+   ],
+   "connections": [
+    [
+     "Main Hall",
+     "Buttery & Pantry"
+    ],
+    [
+     "Main Hall",
+     "Counting Room"
+    ]
+   ],
+   "entrance": {
+    "room": "Main Hall",
+    "side": "south"
+   },
+   "furniture": [
+    {
+     "template": "Great Hearth",
+     "room": "Main Hall",
+     "count": 1,
+     "hint": "wall:north"
+    },
+    {
+     "template": "Sturdy Table",
+     "room": "Main Hall",
+     "count": 4,
+     "hint": "row:north"
+    },
+    {
+     "template": "Bench",
+     "room": "Main Hall",
+     "count": 8,
+     "hint": "beside:Sturdy Table"
+    },
+    {
+     "template": "Sturdy Table",
+     "room": "Main Hall",
+     "count": 1,
+     "hint": "wall:east"
+    },
+    {
+     "template": "Oil Lantern",
+     "room": "Main Hall",
+     "count": 1,
+     "hint": "wall:east"
+    },
+    {
+     "template": "Wooden Cask",
+     "room": "Buttery & Pantry",
+     "count": 3,
+     "hint": "cluster",
+     "lootPool": "brewery"
+    },
+    {
+     "template": "Sturdy Table",
+     "room": "Buttery & Pantry",
+     "count": 1,
+     "hint": "wall:any",
+     "lootPool": "pantry"
+    },
+    {
+     "template": "Bench",
+     "room": "Buttery & Pantry",
+     "count": 1,
+     "hint": "beside:Sturdy Table"
+    },
+    {
+     "template": "Sturdy Table",
+     "room": "Counting Room",
+     "count": 1,
+     "hint": "wall:any"
+    },
+    {
+     "template": "Bench",
+     "room": "Counting Room",
+     "count": 1,
+     "hint": "beside:Sturdy Table"
+    },
+    {
+     "template": "Storage Chest",
+     "room": "Counting Room",
+     "count": 1,
+     "hint": "corner"
+    }
+   ],
+   "yard": null,
+   "stairs": {
+    "room": "Main Hall"
+   },
+   "upper": [
+    {
+     "storey": 2,
+     "rooms": [
+      {
+       "name": "Gallery Landing",
+       "share": "medium",
+       "purpose": "Landing and minstrels' gallery above the hall where lutes, wagers and candle-smoke fuel the revels."
+      },
+      {
+       "name": "Lord's Solar",
+       "share": "medium",
+       "purpose": "The heir's solar, worn drapes and a great bed under the north wall; the one private room in the hall."
+      },
+      {
+       "name": "Charter Loft",
+       "share": "small",
+       "purpose": "Low-beamed loft of charter chests and mouse-nibbled records, hiding the household's true ledger.",
+       "lootPool": "archive"
+      }
+     ],
+     "connections": [
+      [
+       "Gallery Landing",
+       "Lord's Solar"
+      ],
+      [
+       "Gallery Landing",
+       "Charter Loft"
+      ]
+     ],
+     "furniture": [
+      {
+       "template": "Sturdy Table",
+       "room": "Gallery Landing",
+       "count": 1,
+       "hint": "wall:any",
+       "lootPool": "common_room"
+      },
+      {
+       "template": "Bench",
+       "room": "Gallery Landing",
+       "count": 2,
+       "hint": "beside:Sturdy Table"
+      },
+      {
+       "template": "Double Bed",
+       "room": "Lord's Solar",
+       "count": 1,
+       "hint": "wall:north"
+      },
+      {
+       "template": "Storage Chest",
+       "room": "Lord's Solar",
+       "count": 1,
+       "hint": "beside:Double Bed",
+       "lootPool": "master_bedroom"
+      },
+      {
+       "template": "Storage Chest",
+       "room": "Lord's Solar",
+       "count": 1,
+       "hint": "corner",
+       "lootPool": "bedroom"
+      },
+      {
+       "template": "Rushlight",
+       "room": "Lord's Solar",
+       "count": 1,
+       "hint": "beside:Double Bed"
+      },
+      {
+       "template": "Sturdy Table",
+       "room": "Lord's Solar",
+       "count": 1,
+       "hint": "wall:east",
+       "lootPool": "study"
+      },
+      {
+       "template": "Storage Chest",
+       "room": "Charter Loft",
+       "count": 1,
+       "hint": "corner"
+      },
+      {
+       "template": "Sturdy Table",
+       "room": "Charter Loft",
+       "count": 1,
+       "hint": "wall:any"
+      },
+      {
+       "template": "Bench",
+       "room": "Charter Loft",
+       "count": 1,
+       "hint": "beside:Sturdy Table"
+      }
+     ],
+     "opening": null
+    }
+   ]
+  },
+  {
+   "name": "Solar Wing",
+   "suite": null,
+   "wall": "stone",
+   "ground": "oak boards",
+   "rooms": [
+    {
+     "name": "Withdrawing room",
+     "share": "medium",
+     "use": "living_room",
+     "purpose": "faded-tapestry sitting room where the baron's favored ladies drape themselves by the hearth"
+    },
+    {
+     "name": "Baron's study",
+     "share": "small",
+     "use": "study",
+     "purpose": "candle-lit den where the inheritor wrestles the crown's back-tax ledger"
+    },
+    {
+     "name": "Wardrobe",
+     "share": "small",
+     "use": "clothes_closet",
+     "purpose": "moth-haunted room of patched velvets and the ladies' borrowed gowns"
+    },
+    {
+     "name": "Garderobe",
+     "share": "small",
+     "use": "garderobe",
+     "purpose": "draughty privy shaft in the wing's round corner"
+    },
+    {
+     "name": "Stair landing",
+     "share": "small",
+     "use": "hallway",
+     "purpose": "newel stair climbing to the wall-walk shared with the Great Hall"
+    }
+   ],
+   "connections": [
+    [
+     "Withdrawing room",
+     "Baron's study"
+    ],
+    [
+     "Withdrawing room",
+     "Wardrobe"
+    ],
+    [
+     "Withdrawing room",
+     "Garderobe"
+    ],
+    [
+     "Withdrawing room",
+     "Stair landing"
+    ]
+   ],
+   "entrance": {
+    "room": "Withdrawing room",
+    "side": "south"
+   },
+   "wealth": {
+    "Garderobe": "poor"
+   },
+   "unit": {
+    "rooms": [
+     {
+      "name": "Great chamber",
+      "share": "medium",
+      "use": "master_bedroom",
+      "purpose": "the inheritor's own bedchamber, shared warm and close with his favored ladies"
+     }
+    ],
+    "connections": [],
+    "entrance": {
+     "room": "Great chamber",
+     "side": "south"
+    },
+    "furniture": [
+     {
+      "template": "Ash bedside table",
+      "room": "Great chamber",
+      "count": 2,
+      "hint": "symmetric",
+      "lootPool": "master_bedroom"
+     },
+     {
+      "template": "Beech clothes cupboard",
+      "room": "Great chamber",
+      "count": 1,
+      "hint": "wall:far",
+      "lootPool": "master_bedroom"
+     },
+     {
+      "template": "Copper hearth",
+      "room": "Great chamber",
+      "count": 1,
+      "hint": "wall:side"
+     }
+    ],
+    "libraryLayouts": {
+     "Great chamber": "bedroom.master.medium.b"
+    }
+   },
+   "yard": null,
+   "furniture": [
+    {
+     "template": "Elm kitchen board",
+     "room": "Withdrawing room",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Copper barrel",
+     "room": "Withdrawing room",
+     "count": 2,
+     "hint": "beside:Elm kitchen board",
+     "lootPool": "living_room"
+    },
+    {
+     "template": "Elm small round table",
+     "room": "Withdrawing room",
+     "count": 2,
+     "hint": "center"
+    },
+    {
+     "template": "Beech wooden chair",
+     "room": "Withdrawing room",
+     "count": 4,
+     "hint": "around:Elm small round table"
+    },
+    {
+     "template": "Slate fire pit",
+     "room": "Withdrawing room",
+     "count": 1,
+     "hint": "wall:far"
+    },
+    {
+     "template": "Pewter candle stand",
+     "room": "Withdrawing room",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Beech clerk's table",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "study"
+    },
+    {
+     "template": "Undyed linen great chair",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "beside:Beech clerk's table"
+    },
+    {
+     "template": "Elm book shelf",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "beside:Beech clerk's table",
+     "lootPool": "study"
+    },
+    {
+     "template": "Elm larder shelf",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "wall:side",
+     "lootPool": "study"
+    },
+    {
+     "template": "Beech wooden chair",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "center"
+    },
+    {
+     "template": "Pewter torch stand",
+     "room": "Baron's study",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Beech clothes cupboard",
+     "room": "Wardrobe",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "clothes_closet"
+    },
+    {
+     "template": "Ash privy seat",
+     "room": "Garderobe",
+     "count": 1,
+     "hint": "wall:far+corner"
+    },
+    {
+     "template": "Elm wash basin",
+     "room": "Garderobe",
+     "count": 1,
+     "hint": "beside:Ash privy seat"
+    },
+    {
+     "template": "Elm settle",
+     "room": "Stair landing",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Willow pot of herbs",
+     "room": "Stair landing",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Pewter candle stand",
+     "room": "Stair landing",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Beech peg stand",
+     "room": "Stair landing",
+     "count": 1,
+     "hint": "near_door"
+    }
+   ],
+   "upper": [],
+   "stairs": null,
+   "libraryLayouts": {
+    "Withdrawing room": "common_room.medium.b",
+    "Baron's study": "office.small.a",
+    "Wardrobe": "closet.clothes",
+    "Garderobe": "privy.small.a",
+    "Stair landing": "passage.small.b"
+   }
+  },
+  {
+   "name": "Kitchen Court",
+   "suite": null,
+   "wall": "stone",
+   "ground": "worn flagstone",
+   "rooms": [
+    {
+     "name": "Kitchen",
+     "share": "medium",
+     "use": "kitchen",
+     "purpose": "twin soot-blackened great hearths with cranes and cauldrons big enough to bubble stew for fifty hungry girls"
+    },
+    {
+     "name": "Scullery",
+     "share": "small",
+     "use": "scullery",
+     "purpose": "steam-slick troughs and scrub-coppers where the mountain of pots comes back to be washed"
+    },
+    {
+     "name": "Pantry",
+     "share": "small",
+     "use": "pantry",
+     "purpose": "half-bare shelves of salt, flour, and root vegetables, counted twice against the crown's tax ledger"
+    },
+    {
+     "name": "Cook's chamber",
+     "share": "small",
+     "use": "master_bedroom",
+     "purpose": "the head cook's snug chamber built against the warm chimney stones"
+    },
+    {
+     "name": "Scullion's nook",
+     "share": "small",
+     "use": "bedroom",
+     "purpose": "a curtained bunk nook for the kitchen girl who banks the hearth fires each night"
+    }
+   ],
+   "connections": [
+    [
+     "Kitchen",
+     "Scullery"
+    ],
+    [
+     "Kitchen",
+     "Pantry"
+    ],
+    [
+     "Kitchen",
+     "Cook's chamber"
+    ],
+    [
+     "Scullery",
+     "Scullion's nook"
+    ]
+   ],
+   "entrance": {
+    "room": "Kitchen",
+    "side": "west"
+   },
+   "wealth": {},
+   "yard": null,
+   "furniture": [
+    {
+     "template": "Copper cooking fire",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Elm small round table",
+     "room": "Kitchen",
+     "count": 2,
+     "hint": "row:far"
+    },
+    {
+     "template": "Elm wash basin",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "beside:Copper cooking fire"
+    },
+    {
+     "template": "Copper barrel",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "wall:near",
+     "lootPool": "kitchen"
+    },
+    {
+     "template": "Glazed earthenware bread oven",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Elm larder shelf",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "wall:near",
+     "lootPool": "kitchen"
+    },
+    {
+     "template": "Pewter candle stand",
+     "room": "Kitchen",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Elm wash basin",
+     "room": "Scullery",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Elm small round table",
+     "room": "Scullery",
+     "count": 2,
+     "hint": "beside:Elm wash basin"
+    },
+    {
+     "template": "Elm wash basin",
+     "room": "Scullery",
+     "count": 1,
+     "hint": "wall:side"
+    },
+    {
+     "template": "Copper barrel",
+     "room": "Scullery",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "scullery"
+    },
+    {
+     "template": "Pewter torch stand",
+     "room": "Scullery",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Elm cupboard",
+     "room": "Pantry",
+     "count": 2,
+     "hint": "row:side",
+     "lootPool": "pantry"
+    },
+    {
+     "template": "Elm cupboard",
+     "room": "Pantry",
+     "count": 3,
+     "hint": "row:side",
+     "lootPool": "pantry"
+    },
+    {
+     "template": "Felt grain sack",
+     "room": "Pantry",
+     "count": 1,
+     "hint": "wall:far+corner",
+     "lootPool": "pantry"
+    },
+    {
+     "template": "Ash bedside table",
+     "room": "Cook's chamber",
+     "count": 1,
+     "hint": "symmetric",
+     "lootPool": "master_bedroom"
+    },
+    {
+     "template": "Undyed linen bedroll",
+     "room": "Scullion's nook",
+     "count": 2,
+     "hint": "wall:side+away_from_door"
+    },
+    {
+     "template": "Elm clothes press",
+     "room": "Scullion's nook",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "bedroom"
+    }
+   ],
+   "upper": [],
+   "stairs": null,
+   "libraryLayouts": {
+    "Kitchen": "kitchen.medium.c",
+    "Scullery": "kitchen.small.c",
+    "Pantry": "storage.small.a",
+    "Cook's chamber": "bedroom.master.small.b",
+    "Scullion's nook": "bedroom.small.b"
+   }
+  },
+  {
+   "name": "Dovecote Tower",
+   "suite": null,
+   "wall": "stone",
+   "ground": "worn stone flags",
+   "rooms": [
+    {
+     "name": "Feed Store",
+     "share": "small",
+     "use": "storage",
+     "purpose": "swept clean and sound but utterly unstocked, waiting for grain that never came after the Baron's death"
+    },
+    {
+     "name": "Nest Floor",
+     "share": "small",
+     "use": "coop_room",
+     "purpose": "nest-holes honeycomb the ruined walls with a few pigeons still homing, wall rungs climbing to the jammed trapdoor overhead"
+    },
+    {
+     "name": "Baron's Ledger Room",
+     "share": "small",
+     "use": "archive",
+     "purpose": "the late Baron's sealed counting room, clean and empty and patient behind a trapdoor no one has yet found the key to"
+    }
+   ],
+   "connections": [
+    [
+     "Feed Store",
+     "Nest Floor"
+    ],
+    [
+     "Nest Floor",
+     "Baron's Ledger Room"
+    ]
+   ],
+   "entrance": {
+    "room": "Feed Store",
+    "side": "south"
+   },
+   "wealth": {
+    "Baron's Ledger Room": "modest"
+   },
+   "yard": null,
+   "furniture": [
+    {
+     "template": "Copper barrel 2",
+     "room": "Feed Store",
+     "count": 3,
+     "hint": "corner",
+     "lootPool": "storage"
+    },
+    {
+     "template": "Elm larder shelf 2",
+     "room": "Feed Store",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "storage"
+    },
+    {
+     "template": "Pewter banded chest",
+     "room": "Feed Store",
+     "count": 1,
+     "hint": "wall:side",
+     "lootPool": "storage"
+    },
+    {
+     "template": "Pewter torch stand 2",
+     "room": "Feed Store",
+     "count": 1,
+     "hint": "near_door"
+    },
+    {
+     "template": "Ash rabbit hutch",
+     "room": "Nest Floor",
+     "count": 2,
+     "hint": "row:far"
+    },
+    {
+     "template": "Beech henhouse",
+     "room": "Nest Floor",
+     "count": 1,
+     "hint": "beside:Ash rabbit hutch"
+    },
+    {
+     "template": "Copper barrel 2",
+     "room": "Nest Floor",
+     "count": 1,
+     "hint": "wall:side",
+     "lootPool": "coop_room"
+    },
+    {
+     "template": "Ash rabbit hutch",
+     "room": "Nest Floor",
+     "count": 1,
+     "hint": "beside:Copper barrel 2"
+    },
+    {
+     "template": "Ash slop bucket",
+     "room": "Nest Floor",
+     "count": 1,
+     "hint": "near_door"
+    },
+    {
+     "template": "Woven reed hay bale",
+     "room": "Nest Floor",
+     "count": 1,
+     "hint": "beside:Ash slop bucket"
+    },
+    {
+     "template": "Beech scroll rack",
+     "room": "Baron's Ledger Room",
+     "count": 1,
+     "hint": "wall:side",
+     "lootPool": "archive"
+    },
+    {
+     "template": "Beech scroll rack",
+     "room": "Baron's Ledger Room",
+     "count": 1,
+     "hint": "wall:far",
+     "lootPool": "archive"
+    },
+    {
+     "template": "Undyed linen great chair 2",
+     "room": "Baron's Ledger Room",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Elm small round table 2",
+     "room": "Baron's Ledger Room",
+     "count": 1,
+     "hint": "beside:Undyed linen great chair 2"
+    },
+    {
+     "template": "Pewter candle stand 2",
+     "room": "Baron's Ledger Room",
+     "count": 1,
+     "hint": "beside:Undyed linen great chair 2"
+    }
+   ],
+   "upper": [],
+   "stairs": null,
+   "libraryLayouts": {
+    "Feed Store": "storage.small.b",
+    "Nest Floor": "henhouse.small.a",
+    "Baron's Ledger Room": "library.small.b"
+   }
+  },
+  {
+   "name": "Watch Tower",
+   "wall": "stone",
+   "ground": "worn flagstones",
+   "rooms": [
+    {
+     "name": "Guard Room",
+     "share": "medium",
+     "purpose": "The tower's ground floor, its door half off its hinges: a soot-black hearth long cold, a splintered table cast askew, and the stair's lower flight clinging to the wall with rot in every tread. No watch has been kept since the bell was sold, so riders on the road are spotted late, if at all."
+    },
+    {
+     "name": "Watch Store",
+     "share": "small",
+     "purpose": "A stripped store in the tower's base where torches, oil and watch gear were once racked; the casks stand open and empty-headed, rain whistles through a star-cracked arrow-slit, and only what looters scorned remains.",
+     "lootPool": "guardroom"
+    }
+   ],
+   "connections": [
+    [
+     "Guard Room",
+     "Watch Store"
+    ]
+   ],
+   "entrance": {
+    "room": "Guard Room",
+    "side": "north"
+   },
+   "furniture": [
+    {
+     "template": "Great Hearth",
+     "room": "Guard Room",
+     "count": 1,
+     "hint": "wall:south"
+    },
+    {
+     "template": "Sturdy Table",
+     "room": "Guard Room",
+     "count": 1,
+     "hint": "wall:west"
+    },
+    {
+     "template": "Bench",
+     "room": "Guard Room",
+     "count": 2,
+     "hint": "beside:Sturdy Table+symmetric"
+    },
+    {
+     "template": "Storage Chest",
+     "room": "Guard Room",
+     "count": 1,
+     "hint": "corner",
+     "lootPool": "archive"
+    },
+    {
+     "template": "Rubble Pile",
+     "room": "Guard Room",
+     "count": 1,
+     "hint": "near_door"
+    },
+    {
+     "template": "Rubble Pile",
+     "room": "Guard Room",
+     "count": 1,
+     "hint": "corner"
+    },
+    {
+     "template": "Wooden Cask",
+     "room": "Watch Store",
+     "count": 2,
+     "hint": "row:east"
+    },
+    {
+     "template": "Rubble Pile",
+     "room": "Watch Store",
+     "count": 1,
+     "hint": "corner"
+    }
+   ],
+   "yard": null,
+   "stairs": {
+    "room": "Guard Room"
+   },
+   "upper": [
+    {
+     "storey": 2,
+     "rooms": [
+      {
+       "name": "Watch Room",
+       "share": "medium",
+       "purpose": "The lookout floor, ringed with deep slits over the road and the border — the best view in the barony going to waste. A second hearth sits long cold, benches are shoved beneath the slits, and a sagging plank door opens east onto the walkable wall toward the gatehouse. From here the neighbour's riders are supposed to be spotted; lately they are not."
+      }
+     ],
+     "connections": [],
+     "furniture": [
+      {
+       "template": "Great Hearth",
+       "room": "Watch Room",
+       "count": 1,
+       "hint": "wall:north"
+      },
+      {
+       "template": "Bench",
+       "room": "Watch Room",
+       "count": 2,
+       "hint": "row:south"
+      },
+      {
+       "template": "Rubble Pile",
+       "room": "Watch Room",
+       "count": 1,
+       "hint": "near_door"
+      },
+      {
+       "template": "Rubble Pile",
+       "room": "Watch Room",
+       "count": 1,
+       "hint": "corner"
+      }
+     ],
+     "opening": null
+    },
+    {
+     "storey": 3,
+     "rooms": [
+      {
+       "name": "Bell Loft",
+       "share": "small",
+       "purpose": "Open to the sky where the roof caved in, the empty bell-frame still spanning the beams: the watch-bell went to the crown's men against the back tax, and the road below goes unringed while the neighbour's riders pick their moments."
+      }
+     ],
+     "connections": [],
+     "furniture": [
+      {
+       "template": "Rubble Pile",
+       "room": "Bell Loft",
+       "count": 1,
+       "hint": "center"
+      },
+      {
+       "template": "Rubble Pile",
+       "room": "Bell Loft",
+       "count": 2,
+       "hint": "corner"
+      },
+      {
+       "template": "Bench",
+       "room": "Bell Loft",
+       "count": 1,
+       "hint": "corner"
+      }
+     ],
+     "opening": null
+    }
+   ]
+  }
+ ],
+ "npcs": [],
+ "templates": [
+  {
+   "name": "Double Bed",
+   "size": [
+    2,
+    2
+   ],
+   "walkability": 0.3,
+   "forSleep": true,
+   "light": 0,
+   "description": "A broad, curtain-hung bed where a listed couple sleeps tangled together against the cold.",
+   "physicalDescription": "A wide square bed with two pillows and a heavy quilt, curtains bunched at the corners.",
+   "tags": [
+    "bed",
+    "sleep",
+    "double"
+   ],
+   "rule": "One for each couple the ledger names, set against the bedchamber's back wall (wall:north) with a chest at its foot (beside:Storage Chest)."
+  },
+  {
+   "name": "Sturdy Table",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scarred trestle table that serves feast, council, and craftwork alike.",
+   "physicalDescription": "A long scarred plank top on crossed trestle legs.",
+   "tags": [
+    "table",
+    "dining",
+    "work"
+   ],
+   "rule": "Rows down the Great Hall and the inn's taproom (row:north) with benches flanking; one against the wall (wall:any) in every kitchen, dairy, forge, stillroom, and cottage."
+  },
+  {
+   "name": "Bench",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A plain plank bench that seats hall girls, chapel pews, and taproom drinkers alike.",
+   "physicalDescription": "A narrow plank bench on two stout legs.",
+   "tags": [
+    "seat",
+    "furniture"
+   ],
+   "rule": "Flank the tables (beside:Sturdy Table) in hall and taproom; stand in rows (row:south) facing the Stone Altar as chapel pews."
+  },
+  {
+   "name": "Storage Chest",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "lootPool": "bedroom",
+   "description": "An iron-banded chest holding a household's wardrobe, tools, and secrets.",
+   "physicalDescription": "A squat domed-lidded chest with dark iron bands and a lock plate.",
+   "tags": [
+    "storage",
+    "container"
+   ],
+   "rule": "One at the foot of every bed (beside:Single Bed, beside:Double Bed); one more in the gatehouse, warden's lodge, and reeve's house for watch records and accounts."
+  },
+  {
+   "name": "Wooden Cask",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "lootPool": "cellar",
+   "description": "A staved oak vessel that serves as ale barrel, water trough, quench tub, or dairy churn as the house needs.",
+   "physicalDescription": "A round iron-hooped cask standing on end.",
+   "tags": [
+    "storage",
+    "container",
+    "water"
+   ],
+   "rule": "Rows along stable and forge walls (row:east) as troughs and quench tubs; clustered (cluster) in the taproom, tithe barn, and mill as barrels and grain casks; stood as churns along the Dairy House wall."
+  },
+  {
+   "name": "Great Hearth",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0.9,
+   "lightKind": "fire",
+   "description": "A stone-lined hearthfire, from the great hall's chimney down to a ringed campfire in the woods.",
+   "physicalDescription": "A long stone hearth with stacked logs and iron fire-dogs, embers glowing.",
+   "tags": [
+    "light",
+    "fire",
+    "heat"
+   ],
+   "rule": "Centered on the long wall (wall:north) of every hall, cottage, and lodge; the Hidden Lean-To keeps one as its open fire-ring near the door (near_door)."
+  },
+  {
+   "name": "Rushlight",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0.2,
+   "lightKind": "candle",
+   "description": "A rushlight guttering in its clay dish — cheap light for bedsides and midnight confessions.",
+   "physicalDescription": "A tiny clay dish holding a guttering rush-wick flame.",
+   "tags": [
+    "light",
+    "candle"
+   ],
+   "rule": "One at each bedside (beside:Single Bed) in homes and the infirmary; pairs on the chapel altar and the Greenmother Shrine (beside:Stone Altar)."
+  },
+  {
+   "name": "Oil Lantern",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0.6,
+   "lightKind": "lantern",
+   "description": "A hooded oil lantern that keeps the gate watch, the mill, and late walkers honest.",
+   "physicalDescription": "An iron-framed lantern, warm light behind smoked glass.",
+   "tags": [
+    "light",
+    "lantern"
+   ],
+   "rule": "Hung at every door (near_door) of the gatehouse, inn, mill, and chapel; one set by the village green's post and one on the Great Hall's high table."
+  },
+  {
+   "name": "Kitchen Garden Bed",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.5,
+   "forSleep": false,
+   "light": 0,
+   "description": "A tilled bed of beans, roots, and simples feeding the kitchen and the stillroom.",
+   "physicalDescription": "A rectangle of dark tilled soil in neat green rows.",
+   "tags": [
+    "plant",
+    "garden"
+   ],
+   "rule": "Rows behind the Kitchen Court and Infirmary Stillroom (row:north) inside the manor walls; every village cottage and the priest's house grows one plot by its door (near_door)."
+  },
+  {
+   "name": "Orchard Tree",
+   "size": [
+    2,
+    2
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A gnarled apple or pear tree the girls wassail each autumn for the cider press.",
+   "physicalDescription": "A broad round fruit-tree canopy over a leaning trunk.",
+   "tags": [
+    "plant",
+    "tree"
+   ],
+   "rule": "Cluster in the manor's walled orchard (cluster) with skeps at its edge; never in the deep Gloamwood, which grows oaks."
+  },
+  {
+   "name": "Trellis Line",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.5,
+   "forSleep": false,
+   "light": 0,
+   "description": "Posts strung with cord, drying linen and silk at the manor and climbing hops in the fields.",
+   "physicalDescription": "A run of upright posts with taut lines, cloth or vines hanging between.",
+   "tags": [
+    "plant",
+    "trellis"
+   ],
+   "rule": "Drying lines strung behind the Bath House and Kitchen Court (behind building); hops trellises run in rows along the field edges (row:north)."
+  },
+  {
+   "name": "Straw Stack",
+   "size": [
+    2,
+    2
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A round straw mound — winter's hay rick in the fields, a coiled target at the archery butts.",
+   "physicalDescription": "A round-topped thatched mound of straw, a pitchfork stuck in its side.",
+   "tags": [
+    "storage",
+    "straw"
+   ],
+   "rule": "Rick them in the field corners and Tithe Barn yard (cluster+edge); the archery range beside the grounds stands a row of them (row:north) with clear shooting ground before."
+  },
+  {
+   "name": "Field Fence",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.4,
+   "forSleep": false,
+   "light": 0,
+   "description": "A low hazel wattle fence marking the strip-fields and penning the manor's few beasts.",
+   "physicalDescription": "A low line of woven hazel stakes running between posts.",
+   "tags": [
+    "fence",
+    "boundary"
+   ],
+   "rule": "Rows along the strip-field edges and beside the lane (row:north, along_path); never through a building's interior."
+  },
+  {
+   "name": "Beehive Skep",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A woven straw skep humming with bees, set where the clover runs sweetest.",
+   "physicalDescription": "A small domed straw basket, tiny bees crawling at its mouth.",
+   "tags": [
+    "animal",
+    "hive"
+   ],
+   "rule": "Cluster at the orchard's sunny edge and the field margins (cluster+edge), a good shout from any doorway."
+  },
+  {
+   "name": "Old Oak",
+   "size": [
+    3,
+    3
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "One of the Gloamwood's ancient oaks, some hollow with age and hiding runaways.",
+   "physicalDescription": "A vast gnarled oak, its canopy spreading the full tile, a black hollow at the bole.",
+   "tags": [
+    "plant",
+    "tree",
+    "landmark"
+   ],
+   "rule": "Scatter thick across the whole Gloamwood (scatter); one hollow oak a bowshot from the Hidden Lean-To serves as the refugees' cache."
+  },
+  {
+   "name": "Village Well",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "The stone well on Hollowmere's green, its rope and bucket groaning over every draw.",
+   "physicalDescription": "A low stone ring with a cross-beam, bucket, and rope.",
+   "tags": [
+    "landmark",
+    "water"
+   ],
+   "rule": "One public well at the village green's center (center); a single private well may sit behind the manor's Kitchen Court (behind building) — never indoors."
+  },
+  {
+   "name": "Rubble Pile",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.0,
+   "forSleep": false,
+   "light": 0,
+   "description": "Crumpled stone and rot-sawn timber from walls the barony cannot afford to mend.",
+   "physicalDescription": "A heap of fallen stone blocks, splintered beams, and weeds.",
+   "tags": [
+    "rubble",
+    "ruin"
+   ],
+   "rule": "Scatter through the Watch Tower, Dovecote Tower, and Tanyard Cottage, and along the manor's broken wall lines (scatter)."
+  },
+  {
+   "name": "Elm plank table",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm plank table, big enough for a meal for two or a pile of chores.",
+   "physicalDescription": "Top-down view of a plain plank table: a rectangular tawny elm top, twice as wide as it is deep, legs at the corners.",
+   "tags": [
+    "table",
+    "furniture"
+   ],
+   "libraryId": "table.plank",
+   "sprite": "library/sprites/medieval/table.plank.webp"
+  },
+  {
+   "name": "Beech wooden chair",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech wooden chair, plain and straight-backed, with one leg a touch shorter than the rest.",
+   "physicalDescription": "Top-down view of a simple wooden chair: a square light brown beech seat with the backrest along the top edge.",
+   "tags": [
+    "seat",
+    "furniture"
+   ],
+   "libraryId": "chair.plain",
+   "back": "north",
+   "sprite": "library/sprites/medieval/chair.plain.webp"
+  },
+  {
+   "name": "Wrought iron weapon rack",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed ash weapon rack with notched slots for long arms, a couple of them still filled.",
+   "physicalDescription": "Top-down view of a weapon rack: honey ash frame against the top edge with a row of notches, the tips of three long weapons leaning back into it, a wrought iron bar locking them in place.",
+   "tags": [
+    "rack",
+    "furniture",
+    "weapons",
+    "shop",
+    "storage"
+   ],
+   "libraryId": "rack.weapon",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/rack.weapon.webp"
+  },
+  {
+   "name": "Pewter chest",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech chest with a flat lid and a hasp but no lock, the kind every household keeps.",
+   "physicalDescription": "Top-down view of a chest: plank light brown beech lid with two pewter straps across it, a simple hasp on one long edge.",
+   "tags": [
+    "chest",
+    "furniture",
+    "storage"
+   ],
+   "libraryId": "chest.wooden",
+   "container": true,
+   "sprite": "library/sprites/medieval/chest.wooden.webp"
+  },
+  {
+   "name": "Beech peg stand",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech peg stand with a coat or two hanging from its hooks and a hat on top.",
+   "physicalDescription": "Top-down view of a peg stand: small round light brown beech base, a central post with four hooks pointing outward, a coat draped over one side.",
+   "tags": [
+    "rack",
+    "furniture"
+   ],
+   "libraryId": "rack.coat",
+   "sprite": "library/sprites/medieval/rack.coat.webp"
+  },
+  {
+   "name": "Rush straw pallet",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.3,
+   "forSleep": true,
+   "light": 0,
+   "description": "A frayed straw pallet of rush stuffed into a dun sacking tick, pressed flat where someone sleeps.",
+   "physicalDescription": "Top-down view of a flat straw pallet on the floor: one flat rectangular tick of dark dun-brown sacking with a darker stitched hem all round, short green-brown rush tufts at the seams, a rolled sacking bundle for a pillow at the top.",
+   "tags": [
+    "bed",
+    "furniture"
+   ],
+   "libraryId": "bed.pallet",
+   "back": "north",
+   "sprite": "library/sprites/medieval/bed.pallet.webp"
+  },
+  {
+   "name": "Ash kit chest",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed ash kit chest meant for the foot of a bunk, stencilled with a number and held shut by wolfskin straps.",
+   "physicalDescription": "Top-down view of a low kit chest: rectangular honey ash lid with a stencilled number, two grey straps across it, a handle at either end.",
+   "tags": [
+    "locker",
+    "furniture",
+    "storage",
+    "dormitory"
+   ],
+   "libraryId": "locker.footlocker",
+   "container": true,
+   "sprite": "library/sprites/medieval/locker.footlocker.webp"
+  },
+  {
+   "name": "Beech clothes cupboard",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech clothes cupboard barely wider than its door, a single change of clothes hanging inside.",
+   "physicalDescription": "Top-down view of a slim clothes cupboard: square light brown beech top, a single door along the bottom edge, back against the top edge.",
+   "tags": [
+    "wardrobe",
+    "furniture",
+    "bedroom",
+    "storage"
+   ],
+   "libraryId": "wardrobe.narrow",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/wardrobe.narrow.webp"
+  },
+  {
+   "name": "Slate fire pit",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.8,
+   "description": "A weathered ring of slate round a bed of embers, the smoke finding its own way out through the thatch.",
+   "physicalDescription": "Top-down view of a round fire pit: a ring of blue-grey slate stones around glowing orange embers and grey ash, a few half-burnt sticks crossing the middle.",
+   "tags": [
+    "hearth",
+    "heat",
+    "light"
+   ],
+   "libraryId": "hearth.fire_pit",
+   "sprite": "library/sprites/medieval/hearth.fire_pit.webp"
+  },
+  {
+   "name": "Pewter candle stand",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.2,
+   "description": "A tarnished pewter candle stand holding one fat candle, its wax run down in long tears.",
+   "physicalDescription": "Top-down view of a candle stand: a small round silver-grey pewter drip pan with a single lit candle in the middle, a soft yellow halo around it.",
+   "tags": [
+    "light"
+   ],
+   "libraryId": "light.candle",
+   "sprite": "library/sprites/medieval/light.candle.webp"
+  },
+  {
+   "name": "Pewter torch stand",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.4,
+   "description": "A tarnished pewter torch stand with a pitch-soaked torch that spits and smokes.",
+   "physicalDescription": "Top-down view of a torch stand: a round dull grey pewter base and cup holding a burning torch head, orange flame and a smudge of soot on the floor around it.",
+   "tags": [
+    "light"
+   ],
+   "libraryId": "light.torch",
+   "sprite": "library/sprites/medieval/light.torch.webp"
+  },
+  {
+   "name": "Willow pot of herbs",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A chipped stoneware pot of herbs, the leaves pinched short where someone keeps cooking with them.",
+   "physicalDescription": "Top-down view of a round grey stoneware pot of herbs seen from above: a tight clump of pale leaves filling the rim.",
+   "tags": [
+    "plant",
+    "decor"
+   ],
+   "libraryId": "plant.herb_pot",
+   "sprite": "library/sprites/medieval/plant.herb_pot.webp"
+  },
+  {
+   "name": "Elm kitchen board",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm kitchen board scored by years of knife work, with elm cupboards underneath.",
+   "physicalDescription": "Top-down view of a kitchen board two cells wide: mid-brown elm work surface, a chopping board and a crock of utensils near the top edge against the wall.",
+   "tags": [
+    "counter",
+    "furniture",
+    "kitchen"
+   ],
+   "libraryId": "counter.kitchen",
+   "back": "north",
+   "sprite": "library/sprites/medieval/counter.kitchen.webp"
+  },
+  {
+   "name": "Copper barrel",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm barrel bound with copper hoops, the bung stained dark by whatever it holds.",
+   "physicalDescription": "Top-down view of a round barrel: circular tawny elm lid made of planks, two hoops visible at the rim, a bung near the edge.",
+   "tags": [
+    "barrel",
+    "storage"
+   ],
+   "libraryId": "barrel.wooden",
+   "container": true,
+   "sprite": "library/sprites/medieval/barrel.wooden.webp"
+  },
+  {
+   "name": "Elm small round table",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm small round table just big enough for two cups and a game of cards.",
+   "physicalDescription": "Top-down view of a small round table: a round tawny elm top on a single central post.",
+   "tags": [
+    "table",
+    "furniture"
+   ],
+   "libraryId": "table.round_small",
+   "sprite": "library/sprites/medieval/table.round_small.webp"
+  },
+  {
+   "name": "Beech clerk's table",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech clerk's table with one shallow drawer and just enough room for papers and a light.",
+   "physicalDescription": "Top-down view of a plain clerk's table: a light brown beech top with a few papers and a pen, the back edge at the top.",
+   "tags": [
+    "desk",
+    "furniture",
+    "storage"
+   ],
+   "libraryId": "desk.plain",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/desk.plain.webp"
+  },
+  {
+   "name": "Undyed linen great chair",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed deep great chair with broad arms and a plump oatmeal undyed linen cushion.",
+   "physicalDescription": "Top-down view of a roomy great chair: wide light brown beech arms either side, a cream undyed linen seat cushion, a padded back along the top edge.",
+   "tags": [
+    "seat",
+    "furniture"
+   ],
+   "libraryId": "chair.armchair",
+   "back": "north",
+   "sprite": "library/sprites/medieval/chair.armchair.webp"
+  },
+  {
+   "name": "Elm book shelf",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm book shelf holding a handful of well-thumbed books and a few keepsakes.",
+   "physicalDescription": "Top-down view of a narrow book shelf: mid-brown elm top, a short row of book spines along the bottom edge, back against the top edge.",
+   "tags": [
+    "bookcase",
+    "furniture",
+    "books",
+    "storage"
+   ],
+   "libraryId": "bookcase.small",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/bookcase.small.webp"
+  },
+  {
+   "name": "Elm larder shelf",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm larder shelf lined with glazed earthenware jars, crocks and bundled dry goods, each one labelled.",
+   "physicalDescription": "Top-down view of a larder shelf two cells wide: tawny elm shelf edge along the bottom, rows of yellow glazed earthenware jars and tied bundles, back against the top edge.",
+   "tags": [
+    "shelf",
+    "furniture",
+    "kitchen",
+    "storage"
+   ],
+   "libraryId": "shelf.pantry",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/shelf.pantry.webp"
+  },
+  {
+   "name": "Ash privy seat",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed beech privy seat with a round hole and a hinged ash lid, the bare bench of an outhouse or garderobe.",
+   "physicalDescription": "Top-down view of a privy seat against the top wall: a squat bench of rough weathered pale grey ash planks filling the cell, a round dark hole near the top edge with a small round ash lid leaning beside it, thick plank edges and iron nail heads on every side.",
+   "tags": [
+    "toilet",
+    "washroom"
+   ],
+   "libraryId": "toilet.privy_seat",
+   "back": "north",
+   "sprite": "library/sprites/medieval/toilet.privy_seat.webp"
+  },
+  {
+   "name": "Elm wash basin",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm bowl of cold water set on a stool, with a scrap of cloth and a sliver of soap beside it.",
+   "physicalDescription": "Top-down view of a wash basin: a round tawny elm bowl of water on a square honey ash stool, a folded rag and a jug beside it.",
+   "tags": [
+    "sink",
+    "washroom"
+   ],
+   "libraryId": "sink.wash_basin",
+   "sprite": "library/sprites/medieval/sink.wash_basin.webp"
+  },
+  {
+   "name": "Elm settle",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed high-backed elm settle that keeps the draughts off whoever sits in it.",
+   "physicalDescription": "Top-down view of a boxy settle: a tawny elm seat with a tall solid back along the top edge and high arms at each end.",
+   "tags": [
+    "seat",
+    "furniture"
+   ],
+   "libraryId": "bench.settle",
+   "back": "north",
+   "sprite": "library/sprites/medieval/bench.settle.webp"
+  },
+  {
+   "name": "Ash bedside table",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed ash bedside table with one drawer for keepsakes and a top for a light.",
+   "physicalDescription": "Top-down view of a small bedside table: a square pale ash top, a drawer pull showing on the bottom edge.",
+   "tags": [
+    "table",
+    "bedside",
+    "furniture",
+    "storage"
+   ],
+   "libraryId": "nightstand.plain",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/nightstand.plain.webp"
+  },
+  {
+   "name": "Copper hearth",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.8,
+   "description": "A weathered dressed sandstone hearth set into the wall, its copper firedogs holding a fire that warms the whole room.",
+   "physicalDescription": "Top-down view of a wall hearth: an ochre dressed sandstone hearth slab jutting from the top edge, a dark firebox against the back wall with a copper grate of burning logs, a raised hearthstone along the bottom.",
+   "tags": [
+    "hearth",
+    "heat",
+    "light"
+   ],
+   "libraryId": "hearth.fireplace",
+   "back": "north",
+   "sprite": "library/sprites/medieval/hearth.fireplace.webp"
+  },
+  {
+   "name": "Copper cooking fire",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.6,
+   "description": "A tarnished copper pot hangs from a tripod over the coals, something with barley in it always simmering.",
+   "physicalDescription": "Top-down view of a cooking fire: a ring of blue-grey slate stones around glowing coals, a round copper cauldron in the middle seen from above with a ladle in it, the tripod's three legs reaching out to the corners.",
+   "tags": [
+    "stove",
+    "cooking",
+    "heat",
+    "light"
+   ],
+   "libraryId": "stove.cookfire",
+   "sprite": "library/sprites/medieval/stove.cookfire.webp"
+  },
+  {
+   "name": "Glazed earthenware bread oven",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.4,
+   "description": "A chipped glazed earthenware bread oven, its domed back still warm hours after the morning loaves came out.",
+   "physicalDescription": "Top-down view of a bread oven: a rounded brown glazed earthenware dome filling the square, a flat front lip at the bottom with a small ruddy copper door and a wooden peel leaning beside it.",
+   "tags": [
+    "oven",
+    "cooking",
+    "baking",
+    "light"
+   ],
+   "libraryId": "oven.bread_oven",
+   "back": "north",
+   "sprite": "library/sprites/medieval/oven.bread_oven.webp"
+  },
+  {
+   "name": "Elm cupboard",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm cupboard whose door sticks halfway and has to be lifted to close.",
+   "physicalDescription": "Top-down view of a cupboard: square tawny elm top, a pair of doors along the bottom edge with small pewter handles, back against the top edge.",
+   "tags": [
+    "cabinet",
+    "furniture",
+    "storage"
+   ],
+   "libraryId": "cabinet.cupboard",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/cabinet.cupboard.webp"
+  },
+  {
+   "name": "Felt grain sack",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.5,
+   "forSleep": false,
+   "light": 0,
+   "description": "A threadbare felt grain sack, fat with its load and tied off at the neck with twine.",
+   "physicalDescription": "Top-down view of a slumped grain sack: lumpy brown felt bag with its tied neck flopped to one side, a little spilled grain beside it.",
+   "tags": [
+    "sack",
+    "storage",
+    "food"
+   ],
+   "libraryId": "sack.grain",
+   "container": true,
+   "sprite": "library/sprites/medieval/sack.grain.webp"
+  },
+  {
+   "name": "Undyed linen bedroll",
+   "size": [
+    1,
+    2
+   ],
+   "walkability": 0.3,
+   "forSleep": true,
+   "light": 0,
+   "description": "A threadbare oatmeal bedroll spread on the bare floor, its ties trailing loose.",
+   "physicalDescription": "Top-down view of a cream undyed linen bedroll laid flat on the floor, the top corner turned back like a blanket.",
+   "tags": [
+    "bed",
+    "furniture"
+   ],
+   "libraryId": "bed.roll",
+   "sprite": "library/sprites/medieval/bed.roll.webp"
+  },
+  {
+   "name": "Elm clothes press",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A scuffed elm clothes press with two tall doors that never quite meet, coats and shirts crowded inside.",
+   "physicalDescription": "Top-down view of a clothes press two cells wide: flat mid-brown elm top with a hatbox at one end, double doors with wrought iron handles along the bottom edge, back against the top edge.",
+   "tags": [
+    "wardrobe",
+    "furniture",
+    "bedroom",
+    "storage"
+   ],
+   "libraryId": "wardrobe.standard",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/wardrobe.standard.webp"
+  },
+  {
+   "name": "Copper barrel 2",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting elm barrel bound with copper hoops, the bung stained dark by whatever it holds.",
+   "physicalDescription": "Top-down view of a round barrel: circular tawny elm lid made of planks, two hoops visible at the rim, a bung near the edge.",
+   "tags": [
+    "barrel",
+    "storage"
+   ],
+   "libraryId": "barrel.wooden",
+   "container": true,
+   "sprite": "library/sprites/medieval/barrel.wooden.webp"
+  },
+  {
+   "name": "Elm larder shelf 2",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting elm larder shelf lined with glazed earthenware jars, crocks and bundled dry goods, each one labelled.",
+   "physicalDescription": "Top-down view of a larder shelf two cells wide: tawny elm shelf edge along the bottom, rows of yellow glazed earthenware jars and tied bundles, back against the top edge.",
+   "tags": [
+    "shelf",
+    "furniture",
+    "kitchen",
+    "storage"
+   ],
+   "libraryId": "shelf.pantry",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/shelf.pantry.webp"
+  },
+  {
+   "name": "Pewter banded chest",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting banded chest of thick elm wrapped in pewter bands, with a lock it would take a smith to break.",
+   "physicalDescription": "Top-down view of a heavy banded chest: a rectangular box, longer from left to right, with a gently rounded tawny elm lid and straight square ends, three dull grey pewter bands crossing the lid from top to bottom, a large lock plate on the bottom long edge, iron studs on the four corners.",
+   "tags": [
+    "chest",
+    "furniture",
+    "storage",
+    "valuables"
+   ],
+   "libraryId": "chest.ironbound",
+   "container": true,
+   "sprite": "library/sprites/medieval/chest.ironbound.webp"
+  },
+  {
+   "name": "Pewter torch stand 2",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.4,
+   "description": "A rusted-through pewter torch stand with a pitch-soaked torch that spits and smokes.",
+   "physicalDescription": "Top-down view of a torch stand: a round dull grey pewter base and cup holding a burning torch head, orange flame and a smudge of soot on the floor around it.",
+   "tags": [
+    "light"
+   ],
+   "libraryId": "light.torch",
+   "sprite": "library/sprites/medieval/light.torch.webp"
+  },
+  {
+   "name": "Ash rabbit hutch",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting raised ash hutch with a wire front and hay pulled through the mesh.",
+   "physicalDescription": "Top-down view of a rabbit hutch: a raised pale ash box on short legs, a wire front along its open face, hay strewn below.",
+   "tags": [
+    "animal",
+    "furniture"
+   ],
+   "libraryId": "coop.hutch",
+   "back": "north",
+   "sprite": "library/sprites/medieval/coop.hutch.webp"
+  },
+  {
+   "name": "Beech henhouse",
+   "size": [
+    2,
+    2
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting beech henhouse with a perch through it and golden straw drifting from the pop hole.",
+   "physicalDescription": "Top-down view of a henhouse: a square light brown beech shed, a perch line across the middle, a small pop hole in the front wall, golden straw spilled below it.",
+   "tags": [
+    "animal",
+    "furniture"
+   ],
+   "libraryId": "coop.henhouse",
+   "back": "north",
+   "sprite": "library/sprites/medieval/coop.henhouse.webp"
+  },
+  {
+   "name": "Ash slop bucket",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0.5,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting ash slop bucket nobody has emptied for a while, and the smell says so.",
+   "physicalDescription": "Top-down view of a round slop bucket: honey ash rim with scraps and crumpled rubbish inside, a lid lying askew.",
+   "tags": [
+    "bin",
+    "waste"
+   ],
+   "libraryId": "bin.waste",
+   "sprite": "library/sprites/medieval/bin.waste.webp"
+  },
+  {
+   "name": "Woven reed hay bale",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A withered hay bale of woven reed, tied tight with willow twine and sweet-smelling in the dark.",
+   "physicalDescription": "Top-down view of a hay bale: a rectangular block of tan woven reed with two twine bands across it, loose stalks around the edges.",
+   "tags": [
+    "animal",
+    "material"
+   ],
+   "libraryId": "feed.hay_bale",
+   "sprite": "library/sprites/medieval/feed.hay_bale.webp"
+  },
+  {
+   "name": "Beech scroll rack",
+   "size": [
+    2,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting beech scroll rack built as a honeycomb of round cubbies, a rolled tanned cowhide scroll tucked into each with its tag hanging out.",
+   "physicalDescription": "Top-down view of a scroll rack two cells wide: light brown beech frame, rows of round cubbies with scroll ends facing the bottom edge, small tags dangling.",
+   "tags": [
+    "bookcase",
+    "furniture",
+    "books",
+    "storage"
+   ],
+   "libraryId": "bookcase.scroll",
+   "back": "north",
+   "container": true,
+   "sprite": "library/sprites/medieval/bookcase.scroll.webp"
+  },
+  {
+   "name": "Undyed linen great chair 2",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting deep great chair with broad arms and a plump oatmeal undyed linen cushion.",
+   "physicalDescription": "Top-down view of a roomy great chair: wide light brown beech arms either side, a cream undyed linen seat cushion, a padded back along the top edge.",
+   "tags": [
+    "seat",
+    "furniture"
+   ],
+   "libraryId": "chair.armchair",
+   "back": "north",
+   "sprite": "library/sprites/medieval/chair.armchair.webp"
+  },
+  {
+   "name": "Elm small round table 2",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0,
+   "description": "A rotting elm small round table just big enough for two cups and a game of cards.",
+   "physicalDescription": "Top-down view of a small round table: a round tawny elm top on a single central post.",
+   "tags": [
+    "table",
+    "furniture"
+   ],
+   "libraryId": "table.round_small",
+   "sprite": "library/sprites/medieval/table.round_small.webp"
+  },
+  {
+   "name": "Pewter candle stand 2",
+   "size": [
+    1,
+    1
+   ],
+   "walkability": 0,
+   "forSleep": false,
+   "light": 0.2,
+   "description": "A rusted-through pewter candle stand holding one fat candle, its wax run down in long tears.",
+   "physicalDescription": "Top-down view of a candle stand: a small round silver-grey pewter drip pan with a single lit candle in the middle, a soft yellow halo around it.",
+   "tags": [
+    "light"
+   ],
+   "libraryId": "light.candle",
+   "sprite": "library/sprites/medieval/light.candle.webp"
+  }
+ ]
+}
