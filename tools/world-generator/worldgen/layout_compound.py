@@ -259,6 +259,8 @@ def _recipe_compound(zone, compound):
             name, k = f"{base} {k}", k + 1
         names.append(name)
 
+    entry_e = assigns[0][0] if assigns and assigns[0][0].get("wing") == entry_id \
+        else None
     shape = RECIPE_SHAPES[recipe["shape"]]
     sides = [e.get("side", "south") for e in wings]
     parts = []
@@ -266,7 +268,7 @@ def _recipe_compound(zone, compound):
         if shape == "enclosure":
             parts.append(CompoundPart(building=name,
                                       at=f"edge:{e.get('side', 'south')}:center",
-                                      gate=e.get("wing") == entry_id,
+                                      gate=e is entry_e,
                                       slot_kind="edge", side=e.get("side", "south"),
                                       offset="center"))
         elif shape == "row":
@@ -274,7 +276,7 @@ def _recipe_compound(zone, compound):
                                       linked=True, slot_kind="row",
                                       index=len(parts)))
         else:
-            if e.get("wing") == entry_id:
+            if e is entry_e:
                 parts.append(CompoundPart(building=name, at="spine:hub",
                                           gate=True, slot_kind="hub"))
             else:

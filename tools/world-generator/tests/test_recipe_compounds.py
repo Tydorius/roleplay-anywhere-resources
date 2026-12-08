@@ -19,7 +19,7 @@ import unittest
 from unittest import mock
 
 import worldgen
-from worldgen import library_plan
+from worldgen import freeze, library as L, library_plan
 
 CHECKS = ("region_overlaps", "object_overlaps", "reachability",
           "doors_clear", "walkways_clear")
@@ -523,6 +523,25 @@ class TestBlockRecipeForASingleBuilding(unittest.TestCase):
         off_bl = next(b.layout for b in self.off.buildings
                       if b.layout.design.name == "The Wayfarer's Rest")
         self.assertFalse(getattr(off_bl, "assembled", False))
+
+
+class TestAgriStationRecipe(unittest.TestCase):
+    def test_the_recipe_yields_one_hub_and_the_second_dome_a_slot(self):
+        # the recipe lists agri.dome twice: the entry wing is the hub, the
+        # other dome an ordinary spine wing with a slot of its own
+        lib = L.load(L.LIB_DIR)
+        world = worldgen.run(freeze.freeze_plan(
+            lib.buildings["agri.station"], "scifi", "modest"), seed=1,
+            extensions=("floors",), room_assembler=True)
+        comp = next((c for c in world.compounds
+                     if getattr(c.compound, "from_recipe", None) == "agri.station"),
+                    None)
+        self.assertIsNotNone(comp, world.failures)
+        hubs = [p for p in comp.compound.parts if p.slot_kind == "hub"]
+        self.assertEqual(len(hubs), 1)
+        self.assertTrue(hubs[0].gate)
+        domes = [p for p in comp.compound.parts if p.building == "agri.dome"]
+        self.assertEqual([p.slot_kind for p in domes], ["spine"])
 
 
 def manor_plan():
