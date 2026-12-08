@@ -25,6 +25,8 @@ from worldgen import api, freeze, library as L
 
 FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "fixtures")
+BUILT_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "fixtures", "built")
 
 
 def shipped():
@@ -34,6 +36,33 @@ def shipped():
 def village_plan():
     with open(os.path.join(FIXTURES, "village.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+def first_difference(want, have, path="entry"):
+    """The first place two entries differ, as one short line — dicts key for
+    key, lists item for item — or None when they are equal. The fixtures are
+    the truth: a difference is a wrong port, never a wrong fixture."""
+    if isinstance(want, dict) and isinstance(have, dict):
+        for k in want:
+            if k not in have:
+                return f"{path}: key {k!r} missing"
+        for k in have:
+            if k not in want:
+                return f"{path}: extra key {k!r}"
+        for k in want:
+            diff = first_difference(want[k], have[k], f"{path}.{k}")
+            if diff:
+                return diff
+        return None
+    if isinstance(want, list) and isinstance(have, list):
+        if len(want) != len(have):
+            return f"{path}: {len(want)} items, not {len(have)}"
+        for i, (a, b) in enumerate(zip(want, have)):
+            diff = first_difference(a, b, f"{path}[{i}]")
+            if diff:
+                return diff
+        return None
+    return None if want == have else f"{path}: {want!r}, not {have!r}"
 
 
 class TestHarness(unittest.TestCase):
@@ -98,6 +127,69 @@ class TestGate(unittest.TestCase):
         self.assertEqual(r["errors"], [])
         self.assertEqual({p["name"] for p in r["parts"]},
                          {"agri.station gate", "agri.dome", "station.quarters"})
+
+
+class TestEntry(unittest.TestCase):
+    """The entry a configuration that builds clean yields (bl-02b-2): the
+    seven real entries bl-02b-1 froze from this same code, reproduced key
+    for key, and the elite builds whose parts the assembler gave up on,
+    which yield no entry and say which part. One real build per
+    configuration, made once for the class and shared by the tests."""
+
+    SEVEN = [
+        ("inn.courtyard", "medieval", "modest", 1),
+        ("inn.courtyard", "medieval", "wealthy", 1),
+        ("castle.courtyard", "medieval", "modest", 1),
+        ("clinic.spine", "modern", "modest", 1),
+        ("agri.station", "scifi", "modest", 1),
+        ("farmstead.industrial", "industrial", "modest", 1),
+        ("merchant.house", "medieval", "poor", 1),
+    ]
+    ABANDONED = [
+        ("agri.station", "scifi", "elite", 1, "station.quarters"),
+        ("ranch.courtyard", "modern", "elite", 1, "ranch.courtyard gate"),
+        ("merchant.house", "medieval", "elite", 1, "merchant.living"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gates = {config: freeze.gate(*config)
+                     for config in
+                     cls.SEVEN + [c[:4] for c in cls.ABANDONED]}
+
+    def test_the_seven_real_entries_are_reproduced(self):
+        for rid, band, wealth, seed in self.SEVEN:
+            with self.subTest(config=f"{rid} {band} {wealth} {seed}"):
+                r = self.gates[(rid, band, wealth, seed)]
+                self.assertTrue(r["ok"], r["errors"])
+                path = os.path.join(BUILT_FIXTURES,
+                                    f"entry-{rid}.{band}.{wealth}.{seed}.json")
+                with open(path, encoding="utf-8") as f:
+                    want = json.load(f)
+                diff = first_difference(want, r["entry"])
+                self.assertIsNone(
+                    diff, f"{rid} {band} {wealth} seed {seed}: {diff} "
+                          "(the port is wrong, not the fixture)")
+
+    def test_a_build_whose_part_was_not_assembled_yields_no_entry(self):
+        for rid, band, wealth, seed, part in self.ABANDONED:
+            with self.subTest(recipe=rid):
+                r = self.gates[(rid, band, wealth, seed)]
+                self.assertTrue(r["ok"], r["errors"])
+                self.assertIsNone(r["entry"])
+                self.assertTrue(
+                    any(f"part {part}" in line
+                        and "placed without a room record" in line
+                        for line in r["entry_blocked"]),
+                    r["entry_blocked"])
+
+    def test_an_entrance_opens_outward_only_once(self):
+        e = self.gates[("inn.courtyard", "medieval", "modest", 1)]["entry"]
+        doors = [d for w in e["wings"] for st in w["storeys"]
+                 for d in st["doors"]]
+        cells = [c for d in doors for c in d["cells"]]
+        self.assertNotIn(e["entrance"]["cell"], cells)
+        self.assertIn({"a": "Taproom", "b": None, "cells": [[30, 6]]}, doors)
 
 
 class TestTrace(unittest.TestCase):

@@ -149,6 +149,227 @@ def diagnose(world, trace=()):
     }
 
 
+def _pieces(room):
+    """A room record's pieces as comparable tuples: role, size and at."""
+    return [(q.get("role"), q.get("size"), q.get("at"))
+            for q in room.get("pieces") or []]
+
+
+def _orientation(record, by_id):
+    """``{"room", "turn", "mirror"}`` when one of the eight orientations of a
+    stored room is exactly the record the assembler placed — size, doors and
+    every piece's role, size and at — or None when the placed room is none of
+    them (composed on the spot, or a stored one stretched past recognition)."""
+    from worldgen import fixed_rooms
+    base = by_id.get(record.get("id"))
+    if base is None:
+        return None
+    for mirror in (False, True):
+        for turn in range(4):
+            r = fixed_rooms.rotate(base, turn, mirror)
+            if (r["size"], r["doors"], _pieces(r)) == (record["size"],
+                                                       record["doors"],
+                                                       _pieces(record)):
+                return {"room": base["id"], "turn": turn, "mirror": mirror}
+    return None
+
+
+def _inline(record):
+    """The placed record as an entry carries it: every key but its
+    description."""
+    return {k: v for k, v in record.items() if k != "description"}
+
+
+def _on_ring(rect, cell):
+    """Whether ``cell`` stands on ``rect``'s ring (a door cell is one)."""
+    x, y = cell
+    return rect.contains_cell(cell) and (x in (rect.x, rect.x1)
+                                         or y in (rect.y, rect.y1))
+
+
+def _shift(cell, frame, off):
+    """A cell of a storey's own ``frame`` as the compound's footprint holds
+    it, at ``off``."""
+    return [cell[0] - frame[0] + off[0], cell[1] - frame[1] + off[1]]
+
+
+def _room_entry(room, use, frame, off, by_id, problems, where):
+    """One placed room as the entry carries it: its name, its floor's
+    top-left cell (bl-01's convention — the wall ring stands outside the
+    placed rect), a reference when one of the eight orientations of a stored
+    room is exactly the placed record and the record itself inline otherwise,
+    and the room's ``use``. A room the assembler gave no record — a part laid
+    out the old method — is a problem: nothing of the build is frozen."""
+    x = {"name": room.base_name,
+         "at": _shift((room.rect.x + 1, room.rect.y + 1), frame, off)}
+    if room.synthetic:
+        x["synthetic"] = True
+    if room.record is None:
+        problems.append(f"{where} room {room.base_name}: "
+                        "placed without a room record")
+    else:
+        o = _orientation(room.record, by_id)
+        x.update(o if o else {"inline": _inline(room.record)})
+    if use:
+        x["use"] = use
+    return x
+
+
+def _storey_entry(rooms, pairs, frame, off, uses, by_id, problems, where,
+                  entrance=None):
+    """One storey of the entry: its rooms and its door pairs, every cell in
+    the compound's frame. ``frame`` is where this storey's own cells start
+    (the ground building's rect, a storey plane's or the cellar's), ``off``
+    where that frame sits in the compound's frame. A door names the two rooms
+    of its own storey; a door cell that pairs with no other room and is not
+    the entrance opens outward (``b`` is None)."""
+    out_rooms, out_doors, used = [], [], set()
+    for a, b in pairs:
+        used.update((a, b))
+        ra = [r for r in rooms if _on_ring(r.rect, a)]
+        rb = [r for r in rooms if _on_ring(r.rect, b)]
+        if len(ra) != 1 or len(rb) != 1:
+            problems.append(f"{where}: door pair {a}-{b} sits on "
+                            f"{len(ra)} and {len(rb)} rooms")
+            continue
+        out_doors.append({"a": ra[0].base_name, "b": rb[0].base_name,
+                          "cells": [_shift(a, frame, off),
+                                    _shift(b, frame, off)]})
+    for r in rooms:
+        out_rooms.append(_room_entry(r, uses.get(r.base_name), frame, off,
+                                     by_id, problems, where))
+        for c in sorted(r.doors):
+            if c in used or c == entrance:
+                continue
+            out_doors.append({"a": r.base_name, "b": None,
+                              "cells": [_shift(c, frame, off)]})
+    return {"rooms": out_rooms, "doors": out_doors}
+
+
+def entry(world, recipe, band, wealth, seed, lib):
+    """``(entry, reasons)`` for the recipe's compound as the layout placed
+    it: the entry the freeze writes — wings, storeys, rooms with their
+    records, doors, stairs, entrance, the courtyard, the cellar and the
+    sleeps sum, every cell in the compound's own frame — or ``(None,
+    reasons)`` when nothing can be frozen, one reason naming each room the
+    assembler gave no record. The build must already have run clean: the
+    gate, not the entry, judges that."""
+    from worldgen import fixed_rooms
+    from worldgen import library as library_mod
+    if world is None:
+        return None, ["no world to read the entry from"]
+    compound = next((c for c in world.compounds
+                     if getattr(c.compound, "from_recipe", None)
+                     == recipe["id"]), None)
+    if compound is None:
+        return None, [f"no compound from recipe {recipe['id']}"]
+    by_id = {r["id"]: r for r in fixed_rooms.active(fixed_rooms.load())}
+    problems = []
+    O = compound.rect
+    gate = recipe["id"] + " gate"
+    entry_wing = recipe["entrance"]["wing"]
+    wings, entrance, basement = [], None, None
+    for part in compound.parts:
+        bl = part.layout
+        name = bl.design.name
+        # the wing recipe this part was built from: a recipe may list one
+        # wing twice (clinic.care and clinic.care 2), and both parts carry
+        # that wing's id — the part names tell them apart
+        wid = (((compound.compound.recipe_data or {}).get("wings") or {})
+               .get(name, {}).get("id")
+               or (entry_wing if name == gate else name))
+        off = (bl.rect.x - O.x, bl.rect.y - O.y)
+        frame = (bl.rect.x, bl.rect.y)
+        uses = {r.name: r.use for r in bl.design.rooms}
+        ground = _storey_entry(bl.rooms, bl.door_pairs, frame, off, uses,
+                               by_id, problems, f"part {name} storey 1",
+                               bl.entrance_door if name == gate else None)
+        floors = sorted((f for f in world.floors
+                         if f.building == name and f.storey >= 2),
+                        key=lambda f: f.storey)
+        stairs = {}
+        if floors:
+            stairs["up"] = [floors[0].stair_below_up[1][0] - O.x,
+                            floors[0].stair_below_up[1][1] - O.y]
+        ground["stairs"] = stairs
+        storeys = [ground]
+        for f in floors:
+            lay = f.layout
+            pframe = (f.rect.x, f.rect.y)  # the plane's own cells, the ground's offset
+            uuses = {r.name: r.use for r in lay.design.rooms}
+            st = _storey_entry(lay.rooms, lay.door_pairs, pframe, off, uuses,
+                               by_id, problems, f"part {name} storey {f.storey}",
+                               lay.entrance_door)
+            cst = {}
+            if f.stair_down:
+                # as built: the stair down need not sit on the stair up below
+                cst["down"] = _shift(f.stair_down[1], pframe, off)
+            if f.stair_up:
+                cst["up"] = _shift(f.stair_up[1], pframe, off)
+            st["stairs"] = cst
+            storeys.append(st)
+        wings.append({"wing": wid, "part": name,
+                      "rect": [off[0], off[1], bl.rect.w, bl.rect.h],
+                      "storeys": storeys})
+        if name == gate:
+            entrance = {"part": name, "room": bl.design.entrance_room,
+                        "cell": [bl.entrance_door[0] - O.x,
+                                 bl.entrance_door[1] - O.y]}
+            for f in (c for c in world.floors
+                      if c.building == name and c.storey == 0):
+                lay = f.layout
+                cframe = (f.rect.x, f.rect.y)
+                # the cellar's rooms and doors sit in the basement's own frame
+                cellar = _storey_entry(
+                    lay.rooms, lay.door_pairs, cframe, (0, 0),
+                    {r.name: r.use for r in lay.design.rooms}, by_id,
+                    problems, f"part {name} storey 0")
+                below, down = f.stair_below_up[1], f.stair_down[1]
+                basement = {
+                    "entry": "bulkhead" if f.main_is_bulkhead else "stair",
+                    "footprint": [f.rect.w, f.rect.h], "at": list(off),
+                    "rooms": cellar["rooms"], "doors": cellar["doors"],
+                    "stairs": {"ground": [below[0] - O.x, below[1] - O.y],
+                               "cellar": [down[0] - f.rect.x,
+                                          down[1] - f.rect.y]},
+                }
+                if f.hatch:
+                    basement["bulkhead"] = {
+                        "cell": [f.hatch[1][0] - O.x, f.hatch[1][1] - O.y],
+                        "cellar": [f.out_up[1][0] - f.rect.x,
+                                   f.out_up[1][1] - f.rect.y]}
+    if problems:
+        return None, problems
+    # sleeps: every placed room whose record is a sleep family, the cellar's
+    # included — the number a stamp advertises to cover residents
+    sleeps = {"singles": 0, "couples": 0}
+    placed = [x for w in wings for st in w["storeys"] for x in st["rooms"]]
+    if basement is not None:
+        placed += basement["rooms"]
+    for x in placed:
+        rec = x.get("inline") or by_id.get(x.get("room")) or {}
+        if rec.get("family") in library_mod.SLEEP_FAMILIES:
+            sl = rec.get("sleeps") or {}
+            sleeps["singles"] += sl.get("singles") or 0
+            sleeps["couples"] += sl.get("couples") or 0
+    outdoor = []
+    court = compound.court or {}
+    if court.get("room"):
+        item = {"name": (recipe.get("outdoor") or [{}])[0].get("name") or "Yard",
+                "at": [court["at"][0] - O.x, court["at"][1] - O.y]}
+        o = _orientation(court["room"], by_id)
+        item.update(o if o else {"inline": _inline(court["room"])})
+        outdoor.append(item)
+    e = {"id": f"{recipe['id']}.{band}.{wealth}.s{seed}",
+         "recipe": recipe["id"], "band": band, "wealth": wealth,
+         "seed": seed, "source": "freeze", "shape": recipe.get("shape"),
+         "footprint": [O.w, O.h], "sleeps": sleeps, "entrance": entrance,
+         "wings": wings, "outdoor": outdoor}
+    if basement is not None:
+        e["basement"] = basement
+    return e, []
+
+
 def gate(recipe, band, wealth, seed, out_dir=None):
     """One configuration through the real pipeline, its plan laid out once:
     the freeze plan through the builder and the validator, the layout's own
@@ -158,7 +379,10 @@ def gate(recipe, band, wealth, seed, out_dir=None):
     ``ok`` — the build ran, the validator found no error, the mods check
     raised no issue, and nothing was dropped (14.4's gate); ``zip`` — its
     name, or None; ``errors`` — the ERROR lines the build emitted, each
-    once, the first six. An exception inside the build is a failed gate,
+    once, the first six; ``entry`` — the configuration's entry when the
+    build ran clean and every room kept its record, None otherwise;
+    ``entry_blocked`` — why there is no entry, one line per reason (empty
+    after a failed build). An exception inside the build is a failed gate,
     never a crash. Without ``out_dir`` the build's folder is temporary and
     removed; with it the folder stays as
     ``<out_dir>/<recipe>.<band>.<wealth>.<seed>/``."""
@@ -192,6 +416,13 @@ def gate(recipe, band, wealth, seed, out_dir=None):
             shutil.rmtree(tmp, ignore_errors=True)
     # the build's own layout: after a layout that raised, the last attempt's
     result.update(diagnose(trace[-1][0] if trace else None, trace))
+    # the entry: read back only from a build that ran clean — the gate has
+    # already refused the rest, so they carry no entry and no reasons
+    if result["ok"]:
+        result["entry"], result["entry_blocked"] = entry(
+            trace[-1][0] if trace else None, rd, band, wealth, seed, lib)
+    else:
+        result["entry"], result["entry_blocked"] = None, []
     result["out"] = folder
     return result
 
@@ -300,7 +531,8 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
 
 def _detail(result):
     """The verbose lines above a report line: how each part reached its
-    layout and where it landed, then the run's failures and fallbacks."""
+    layout and where it landed, the run's failures and fallbacks, and the
+    entry the configuration yielded."""
     for p in result["parts"]:
         x, y, w, h = p["rect"]
         n = p["storeys"]
@@ -311,6 +543,22 @@ def _detail(result):
         print("  failure " + failure, flush=True)
     for name, reason in result["fallbacks"].items():
         print(f"  fallback {name}: {reason}", flush=True)
+    e = result.get("entry")
+    if e is not None:
+        rooms = [x for w in e["wings"] for st in w["storeys"]
+                 for x in st["rooms"]]
+        refs = sum(1 for x in rooms if "room" in x)
+        doors = [d for w in e["wings"] for st in w["storeys"]
+                 for d in st["doors"]]
+        outward = sum(1 for d in doors if d["b"] is None)
+        line = (f"  entry: {len(rooms)} rooms ({refs} references, "
+                f"{len(rooms) - refs} inline), {len(doors)} doors "
+                f"({outward} outward)")
+        if e.get("basement"):
+            line += ", cellar"
+        print(line, flush=True)
+    elif result["ok"] and result.get("entry_blocked"):
+        print(f"  no entry: {result['entry_blocked'][0]}", flush=True)
 
 
 def _error_lines(chunks):

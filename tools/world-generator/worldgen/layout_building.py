@@ -130,6 +130,8 @@ class RoomOut:
         self.rect = rect
         self.doors = set()     # absolute door cells on this room's ring
         self.furniture = None  # RoomLayout, filled by the caller
+        self.record = None     # the fixed-room dict the assembler placed, when it did
+        self.synthetic = False # an assembler passage or filler, not a design room
 
 
 class BuildingLayout:
