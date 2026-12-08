@@ -1180,9 +1180,9 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     gtable = (groups or {}).get("groups") or {}
 
     # wings: exactly the recipe's, each under its own part name and its own
-    # rect on the plan, each storey as long as the wing recipe's. A recipe
-    # wing that stands twice repeats its id verbatim (agri.dome twice); the
-    # parts tell the two apart
+    # rect on the plan, with no more storeys than the wing recipe's (the
+    # height rules may cap a wing below it). A recipe wing that stands twice
+    # repeats its id verbatim (agri.dome twice); the parts tell the two apart
     raw_wings = b.get("wings") or []
     built_wings = [w for w in raw_wings if isinstance(w, dict)]
     if len(built_wings) != len(raw_wings):
@@ -1247,9 +1247,14 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             err(f"{ww}: does not cover band {band!r}")
         storeys = w.get("storeys")
         wst = wr.get("storeys")
+        # at least one storey and no more than the wing recipe's: the height
+        # rules cap a wing where it stands (a merchant house's living wing is
+        # one storey in a village), and the entry carries what was built
         if not (isinstance(storeys, list) and isinstance(wst, int)
-                and not isinstance(wst, bool) and len(storeys) == wst):
-            err(f"{ww}: storeys must be a list of the wing recipe's {wst} storey(s)")
+                and not isinstance(wst, bool) and 1 <= len(storeys) <= wst):
+            got = len(storeys) if isinstance(storeys, list) else storeys
+            err(f"{ww}: storeys must be a list of 1 to {wst} storey(s), "
+                f"not {got}")
             continue
         for i, st in enumerate(storeys):
             if not isinstance(st, dict):
