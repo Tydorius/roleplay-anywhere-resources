@@ -762,22 +762,24 @@ offline authoring tool.
   `rooms/<family>.json` (an active one — a retired room is an error); `inline` carries the
   record itself: `family` from the vocabulary, `size` `[w, h]` of 1–40 cells, `doors` (the
   record's own door offsets along each side), `sleeps`, and `pieces` — each with a `role`,
-  a `size`, an `at` on the room's floor and a `group` of the groups table. Freezing never
-  freezes the objects: pieces keep their group refs, resolved fresh per world, so ten
-  stamped inns still differ in their furniture, materials and wear. `use`, `turn` (0–3),
-  `mirror`, `at` and an optional per-room `wealth` override mean what they meant in bl-01.
-  `"synthetic": true` marks an assembler filler room: it may go without a `use` and without
-  `pieces`. Names are unique within their storey alone — the same name may stand on another
-  wing or storey.
+  a `size`, an `at` on the room's floor and a `group` of the groups table. The rest of a
+  stored room's fields (`id`, `style`, `wealth`, …) may ride along; the checker reads only
+  these. Freezing never freezes the objects: pieces keep their group refs, resolved fresh
+  per world, so ten stamped inns still differ in their furniture, materials and wear.
+  `use`, `turn` (0–3), `mirror`, `at` and an optional per-room `wealth` override mean what
+  they meant in bl-01. `"synthetic": true` marks an assembler filler room: it may go
+  without a `use` and with no `pieces`; any other room needs both. Names are unique within
+  their storey alone — the same name may stand on another wing or storey.
 - **`at` is the floor's top-left cell, and the walls stand outside it.** The room's outer
   rect is `[at.x-1, at.y-1, w+2, h+2]`; the ring between floor and outer rect is where
   doors open. Rooms tile a building, so a ring's corner is often the middle of a wall —
   corner cells may be doors.
-- **`wings`** covers exactly the recipe's wings (a wing recipe may stand twice — the second
-  under the same id again or as `"<id> 2"`). Each wing carries its `part` — a name of its
-  own, unique in the entry — and a `rect` inside the footprint; wing rects do not overlap,
-  and every room's outer rect sits inside its wing's rect. **`stairs`** per storey: the
-  ground storey `up` alone, the top `down` alone, a middle both, a one-storey wing neither.
+- **`wings`** covers exactly the recipe's wings (a wing recipe may stand twice — both wings
+  under the same id; the part names tell them apart). Each wing carries its `part` — a name
+  of its own, unique in the entry — and a `rect` inside the footprint; wing rects do not
+  overlap, and every room's outer rect sits inside its wing's rect. **`stairs`** per
+  storey: the ground storey `up` alone, the top `down` alone, a middle both, a one-storey
+  wing neither.
 - **Doors live inside the storey they open.** `a` and `b` name rooms of that storey;
   `b: null` is an outward door. A pair opens two cells — the first on `a`'s ring, the
   second on `b`'s, one step apart; an outward door opens one cell. A pair may not repeat

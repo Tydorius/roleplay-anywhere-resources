@@ -941,7 +941,9 @@ def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
         if "optional" in p and not isinstance(p.get("optional"), bool):
             err(f"{pw}: optional must be true or false, not "
                 f"{p.get('optional')!r}")
-    if pieces is not None and not pieces and not synthetic:
+    if "pieces" not in rec and not synthetic:
+        err(f"{where}: pieces is required on a room that is not synthetic")
+    elif pieces is not None and not pieces and not synthetic:
         err(f"{where}: pieces may be empty only on a synthetic room")
     doors = rec.get("doors")
     if doors is not None:
@@ -1099,6 +1101,9 @@ def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
         if bb is not None and bb not in by_name:
             err(f"{dw}: {bb!r} names no room of this storey")
             continue
+        if bb is not None and bb == a:
+            err(f"{dw}: a door cannot join a room to itself")
+            continue
         cells = d.get("cells")
         if bb is not None and (not isinstance(cells, list)
                                or len(cells) != 2):
@@ -1176,23 +1181,14 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
 
     # wings: exactly the recipe's, each under its own part name and its own
     # rect on the plan, each storey as long as the wing recipe's. A recipe
-    # wing that stands twice may repeat its id verbatim (agri.dome twice)
-    # or carry a disambiguating " <n>" — a real wing id never has a space
+    # wing that stands twice repeats its id verbatim (agri.dome twice); the
+    # parts tell the two apart
     raw_wings = b.get("wings") or []
     built_wings = [w for w in raw_wings if isinstance(w, dict)]
     if len(built_wings) != len(raw_wings):
         err(f"{where}: a wing entry is not a JSON object")
 
-    def wing_id(wid):
-        """The recipe wing a wing entry stands on: its own id, or the id
-        under a trailing " <n>" when the entry disambiguated a repeat."""
-        if isinstance(wid, str) and wid not in lib.wings:
-            m = re.match(r"^(.*) \d+$", wid)
-            if m and m.group(1) in lib.wings:
-                return m.group(1)
-        return wid
-
-    built_ids = [wing_id(w.get("wing")) for w in built_wings]
+    built_ids = [w.get("wing") for w in built_wings]
     if recipe is not None:
         recipe_ids = [e.get("wing") for e in recipe.get("wings") or []
                       if isinstance(e, dict)]
@@ -1243,7 +1239,7 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     for wi, w in enumerate(built_wings):
         wid = w.get("wing")
         ww = f"{where} wing {wid}" + (f" part {parts[wi]}" if parts[wi] else "")
-        wr = lib.wings.get(wing_id(wid)) if isinstance(wid, str) else None
+        wr = lib.wings.get(wid) if isinstance(wid, str) else None
         if wr is None:
             err(f"{ww}: is not in the wing library")
             continue

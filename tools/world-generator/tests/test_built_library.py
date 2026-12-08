@@ -379,14 +379,21 @@ class TestRealEntries(unittest.TestCase):
         self.assertEqual(checked(real("inn.courtyard.medieval.wealthy.1")), ([], []))
 
     def test_one_wing_id_standing_twice(self):
-        """a recipe wing may stand twice: agri.station's gate is a dome, its
-        second part another dome, and the clinic's second care wing carries
-        a disambiguated id."""
+        """a recipe wing may stand twice: agri.station's gate is a dome and
+        its second part another dome; the clinic's two care wings were both
+        built from clinic.care. The wing ids repeat; the parts tell them
+        apart."""
         agri = real("agri.station.scifi.modest.1")
-        self.assertEqual([w["wing"] for w in agri["wings"]],
-                         ["agri.dome", "agri.dome", "station.quarters"])
+        self.assertEqual([(w["wing"], w["part"]) for w in agri["wings"]],
+                         [("agri.dome", "agri.station gate"),
+                          ("agri.dome", "agri.dome"),
+                          ("station.quarters", "station.quarters")])
         clinic = real("clinic.spine.modern.modest.1")
-        self.assertIn("clinic.care 2", [w["wing"] for w in clinic["wings"]])
+        self.assertEqual([(w["wing"], w["part"]) for w in clinic["wings"]],
+                         [("clinic.entry", "clinic.spine gate"),
+                          ("clinic.care", "clinic.care"),
+                          ("clinic.care", "clinic.care 2"),
+                          ("clinic.service", "clinic.service")])
         for name in ("agri.station.scifi.modest.1", "clinic.spine.modern.modest.1"):
             with self.subTest(entry=name):
                 self.assertEqual(checked(real(name)), ([], []))
@@ -468,6 +475,21 @@ class TestRealEntryRules(unittest.TestCase):
                              "sleeping.inn part 'stables.loft': two wings "
                              "stand on one part (with wing stables.loft)"])
 
+    def test_a_wing_id_that_is_not_a_wing(self):
+        for bad in ("clinic.service 2", "clinic.care 3", "no.such.wing"):
+            with self.subTest(wing=bad):
+                def m(b):
+                    b["wings"][3]["wing"] = bad
+                e = self.broken("clinic.spine.modern.modest.1", m)
+                self.assertEqual(e, [
+                    "built clinic.spine.modern.modest.s1: wings "
+                    "['clinic.entry', 'clinic.care', 'clinic.care', "
+                    f"{bad!r}] do not cover the recipe's wings "
+                    "['clinic.entry', 'clinic.care', 'clinic.care', "
+                    "'clinic.service']",
+                    f"built clinic.spine.modern.modest.s1 wing {bad} part "
+                    "clinic.service: is not in the wing library"])
+
     def test_a_wing_rect_off_the_footprint(self):
         def m(b):
             b["wings"][0]["rect"] = [0, 0, 58, 7]
@@ -544,6 +566,16 @@ class TestRealEntryRules(unittest.TestCase):
                              "'Kitchen': needs a use (only a synthetic room "
                              "may go without)"])
 
+    def test_synthetic_must_be_true_or_false(self):
+        def m(b):
+            b["basement"]["rooms"][1]["synthetic"] = "yes"
+        e = self.broken(INN, m)
+        self.assertEqual(e, [
+            "built inn.courtyard.medieval.modest.s1 basement room 'Store': "
+            "synthetic must be true or false, not 'yes'",
+            "built inn.courtyard.medieval.modest.s1 basement room 'Store': "
+            "needs a use (only a synthetic room may go without)"])
+
     def test_a_use_of_another_family(self):
         def m(b):
             b["wings"][0]["storeys"][0]["rooms"][1]["use"] = "bedroom"
@@ -613,6 +645,32 @@ class TestRealEntryRules(unittest.TestCase):
                              "inn.front part inn.courtyard gate storey 0 room "
                              "'Taproom': pieces may be empty only on a "
                              "synthetic room"])
+
+    def test_pieces_absent_on_a_room_that_is_not_synthetic(self):
+        def m(b):
+            del b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': pieces is required on a room that "
+                             "is not synthetic"])
+
+    def test_a_synthetic_room_may_go_without_pieces(self):
+        def m(b):
+            rooms = [r for w in b["wings"] for st in w["storeys"]
+                     for r in st["rooms"]] + b["basement"]["rooms"]
+            for r in rooms:
+                if r.get("synthetic") and "inline" in r:
+                    r["inline"].pop("pieces", None)
+        self.assertEqual(self.broken(INN, m), [])
+
+    def test_a_piece_that_is_not_an_object(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"] = [None]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': a piece is not a JSON object"])
 
     def test_a_door_offset_off_its_wall(self):
         def m(b):
@@ -702,6 +760,16 @@ class TestRealEntryRules(unittest.TestCase):
                              "inn.front part inn.courtyard gate storey 0 door "
                              "'Taproom'-'Kitchen': repeats an earlier pair"])
 
+    def test_a_door_joining_a_room_to_itself(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"].append(
+                {"a": "Taproom", "b": "Taproom", "cells": [[17, 1], [17, 2]]})
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Taproom': a door cannot join a room "
+                             "to itself"])
+
     def test_a_door_on_the_entrance_cell(self):
         def m(b):
             b["wings"][0]["storeys"][0]["doors"][2]["cells"] = [[23, 0]]
@@ -723,6 +791,14 @@ class TestRealEntryRules(unittest.TestCase):
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
                              "at [40, 0] puts the basement's footprint [27, 7] "
                              "outside the building's [57, 45]"])
+
+    def test_a_bulkhead_entry_needs_its_cell(self):
+        def m(b):
+            b["basement"]["entry"] = "bulkhead"
+            b["basement"].pop("bulkhead", None)
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "a bulkhead entry needs its cell"])
 
     def test_a_bulkhead_cell_inside_a_wing_room(self):
         def m(b):
