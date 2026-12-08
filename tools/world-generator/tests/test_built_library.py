@@ -1,16 +1,20 @@
-"""Built buildings (bl-01, design 14): the loader reads ``library/built``
-first-wins with ``_`` drafts skipped, the structural checker rejects the
-entries it exists to reject, and a real recipe frozen against the shipped
-fixed rooms checks clean. The shipped library itself ships no built folder
-yet — bl-02 fills it."""
+"""Built buildings (bl-01, bl-02b-1, design 14): the loader reads
+``library/built`` first-wins with ``_`` drafts skipped, the structural
+checker carries what a real build has — parts and rects, inline rooms,
+doors inside the storey they open, outward doors, the basement's own frame
+— and six entries read off real builds of this code check clean. The
+shipped library itself ships no built folder yet — bl-02b-2 writes the
+entries."""
 import copy
 import json
 import os
 import tempfile
 import unittest
+from collections import defaultdict
 
 from worldgen import fixed_rooms as F
 from worldgen import library as L
+from worldgen import room_groups as RG
 
 
 def shipped():
@@ -22,6 +26,47 @@ def bare():
     lib = L.Library("memory")
     lib.vocab = copy.deepcopy(shipped().vocab)
     return lib
+
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "fixtures", "built")
+INN = "inn.courtyard.medieval.modest.1"
+REAL_NAMES = ("agri.station.scifi.modest.1",
+              "castle.courtyard.medieval.modest.1",
+              "clinic.spine.modern.modest.1",
+              "farmstead.industrial.industrial.modest.1",
+              "inn.courtyard.medieval.modest.1",
+              "inn.courtyard.medieval.wealthy.1")
+
+
+def real(name):
+    """A real build's entry: tests/fixtures/built/entry-<name>.json, each
+    read off a build of this code and compared with its spec.json."""
+    with open(os.path.join(FIXTURES, f"entry-{name}.json"),
+              encoding="utf-8") as f:
+        return json.load(f)
+
+
+_CACHED = None
+
+
+def checked(entry):
+    """``check_built`` over the entry placed in the shipped library (the
+    library, rooms and groups read once for the whole module):
+    ([errors], [warnings]) for this entry alone."""
+    global _CACHED
+    if _CACHED is None:
+        _CACHED = (shipped(), F.load(), RG.load())
+    lib, rooms, groups = _CACHED
+    lib.built[entry["id"]] = entry
+    lib.built_files[entry["id"]] = "fixture"
+    errors, warnings = [], []
+    L.check_built(lib, errors.append, warnings.append,
+                  rooms=rooms, groups=groups)
+    del lib.built[entry["id"]], lib.built_files[entry["id"]]
+    pre = f"built {entry['id']}"
+    return ([e for e in errors if e.startswith(pre)],
+            [w for w in warnings if w.startswith(pre)])
 
 
 # real shipped fixed rooms, sized to fit a small footprint
@@ -57,28 +102,31 @@ def built_lib():
 GOOD_BUILT = {
     "id": "test.house.medieval.modest.1",
     "recipe": "test.house", "band": "medieval", "wealth": "modest",
-    "seed": 7, "source": "freeze", "footprint": [12, 12],
+    "seed": 7, "source": "freeze", "footprint": [16, 12],
     "sleeps": {"singles": 2, "couples": 0},
-    "entrance": {"wing": "a.front", "room": "Hall", "cell": [5, 11]},
+    "entrance": {"part": "gate", "room": "Hall", "cell": [3, 11]},
     "wings": [
-        {"wing": "a.front", "storeys": [
+        {"wing": "a.front", "part": "gate", "rect": [0, 0, 11, 12], "storeys": [
             {"rooms": [{"name": "Hall", "room": HALL, "use": "washroom",
-                        "at": [1, 1], "turn": 0, "mirror": False}],
-             "stairs": {"up": [2, 2]}},
+                        "at": [2, 7], "turn": 0, "mirror": False},
+                       {"name": "Bath", "room": HALL, "use": "washroom",
+                        "at": [7, 7], "turn": 0, "mirror": False}],
+             "doors": [{"a": "Hall", "b": "Bath", "cells": [[5, 8], [6, 8]]}],
+             "stairs": {"up": [3, 3]}},
             {"rooms": [{"name": "Garret", "room": GARRET, "use": "guest_room",
-                        "at": [1, 8], "turn": 0, "mirror": False}],
-             "stairs": {"down": [2, 2]}}]},
-        {"wing": "a.sleep", "storeys": [
+                        "at": [2, 2], "turn": 0, "mirror": False}],
+             "doors": [],
+             "stairs": {"down": [3, 3]}}]},
+        {"wing": "a.sleep", "part": "sleep", "rect": [11, 0, 5, 12], "storeys": [
             {"rooms": [{"name": "Chamber", "room": CHAMBER, "use": "bedroom",
-                        "at": [8, 1], "turn": 0, "mirror": False}]}]}],
-    "doors": [
-        {"a": ["a.front", "Hall"], "b": ["a.sleep", "Chamber"],
-         "cells": [[6, 2], [8, 2]]}],
-    "outdoor": [{"name": "Yard", "room": YARD, "at": [4, 6], "turn": 0}],
+                        "at": [12, 7], "turn": 0, "mirror": False}],
+             "doors": []}]}],
+    "outdoor": [{"name": "Yard", "room": YARD, "at": [6, 1], "turn": 0}],
     "basement": {
-        "entry": "stair", "footprint": [8, 6],
+        "entry": "stair", "footprint": [8, 6], "at": [2, 6],
         "rooms": [{"name": "Cellar", "room": CELLAR, "use": "cellar",
                    "at": [0, 0], "turn": 0, "mirror": False}],
+        "doors": [],
         "stairs": {"ground": [3, 3], "cellar": [1, 1]}}
 }
 
@@ -191,20 +239,23 @@ class TestBuiltChecker(unittest.TestCase):
 
     def test_overlapping_rooms_on_a_storey(self):
         def m(b):
-            b["wings"][1]["storeys"][0]["rooms"][0]["at"] = [2, 2]
+            b["wings"][1]["storeys"][0]["rooms"][0]["at"] = [2, 7]
         e = self.check(m)
         self.assertTrue(any("'a.front Hall' and 'a.sleep Chamber' overlap" in x
                             for x in e), e)
 
-    def test_a_door_naming_an_unplaced_room(self):
-        e = self.check(lambda b: b["doors"][0].update(b=["a.sleep", "Nowhere"]))
-        self.assertTrue(any("names no placed room" in x for x in e), e)
+    def test_a_door_naming_a_room_of_another_storey(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][0]["b"] = "Garret"
+        e = self.check(m)
+        self.assertTrue(any("'Garret' names no room of this storey" in x
+                            for x in e), e)
 
     def test_a_door_cell_outside_the_footprint(self):
         def m(b):
-            b["doors"][0]["cells"] = [[6, 2], [20, 2]]
+            b["wings"][0]["storeys"][0]["doors"][0]["cells"] = [[5, 8], [20, 8]]
         e = self.check(m)
-        self.assertTrue(any("cell [20, 2] is not a cell inside the footprint"
+        self.assertTrue(any("cell [20, 8] is not a cell inside the footprint"
                             in x for x in e), e)
 
     def test_stairs_on_the_wrong_storeys(self):
@@ -218,16 +269,18 @@ class TestBuiltChecker(unittest.TestCase):
         e2 = self.check(m2)
         self.assertTrue(any("storey 0: needs stairs.up" in x for x in e2), e2)
 
-    def test_an_entrance_wing_the_recipe_does_not_name(self):
-        e = self.check(lambda b: b["entrance"].update(wing="a.sleep"))
+    def test_an_entrance_part_the_recipe_does_not_name(self):
+        def m(b):
+            b["entrance"]["part"] = "sleep"
+        e = self.check(m)
         self.assertTrue(any("is not the recipe's entrance wing" in x for x in e), e)
 
     def test_an_entrance_cell_off_the_edge(self):
-        e = self.check(lambda b: b["entrance"].update(cell=[5, 5]))
+        e = self.check(lambda b: b["entrance"].update(cell=[3, 5]))
         self.assertTrue(any("is not on the footprint's edge" in x for x in e), e)
 
     def test_an_outdoor_room_overlapping_a_wing(self):
-        e = self.check(lambda b: b["outdoor"][0].update(at=[1, 1]))
+        e = self.check(lambda b: b["outdoor"][0].update(at=[2, 7]))
         self.assertTrue(any("outdoor 'Yard' overlaps 'a.front Hall'" in x
                             for x in e), e)
 
@@ -236,24 +289,24 @@ class TestBuiltChecker(unittest.TestCase):
         self.assertTrue(any('entry must be "stair" or "bulkhead"' in x
                             for x in e), e)
 
-    def test_a_bulkhead_cell_outside_the_outdoor_rooms(self):
+    def test_a_bulkhead_cell_inside_a_wing_room(self):
         def m(b):
-            b["basement"]["entry"] = "bulkhead"
-            b["basement"]["bulkhead"] = {"cell": [0, 11]}
+            b["basement"]["bulkhead"] = {"cell": [2, 7], "cellar": [1, 1]}
         e = self.check(m)
-        self.assertTrue(any("lies in no outdoor room" in x for x in e), e)
+        self.assertTrue(any("lies in wing room" in x for x in e), e)
 
     def test_a_sleeps_mismatch(self):
         e = self.check(lambda b: b.update(sleeps={"singles": 5, "couples": 0}))
         self.assertTrue(any("is not the placed bedrooms'" in x for x in e), e)
 
-    def test_missing_sleeps_warns(self):
+    def test_missing_sleeps_is_an_error(self):
         lib = built_lib()
         b = copy.deepcopy(GOOD_BUILT)
         del b["sleeps"]
         lib.built[b["id"]] = b
-        _e, warnings, _i = L.check(lib, sources_path=None)
-        self.assertTrue(any("sleeps is absent" in w for w in warnings), warnings)
+        e = [x for x in L.check(lib, sources_path=None)[0]
+             if x.startswith("built ")]
+        self.assertTrue(any("sleeps is required" in x for x in e), e)
 
     def test_a_bad_source(self):
         e = self.check(lambda b: b.update(source="dream"))
@@ -274,21 +327,25 @@ class TestShippedRecipe(unittest.TestCase):
             "recipe": "farmstead.l", "band": "medieval", "wealth": "modest",
             "seed": 3, "source": "freeze", "footprint": [20, 16],
             "sleeps": {"singles": 1, "couples": 0},
-            "entrance": {"wing": "farm.house", "room": "Bedchamber",
-                         "cell": [0, 1]},
+            "entrance": {"part": "farmstead.l gate", "room": "Bedchamber",
+                         "cell": [1, 0]},
             "wings": [
-                {"wing": "farm.house", "storeys": [
+                {"wing": "farm.house", "part": "farmstead.l gate",
+                 "rect": [0, 0, 6, 6], "storeys": [
                     {"rooms": [{"name": "Bedchamber", "room": CHAMBER,
                                 "use": "bedroom", "at": [1, 1],
-                                "turn": 0, "mirror": False}]}]},
-                {"wing": "farm.barn", "storeys": [
+                                "turn": 0, "mirror": False}],
+                     "doors": []}]},
+                {"wing": "farm.barn", "part": "farm.barn",
+                 "rect": [0, 8, 14, 8], "storeys": [
                     {"rooms": [{"name": "Barn", "room": BARN, "use": "barn",
                                 "at": [2, 10], "turn": 0, "mirror": False}],
-                     "stairs": {"up": [4, 12]}},
-                    {"rooms": [{"name": "Hayloft", "room": LOFT, "use": "hayloft",
-                                "at": [2, 10], "turn": 0, "mirror": False}],
-                     "stairs": {"down": [4, 12]}}]}],
-            "doors": [], "outdoor": []}
+                     "doors": [], "stairs": {"up": [4, 12]}},
+                    {"rooms": [{"name": "Hayloft", "room": LOFT,
+                                "use": "hayloft", "at": [2, 10],
+                                "turn": 0, "mirror": False}],
+                     "doors": [], "stairs": {"down": [4, 12]}}]}],
+            "outdoor": []}
         e = [x for x in L.check(lib, sources_path=None)[0]
              if x.startswith("built ")]
         self.assertEqual(e, [], "\n".join(e))
@@ -296,6 +353,486 @@ class TestShippedRecipe(unittest.TestCase):
     def test_the_shipped_library_has_no_built_entries(self):
         lib = shipped()
         self.assertEqual(lib.built, {})
+
+
+class TestRealEntries(unittest.TestCase):
+    """The six entries a prototype read off real builds of this code (every
+    room and door compared with each build's spec.json): each checks clean —
+    the brief's promise that the format carries what a build has."""
+
+    def test_the_agri_station_checks_clean(self):
+        self.assertEqual(checked(real("agri.station.scifi.modest.1")), ([], []))
+
+    def test_the_castle_courtyard_checks_clean(self):
+        self.assertEqual(checked(real("castle.courtyard.medieval.modest.1")), ([], []))
+
+    def test_the_clinic_spine_checks_clean(self):
+        self.assertEqual(checked(real("clinic.spine.modern.modest.1")), ([], []))
+
+    def test_the_farmstead_industrial_checks_clean(self):
+        self.assertEqual(checked(real("farmstead.industrial.industrial.modest.1")), ([], []))
+
+    def test_the_inn_at_medieval_modest_checks_clean(self):
+        self.assertEqual(checked(real(INN)), ([], []))
+
+    def test_the_inn_at_medieval_wealthy_checks_clean(self):
+        self.assertEqual(checked(real("inn.courtyard.medieval.wealthy.1")), ([], []))
+
+    def test_one_wing_id_standing_twice(self):
+        """a recipe wing may stand twice: agri.station's gate is a dome and
+        its second part another dome; the clinic's two care wings were both
+        built from clinic.care. The wing ids repeat; the parts tell them
+        apart."""
+        agri = real("agri.station.scifi.modest.1")
+        self.assertEqual([(w["wing"], w["part"]) for w in agri["wings"]],
+                         [("agri.dome", "agri.station gate"),
+                          ("agri.dome", "agri.dome"),
+                          ("station.quarters", "station.quarters")])
+        clinic = real("clinic.spine.modern.modest.1")
+        self.assertEqual([(w["wing"], w["part"]) for w in clinic["wings"]],
+                         [("clinic.entry", "clinic.spine gate"),
+                          ("clinic.care", "clinic.care"),
+                          ("clinic.care", "clinic.care 2"),
+                          ("clinic.service", "clinic.service")])
+        for name in ("agri.station.scifi.modest.1", "clinic.spine.modern.modest.1"):
+            with self.subTest(entry=name):
+                self.assertEqual(checked(real(name)), ([], []))
+
+    def test_the_same_room_name_on_two_wings_or_two_storeys(self):
+        """a name need not be unique beyond its own storey: the inn has a
+        Pantry in three wings and a Landing on two storeys."""
+        spots = defaultdict(list)
+        for w in real(INN)["wings"]:
+            for i, st in enumerate(w["storeys"]):
+                for r in st["rooms"]:
+                    spots[r["name"]].append((w["part"], i))
+        repeated = [s for s in spots.values() if len(s) > 1]
+        self.assertTrue(any(len({p for p, _i in s}) > 1 for s in repeated),
+                        spots)      # on two wings
+        self.assertTrue(any(len({i for _p, i in s}) > 1 for s in repeated),
+                        spots)      # on two storeys
+        self.assertEqual(checked(real(INN)), ([], []))
+
+    def test_a_synthetic_room_with_no_pieces(self):
+        """the assembler's filler rooms carry a record but no pieces — that
+        is what synthetic means, and it is not an error."""
+        entry = real(INN)
+        bare_rooms = [r for w in entry["wings"] for st in w["storeys"]
+                      for r in st["rooms"]
+                      if r.get("synthetic") and not r["inline"].get("pieces")]
+        self.assertTrue(bare_rooms)
+        self.assertEqual(checked(real(INN)), ([], []))
+
+    def test_a_ring_corner_door_cell(self):
+        """rooms tile a building, so a room's ring corner is often the middle
+        of a wall — the inn's Taproom opens a door on one."""
+        entry = real(INN)
+        tap = entry["wings"][0]["storeys"][0]["rooms"][0]
+        x, y = tap["at"]
+        w, h = tap["inline"]["size"]
+        corners = {(x - 1, y - 1), (x + w, y - 1),
+                   (x - 1, y + h), (x + w, y + h)}
+        cells = {tuple(c) for w2 in entry["wings"] for st in w2["storeys"]
+                 for d in st.get("doors") or [] for c in d["cells"]}
+        self.assertTrue(cells & corners, (cells, corners))
+        self.assertEqual(checked(real(INN)), ([], []))
+
+    def test_a_bulkhead_beside_the_stair_entry(self):
+        """the inn's cellar has an inside stair and a delivery hatch beside
+        it — a second, outside entry is allowed with entry "stair"."""
+        for name in (INN, "inn.courtyard.medieval.wealthy.1"):
+            with self.subTest(entry=name):
+                entry = real(name)
+                self.assertEqual(entry["basement"]["entry"], "stair")
+                self.assertIn("bulkhead", entry["basement"])
+                self.assertEqual(checked(real(name)), ([], []))
+
+
+class TestRealEntryRules(unittest.TestCase):
+    """Every rule the new format adds, broken one thing at a time on a real
+    entry — each mutation expects exactly the errors that must follow."""
+
+    def broken(self, name, mutate):
+        """A fresh copy of the fixture with one thing broken: its built
+        errors alone."""
+        entry = real(name)
+        mutate(entry)
+        return checked(entry)[0]
+
+    # ---- parts and rects
+
+    def test_a_wing_without_its_part(self):
+        e = self.broken(INN, lambda b: b["wings"][1].pop("part"))
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "stables.loft: part must be the wing's own "
+                             "name, not None"])
+
+    def test_two_wings_on_one_part(self):
+        def m(b):
+            b["wings"][2]["part"] = b["wings"][1]["part"]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "sleeping.inn part 'stables.loft': two wings "
+                             "stand on one part (with wing stables.loft)"])
+
+    def test_a_wing_id_that_is_not_a_wing(self):
+        for bad in ("clinic.service 2", "clinic.care 3", "no.such.wing"):
+            with self.subTest(wing=bad):
+                def m(b):
+                    b["wings"][3]["wing"] = bad
+                e = self.broken("clinic.spine.modern.modest.1", m)
+                self.assertEqual(e, [
+                    "built clinic.spine.modern.modest.s1: wings "
+                    "['clinic.entry', 'clinic.care', 'clinic.care', "
+                    f"{bad!r}] do not cover the recipe's wings "
+                    "['clinic.entry', 'clinic.care', 'clinic.care', "
+                    "'clinic.service']",
+                    f"built clinic.spine.modern.modest.s1 wing {bad} part "
+                    "clinic.service: is not in the wing library"])
+
+    def test_a_wing_rect_off_the_footprint(self):
+        def m(b):
+            b["wings"][0]["rect"] = [0, 0, 58, 7]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate: rect "
+                             "[0, 0, 58, 7] is not inside the footprint "
+                             "[57, 45]"])
+
+    def test_two_wing_rects_overlapping(self):
+        def m(b):
+            b["wings"][3]["rect"] = [26, 6, 9, 39]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: the "
+                             "rects of parts 'inn.courtyard gate' and "
+                             "'brew.house' overlap"])
+
+    def test_a_room_outside_its_wings_rect(self):
+        def m(b):
+            b["wings"][1]["rect"] = [48, 11, 9, 10]   # the wing stops at y=20
+        e = self.broken(INN, m)
+        self.assertEqual(e, [
+            "built inn.courtyard.medieval.modest.s1 wing stables.loft part "
+            "stables.loft storey 0 room 'Stable': its outer rect "
+            "[48, 17, 9, 9] is not inside the wing's rect [48, 11, 9, 10]",
+            "built inn.courtyard.medieval.modest.s1 wing stables.loft part "
+            "stables.loft storey 1 room 'Loft': its outer rect "
+            "[48, 16, 9, 10] is not inside the wing's rect [48, 11, 9, 10]"])
+
+    def test_an_entrance_naming_no_wing(self):
+        e = self.broken(INN, lambda b: b["entrance"].update(part="no.such.part"))
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: entrance "
+                             "part 'no.such.part' names no wing of the entry"])
+
+    def test_an_entrance_part_whose_wing_is_not_the_recipes(self):
+        e = self.broken(INN, lambda b: b["entrance"].update(part="brew.house"))
+        self.assertEqual(e, [
+            "built inn.courtyard.medieval.modest.s1: the entrance part's wing "
+            "'brew.house' is not the recipe's entrance wing 'inn.front'",
+            "built inn.courtyard.medieval.modest.s1: entrance room 'Taproom' "
+            "is not a placed ground-storey room of part 'brew.house'"])
+
+    # ---- rooms
+
+    def test_a_room_with_both_a_reference_and_an_inline_record(self):
+        def m(b):
+            b["basement"]["rooms"][1]["room"] = b["basement"]["rooms"][0]["room"]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement "
+                             "room 'Store': carries both a room reference and "
+                             "an inline record"])
+
+    def test_a_room_with_neither_a_reference_nor_an_inline_record(self):
+        e = self.broken(INN, lambda b: b["basement"]["rooms"][1].pop("inline"))
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement "
+                             "room 'Store': carries neither a room reference "
+                             "nor an inline record"])
+
+    def test_a_room_name_repeating_on_one_storey(self):
+        def m(b):
+            st = b["wings"][0]["storeys"][0]
+            st["rooms"].append(dict(st["rooms"][0]))    # the Taproom, twice
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0: "
+                             "room name 'Taproom' repeats on this storey"])
+
+    def test_a_room_without_a_use(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][1].pop("use")
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Kitchen': needs a use (only a synthetic room "
+                             "may go without)"])
+
+    def test_synthetic_must_be_true_or_false(self):
+        def m(b):
+            b["basement"]["rooms"][1]["synthetic"] = "yes"
+        e = self.broken(INN, m)
+        self.assertEqual(e, [
+            "built inn.courtyard.medieval.modest.s1 basement room 'Store': "
+            "synthetic must be true or false, not 'yes'",
+            "built inn.courtyard.medieval.modest.s1 basement room 'Store': "
+            "needs a use (only a synthetic room may go without)"])
+
+    def test_a_use_of_another_family(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][1]["use"] = "bedroom"
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Kitchen': use 'bedroom' serves family "
+                             "'bedroom', but the room is a 'kitchen' room"])
+
+    def test_an_unknown_inline_family(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["family"] = "no.such"
+        e = self.broken(INN, m)
+        self.assertEqual(e, [
+            "built inn.courtyard.medieval.modest.s1 wing inn.front part "
+            "inn.courtyard gate storey 0 room 'Taproom': inline family "
+            "'no.such' is not one of the vocabulary's families",
+            "built inn.courtyard.medieval.modest.s1 wing inn.front part "
+            "inn.courtyard gate storey 0 room 'Taproom': use 'taproom' "
+            "serves family 'common_room', but the room is a 'no.such' room"])
+
+    # ---- inline records
+
+    def test_an_inline_size_out_of_range(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["size"] = [12, 60]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': inline size must be [w, h], 1-40 "
+                             "cells, not [12, 60]"])
+
+    def test_a_piece_off_the_floor(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"][0]["at"] = [50, 0]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom' piece 'light.small': at [50, 0] size "
+                             "[1, 1] stands outside the floor [12, 5]"])
+
+    def test_a_piece_naming_no_group(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"][0]["group"] \
+                = "no.such.group"
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom' piece 'light.small': group "
+                             "'no.such.group' names no group of the groups "
+                             "table"])
+
+    def test_a_piece_without_a_role(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"][0].pop("role")
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom' piece None: role must be a string, "
+                             "not None"])
+
+    def test_empty_pieces_on_a_room_that_is_not_synthetic(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"] = []
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': pieces may be empty only on a "
+                             "synthetic room"])
+
+    def test_pieces_absent_on_a_room_that_is_not_synthetic(self):
+        def m(b):
+            del b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': pieces is required on a room that "
+                             "is not synthetic"])
+
+    def test_a_synthetic_room_may_go_without_pieces(self):
+        def m(b):
+            rooms = [r for w in b["wings"] for st in w["storeys"]
+                     for r in st["rooms"]] + b["basement"]["rooms"]
+            for r in rooms:
+                if r.get("synthetic") and "inline" in r:
+                    r["inline"].pop("pieces", None)
+        self.assertEqual(self.broken(INN, m), [])
+
+    def test_a_piece_that_is_not_an_object(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["pieces"] = [None]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': a piece is not a JSON object"])
+
+    def test_a_door_offset_off_its_wall(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["doors"]["north"] = [12]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': doors north offsets [12] must lie on "
+                             "the north wall of [12, 5] without repeats"])
+
+    def test_a_repeated_door_offset(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["rooms"][0]["inline"]["doors"]["north"] = [1, 1]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 room "
+                             "'Taproom': doors north offsets [1, 1] must lie "
+                             "on the north wall of [12, 5] without repeats"])
+
+    # ---- doors
+
+    def test_a_top_level_doors_list(self):
+        e = self.broken(INN, lambda b: b.update(doors=[]))
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: doors "
+                             "belong inside their storey"])
+
+    def test_a_door_naming_a_room_of_another_storey(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][0]["b"] = "Landing"
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Landing': 'Landing' names no room of "
+                             "this storey"])
+
+    def test_a_pair_with_one_cell(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][0]["cells"] = [[30, 5]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Kitchen': a door between two rooms "
+                             "opens two cells, one on each ring, not [[30, 5]]"])
+
+    def test_an_outward_door_with_two_cells(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][2]["cells"] = [[30, 6], [30, 7]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom': an outward door opens one cell, not "
+                             "[[30, 6], [30, 7]]"])
+
+    def test_a_cell_off_its_rooms_ring(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][2]["cells"] = [[29, 3]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom': cell [29, 3] is not on room "
+                             "'Taproom''s ring"])
+
+    def test_a_cell_outside_the_footprint(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][2]["cells"] = [[60, 6]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom': cell [60, 6] is not a cell inside "
+                             "the footprint"])
+
+    def test_a_pair_whose_cells_are_not_neighbours(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][0]["cells"] = [[30, 4], [31, 5]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Kitchen': cells [[30, 4], [31, 5]] "
+                             "are not neighbours (one step apart)"])
+
+    def test_a_repeated_pair(self):
+        def m(b):
+            st = b["wings"][0]["storeys"][0]
+            st["doors"].append(dict(st["doors"][0]))
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Kitchen': repeats an earlier pair"])
+
+    def test_a_door_joining_a_room_to_itself(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"].append(
+                {"a": "Taproom", "b": "Taproom", "cells": [[17, 1], [17, 2]]})
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Taproom': a door cannot join a room "
+                             "to itself"])
+
+    def test_a_door_on_the_entrance_cell(self):
+        def m(b):
+            b["wings"][0]["storeys"][0]["doors"][2]["cells"] = [[23, 0]]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: entrance "
+                             "cell [23, 0] is also a door cell"])
+
+    # ---- the basement
+
+    def test_a_basement_without_its_at(self):
+        e = self.broken(INN, lambda b: b["basement"].pop("at"))
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "at must be [x, y], not None"])
+
+    def test_a_basement_at_off_the_footprint(self):
+        def m(b):
+            b["basement"]["at"] = [40, 0]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "at [40, 0] puts the basement's footprint [27, 7] "
+                             "outside the building's [57, 45]"])
+
+    def test_a_bulkhead_entry_needs_its_cell(self):
+        def m(b):
+            b["basement"]["entry"] = "bulkhead"
+            b["basement"].pop("bulkhead", None)
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "a bulkhead entry needs its cell"])
+
+    def test_a_bulkhead_cell_inside_a_wing_room(self):
+        def m(b):
+            b["basement"]["bulkhead"]["cell"] = [20, 3]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "bulkhead cell [20, 3] lies in wing room "
+                             "'inn.front Taproom''s rect"])
+
+    def test_a_bulkhead_cellar_outside_the_basement(self):
+        def m(b):
+            b["basement"]["bulkhead"]["cellar"] = [27, 7]
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1 basement: "
+                             "bulkhead cellar [27, 7] is not a cell inside "
+                             "the basement"])
+
+    # ---- sleeps
+
+    def test_sleeps_absent_is_an_error(self):
+        for name in REAL_NAMES:
+            with self.subTest(entry=name):
+                e = self.broken(name, lambda b: b.pop("sleeps"))
+                self.assertEqual(e, [f"built {real(name)['id']}: sleeps is "
+                                     f"required — the number a stamp "
+                                     f"advertises to cover residents"])
+
+    def test_sleeps_off_the_sum(self):
+        def m(b):
+            b["sleeps"] = {"singles": 0, "couples": 0}
+        e = self.broken(INN, m)
+        self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: sleeps "
+                             "{'singles': 0, 'couples': 0} is not the placed "
+                             "bedrooms' {'singles': 4, 'couples': 1}"])
 
 
 if __name__ == "__main__":

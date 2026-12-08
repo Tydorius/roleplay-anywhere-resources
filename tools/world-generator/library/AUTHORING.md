@@ -699,76 +699,114 @@ flat suite.
 
 ## Built buildings: `built/<band>.json`
 
-A built entry is a whole building frozen as data (design 14): which fixed rooms stand where,
-turned how, which door cells are open, where the stairs sit, the basement and the outdoor
-rooms — one file per band holding `{"built": [...]}`, every cell in the building's own frame
-(origin top-left, `footprint` is `[w, h]`, y grows south; the basement's rooms sit in the
-basement's own frame). At world generation a stamp places the entry as it stands, and the
-assembler becomes an offline authoring tool.
+A built entry is a whole building frozen as data (design 14) — one file per band holding
+`{"built": [...]}`. The entry carries what a real build has: most rooms are not stored rooms
+at all (the assembler composed or stretched them), so a room may hold its record inline;
+doors sit inside the storey they open, outward doors included; each wing stands on its own
+part of the footprint. Every cell is in the building's own frame (origin top-left,
+`footprint` is `[w, h]`, y grows south); the basement has its own frame, placed by `at`. At
+world generation a stamp places the entry as it stands, and the assembler becomes an
+offline authoring tool.
 
 ```json
 {
   "id": "inn.courtyard.medieval.modest.1",
   "recipe": "inn.courtyard", "band": "medieval", "wealth": "modest",
-  "seed": 7, "source": "freeze", "footprint": [34, 30],
-  "sleeps": {"singles": 4, "couples": 2},
-  "entrance": {"wing": "inn.front", "room": "Taproom", "cell": [16, 29]},
+  "seed": 7, "source": "freeze", "footprint": [30, 14],
+  "sleeps": {"singles": 2, "couples": 0},
+  "entrance": {"part": "inn gate", "room": "Taproom", "cell": [6, 0]},
   "wings": [
-    {"wing": "inn.front", "storeys": [
+    {"wing": "inn.front", "part": "inn gate", "rect": [0, 0, 22, 7], "storeys": [
       {"rooms": [
-        {"name": "Taproom", "room": "common_room.large.a.roomy.open", "use": "taproom",
-         "at": [0, 18], "turn": 0, "mirror": false},
+        {"name": "Taproom", "use": "taproom", "at": [1, 1],
+         "inline": {
+           "family": "common_room", "size": [12, 5],
+           "doors": {"north": [1, 4, 6], "east": [2, 3], "south": [5, 10],
+                     "west": [1, 2, 3]},
+           "sleeps": {"singles": 0, "couples": 0},
+           "pieces": [
+             {"role": "light.small", "size": [1, 1], "at": [1, 1],
+              "group": "light.small.single.common_room"}]}},
         {"name": "Kitchen", "room": "kitchen.medium.a.tight.flush", "use": "kitchen",
-         "at": [0, 26], "turn": 1, "mirror": false, "wealth": "poor"}
+         "at": [15, 1], "turn": 0, "mirror": false, "wealth": "poor"}
       ],
-       "stairs": {"up": [6, 21]}}]}
+       "doors": [
+        {"a": "Taproom", "b": "Kitchen", "cells": [[13, 3], [14, 3]]},
+        {"a": "Kitchen", "b": null, "cells": [[16, 0]]}
+      ],
+       "stairs": {}}]},
+    {"wing": "sleeping.inn", "part": "sleeping", "rect": [0, 7, 8, 7], "storeys": [
+      {"rooms": [
+        {"name": "Guest chamber", "room": "bedroom.small.b.tight.flush",
+         "use": "guest_room", "at": [2, 9], "turn": 0, "mirror": false}],
+       "doors": []}]}
   ],
-  "doors": [
-    {"a": ["inn.front", "Taproom"], "b": ["inn.front", "Kitchen"],
-     "cells": [[12, 24], [13, 24]]}
-  ],
-  "outdoor": [{"name": "Inn yard", "room": "courtyard.large.a.flush", "at": [13, 8], "turn": 1}],
+  "outdoor": [{"name": "Inn yard", "room": "courtyard.large.a.roomy.flush",
+               "at": [12, 8], "turn": 0}],
   "basement": {
-    "entry": "stair", "footprint": [12, 10],
-    "rooms": [{"name": "Cellar", "room": "cellar.small.a.flush", "use": "cellar",
-               "at": [0, 0], "turn": 0, "mirror": false}],
-    "stairs": {"ground": [6, 27], "cellar": [5, 4]},
-    "bulkhead": {"cell": [20, 12]}
-  }
+    "entry": "stair", "footprint": [12, 8], "at": [17, 6],
+    "rooms": [
+      {"name": "Cellar", "room": "cellar.small.a.flush", "use": "cellar",
+       "at": [1, 1], "turn": 0, "mirror": false},
+      {"name": "Store", "synthetic": true, "at": [7, 1],
+       "inline": {"family": "cellar", "size": [3, 4], "doors": {},
+                  "sleeps": {"singles": 0, "couples": 0}, "pieces": []}}
+    ],
+    "doors": [{"a": "Cellar", "b": "Store", "cells": [[5, 2], [6, 2]]}],
+    "stairs": {"ground": [18, 3], "cellar": [3, 2]},
+    "bulkhead": {"cell": [28, 13], "cellar": [10, 7]}}
 }
 ```
 
-- **Rooms are references, never furniture.** Every `room` names a fixed room from
-  `rooms/<family>.json` (an active one — a retired room is an error); `turn` (0–3) and
-  `mirror` reproduce the orientation the assembler placed it in, `at` is the oriented room's
-  top-left cell, and `use` names the purpose the room serves in this building (its family
-  must be the referenced room's). An optional `wealth` tier overrides the entry's wealth for
-  that one room and must be a tier the room itself serves. Freezing never freezes the
-  objects: each fixed room's pieces keep their group refs, resolved fresh per world, so ten
-  stamped inns still differ in their furniture, materials and wear.
+- **A room is a reference or a record — exactly one.** `room` names a fixed room from
+  `rooms/<family>.json` (an active one — a retired room is an error); `inline` carries the
+  record itself: `family` from the vocabulary, `size` `[w, h]` of 1–40 cells, `doors` (the
+  record's own door offsets along each side), `sleeps`, and `pieces` — each with a `role`,
+  a `size`, an `at` on the room's floor and a `group` of the groups table. The rest of a
+  stored room's fields (`id`, `style`, `wealth`, …) may ride along; the checker reads only
+  these. Freezing never freezes the objects: pieces keep their group refs, resolved fresh
+  per world, so ten stamped inns still differ in their furniture, materials and wear.
+  `use`, `turn` (0–3), `mirror`, `at` and an optional per-room `wealth` override mean what
+  they meant in bl-01. `"synthetic": true` marks an assembler filler room: it may go
+  without a `use` and with no `pieces`; any other room needs both. Names are unique within
+  their storey alone — the same name may stand on another wing or storey.
+- **`at` is the floor's top-left cell, and the walls stand outside it.** The room's outer
+  rect is `[at.x-1, at.y-1, w+2, h+2]`; the ring between floor and outer rect is where
+  doors open. Rooms tile a building, so a ring's corner is often the middle of a wall —
+  corner cells may be doors.
+- **`wings`** covers exactly the recipe's wings (a wing recipe may stand twice — both wings
+  under the same id; the part names tell them apart). Each wing carries its `part` — a name
+  of its own, unique in the entry — and a `rect` inside the footprint; wing rects do not
+  overlap, and every room's outer rect sits inside its wing's rect. **`stairs`** per
+  storey: the ground storey `up` alone, the top `down` alone, a middle both, a one-storey
+  wing neither.
+- **Doors live inside the storey they open.** `a` and `b` name rooms of that storey;
+  `b: null` is an outward door. A pair opens two cells — the first on `a`'s ring, the
+  second on `b`'s, one step apart; an outward door opens one cell. A pair may not repeat
+  (an outward door may). **`entrance`** keys by `part`: the wing must be the recipe's
+  entrance wing, `room` a placed ground-storey room of that part, and `cell` a cell on the
+  footprint's edge and the room's ring that no door already opens.
+- **`outdoor`** rooms are fixed rooms of the outdoor families (courtyard, garden, yard)
+  placed in the open space the wings leave, overlapping no wing room.
+- **`basement`** holds its own `footprint`, its rooms and doors in its own frame laid out
+  like a storey's, placed in the building's frame by `at`. `stairs.ground` is a cell of
+  the building's frame, `stairs.cellar` of the basement's. A `bulkhead` is a second,
+  outside way in — `cell` in the building's frame, clear of every ground-storey wing room,
+  and `cellar` in the basement's; it is required with `entry: "bulkhead"` and allowed
+  beside `entry: "stair"`.
+- **`sleeps`** is required: the sum of every placed sleep-family room's own sleeps, the
+  basement's included — the number a stamp advertises to cover residents.
 - **`id`** is `<recipe>.<band>.<wealth>.<tag>`, unique across all files; `seed` is the world
   seed the entry was frozen from, for reproduction, and `source` is `"freeze"` (the offline
   freeze tool wrote it) or `"hand"` (a person authored or re-laid it). A `"retired": true`
   entry stays in its file but no stamp will use it — the data must still check.
-- **`wings`** covers exactly the recipe's wings (by wing id, any order); each carries one
-  `storeys` list as long as the wing recipe's `storeys`. **`stairs`** per storey: the ground
-  storey `up` alone, the top `down` alone, a middle both, a one-storey wing neither.
-- **`doors`** is one flat list for the whole building, intra-wing and cross-wing alike: each
-  pair names two rooms (`["<wing id>", "<room name>"]`) on one storey and the facing cells
-  opened. **`entrance`** is the outside door: the room it opens into and a cell on the
-  footprint's edge. **`sleeps`** is the sum of the placed bedroom rooms' own sleeps — the
-  number a stamp advertises to cover residents.
-- **`outdoor`** rooms are fixed rooms of the outdoor families (courtyard, garden, yard)
-  placed in the open space the wings leave; **`basement`** holds its own footprint, its
-  rooms in its own frame, a `ground` stair cell in the building frame and a `cellar` one in
-  the basement's, and — with `entry: "bulkhead"` — a bulkhead cell inside an outdoor room.
 
 `check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
-placements inside the footprint, overlap between rooms, the stairs presence rules, the
-sleeps sum and the basement's shape. Geometry past rect math — reachability from the
-entrance, stair alignment on every storey, sealed storeys, the foundation rule — is
-checked later, before a stamp ships.
+parts and rects, room placements and records, rings and doors, the stairs presence rules,
+the basement's frame and bulkhead, and the sleeps sum. Geometry past rect math —
+reachability from the entrance, stair alignment on every storey, sealed storeys, the
+foundation rule — is checked later, before a stamp ships.
 
 Before anything is frozen it must build clean: `python -m worldgen library freeze` builds every
 recipe from its gate part alone at each wealth tier and seed — one layout and one build per

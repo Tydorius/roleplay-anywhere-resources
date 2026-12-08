@@ -885,59 +885,263 @@ def _report_overlaps(placed, where, err):
                 err(f"{where}: {na!r} and {nb!r} overlap")
 
 
-def _check_built_room(lib, x, by_id, retired_ids, bound, bound_name, where, err,
-                      full=True):
-    """One placed room of a built entry: an active fixed-room reference,
-    turned and mirrored as the assembler placed it, ``at`` putting the
-    oriented room inside ``bound`` — and, when ``full``, a ``use`` whose
-    family is the referenced room's and a ``wealth`` tier that room itself
-    serves. The oriented rect, or None when the reference or the placement
-    is unusable (each already reported)."""
-    from . import fixed_rooms
-    ref = x.get("room")
-    room = by_id.get(ref)
-    if room is None:
-        if ref in retired_ids:
-            err(f"{where}: room {ref!r} is retired; a built entry points at "
-                f"active rooms only")
+def _on_ring(rect, cell):
+    """True when ``cell`` lies on the wall ring around the floor rect
+    (x, y, w, h): inside the rect the ring encloses, outside the floor
+    itself. A ring's corner may be a door — rooms tile a building, so a
+    room's corner is often the middle of a wall."""
+    x, y, w, h = rect
+    if not (x - 1 <= cell[0] <= x + w and y - 1 <= cell[1] <= y + h):
+        return False
+    return not (x <= cell[0] < x + w and y <= cell[1] < y + h)
+
+
+def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
+    """An inline room record: the room as this build composed, stretched or
+    filled it, checked for structure alone — the shape of the record, not
+    the authoring rules every stored room must pass (size bands, aspect
+    caps, stretch lines, no dead cells); the build gate stays the proof a
+    placed room works. Returns the [w, h] floor size, or None when there is
+    no usable size."""
+    if rec.get("family") not in families:
+        err(f"{where}: inline family {rec.get('family')!r} is not one of the "
+            f"vocabulary's families")
+    size = rec.get("size")
+    if not _size_ok(size, 1, 40):
+        err(f"{where}: inline size must be [w, h], 1-40 cells, not {size!r}")
+        size = None
+    pieces = rec.get("pieces")
+    if pieces is not None and not isinstance(pieces, list):
+        err(f"{where}: pieces must be a list, not {pieces!r}")
+        pieces = None
+    for p in pieces or []:
+        if not isinstance(p, dict):
+            err(f"{where}: a piece is not a JSON object")
+            continue
+        pw = f"{where} piece {p.get('role')!r}"
+        if not isinstance(p.get("role"), str):
+            err(f"{pw}: role must be a string, not {p.get('role')!r}")
+        psize = p.get("size")
+        if not _size_ok(psize):
+            err(f"{pw}: size must be [w, h] with each side at least 1, "
+                f"not {psize!r}")
+            psize = None
+        at = p.get("at")
+        if not _int_cell(at):
+            err(f"{pw}: at must be [x, y], not {at!r}")
+            at = None
+        if p.get("group") not in gtable:
+            err(f"{pw}: group {p.get('group')!r} names no group of the "
+                f"groups table")
+        if size is not None and psize is not None and at is not None and not (
+                at[0] >= 0 and at[1] >= 0
+                and at[0] + psize[0] <= size[0]
+                and at[1] + psize[1] <= size[1]):
+            err(f"{pw}: at {at} size {psize} stands outside the floor {size}")
+        if "optional" in p and not isinstance(p.get("optional"), bool):
+            err(f"{pw}: optional must be true or false, not "
+                f"{p.get('optional')!r}")
+    if "pieces" not in rec and not synthetic:
+        err(f"{where}: pieces is required on a room that is not synthetic")
+    elif pieces is not None and not pieces and not synthetic:
+        err(f"{where}: pieces may be empty only on a synthetic room")
+    doors = rec.get("doors")
+    if doors is not None:
+        if not isinstance(doors, dict):
+            err(f"{where}: doors must be an object keyed by side, "
+                f"not {doors!r}")
         else:
-            err(f"{where}: room {ref!r} is not in the room library")
-        return None
-    ok = True
-    turn = x.get("turn", 0)
-    if isinstance(turn, bool) or not isinstance(turn, int) or not 0 <= turn <= 3:
-        err(f"{where}: turn must be 0-3, not {turn!r}")
-        ok = False
-    mirror = x.get("mirror", False)
-    if not isinstance(mirror, bool):
-        err(f"{where}: mirror must be true or false, not {mirror!r}")
-        ok = False
-    if full:
-        fam = lib.family_of(x.get("use"))
-        if fam is None:
-            err(f"{where}: use {x.get('use')!r} names no purpose")
-        elif fam != room.get("family"):
-            err(f"{where}: use {x.get('use')!r} serves family {fam!r}, but "
-                f"room {ref!r} is a {room.get('family')!r} room")
+            for side, offs in doors.items():
+                if side not in SIDES:
+                    err(f"{where}: doors {side!r} is not one of the sides")
+                    continue
+                if not isinstance(offs, list) or any(
+                        isinstance(k, bool) or not isinstance(k, int)
+                        for k in offs):
+                    err(f"{where}: doors {side} must list int offsets, "
+                        f"not {offs!r}")
+                elif size is not None:
+                    n = size[0] if side in ("north", "south") else size[1]
+                    if len(set(offs)) != len(offs) or any(not 0 <= k < n
+                                                          for k in offs):
+                        err(f"{where}: doors {side} offsets {offs} must lie "
+                            f"on the {side} wall of {size} without repeats")
+    sl = rec.get("sleeps")
+    if sl is not None and not isinstance(sl, dict):
+        err(f"{where}: sleeps must be an object, not {sl!r}")
+    elif sl is not None:
+        for key in ("singles", "couples"):
+            v = sl.get(key, 0)
+            if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+                err(f"{where}: sleeps.{key} must be an int >= 0, not {v!r}")
+    return size
+
+
+def _check_built_room(lib, x, by_id, retired_ids, gtable, bound, bound_name,
+                      where, err, full=True):
+    """One placed room of a built entry: either a reference to an active
+    fixed room, turned and mirrored as the assembler placed it, or an inline
+    record — the room as this build composed it; ``at`` is the oriented
+    floor's top-left cell, placed inside ``bound``; and, when ``full``, a
+    ``use`` (every room but a synthetic one needs one) whose family is the
+    record's, with a ``wealth`` tier the record itself serves. Returns
+    ((x, y, w, h), record) — the floor rect and the record the room stands
+    on — or (None, record) when the placement is unusable (already
+    reported)."""
+    from . import fixed_rooms
+    synthetic = x.get("synthetic", False)
+    if "synthetic" in x and not isinstance(synthetic, bool):
+        err(f"{where}: synthetic must be true or false, not {synthetic!r}")
+        synthetic = False
+    ref, inline = x.get("room"), x.get("inline")
+    if ref is not None and inline is not None:
+        err(f"{where}: carries both a room reference and an inline record")
+        return None, None
+    if ref is None and inline is None:
+        err(f"{where}: carries neither a room reference nor an inline record")
+        return None, None
+    record, size = None, None
+    if inline is not None:
+        if not isinstance(inline, dict):
+            err(f"{where}: the inline record must be a JSON object")
+        else:
+            record = inline
+            size = _check_inline_room(inline, gtable,
+                                      lib.vocab.get("families") or {}, where,
+                                      err, synthetic)
+    else:
+        room = by_id.get(ref)
+        if room is None:
+            if ref in retired_ids:
+                err(f"{where}: room {ref!r} is retired; a built entry points "
+                    f"at active rooms only")
+            else:
+                err(f"{where}: room {ref!r} is not in the room library")
+        else:
+            record = room
+            turn, mirror = x.get("turn", 0), x.get("mirror", False)
+            ok = True
+            if isinstance(turn, bool) or not isinstance(turn, int) \
+                    or not 0 <= turn <= 3:
+                err(f"{where}: turn must be 0-3, not {turn!r}")
+                ok = False
+            if not isinstance(mirror, bool):
+                err(f"{where}: mirror must be true or false, not {mirror!r}")
+                ok = False
+            if ok:
+                size = fixed_rooms.rotate(room, turn, mirror)["size"]
+    if full and record is not None:
+        use = x.get("use")
+        fam = lib.family_of(use)
+        if use is None:
+            if not synthetic:
+                err(f"{where}: needs a use (only a synthetic room may go "
+                    f"without)")
+        elif fam is None:
+            err(f"{where}: use {use!r} names no purpose")
+        elif fam != record.get("family"):
+            err(f"{where}: use {use!r} serves family {fam!r}, but the room "
+                f"is a {record.get('family')!r} room")
         rw = x.get("wealth")
-        if rw is not None and rw not in (room.get("wealth") or []):
-            err(f"{where}: wealth {rw!r} is not one of room {ref!r}'s "
-                f"tiers {room.get('wealth')}")
+        if rw is not None and rw not in (record.get("wealth") or []):
+            err(f"{where}: wealth {rw!r} is not one of the room's "
+                f"tiers {record.get('wealth')}")
     at = x.get("at")
     if not _int_cell(at):
         err(f"{where}: at must be [x, y], not {at!r}")
-        return None
-    if not ok or bound is None:
-        return None
-    w, h = fixed_rooms.rotate(room, turn, mirror)["size"]
-    if at[0] < 0 or at[1] < 0 or at[0] + w > bound[0] or at[1] + h > bound[1]:
-        err(f"{where}: room {ref!r} at {at} turned {turn} runs outside "
+        return None, record
+    if size is None or bound is None:
+        return None, record
+    if at[0] < 0 or at[1] < 0 or at[0] + size[0] > bound[0] \
+            or at[1] + size[1] > bound[1]:
+        err(f"{where}: at {at} with the placed size {size} runs outside "
             f"the {bound_name} {bound}")
-        return None
-    return (at[0], at[1], w, h)
+        return None, record
+    return (at[0], at[1], size[0], size[1]), record
 
 
-def _check_built(lib, b, by_id, retired_ids, err, warn):
+def _check_storey_rooms(lib, st, bound, bound_name, where, err, by_id,
+                        retired_ids, gtable):
+    """Every room of one storey (or of the basement): a name unique on the
+    storey, one reference or inline record each, the floor inside ``bound``.
+    Returns {name: (floor rect or None, record or None)} in placement
+    order."""
+    by_name = {}
+    for x in st.get("rooms") or []:
+        if not isinstance(x, dict):
+            err(f"{where}: a room is not a JSON object")
+            continue
+        name = x.get("name")
+        if name in by_name:
+            err(f"{where}: room name {name!r} repeats on this storey")
+            continue
+        rect, record = _check_built_room(lib, x, by_id, retired_ids, gtable,
+                                         bound, bound_name,
+                                         f"{where} room {name!r}", err)
+        by_name[name] = (rect, record)
+    return by_name
+
+
+def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
+    """One storey's (or the basement's) doors, in this frame: ``a`` names a
+    room of the storey, ``b`` another or is null (the door opens outward);
+    a pair opens two cells — the first on ``a``'s wall ring, the second on
+    ``b``'s, one step apart — an outward door one cell on ``a``'s ring; no
+    pair of rooms repeats. Returns every cell the doors opened."""
+    opened, seen_pairs = [], set()
+    for d in doors or []:
+        if not isinstance(d, dict):
+            err(f"{where}: a door is not a JSON object")
+            continue
+        a, bb = d.get("a"), d.get("b")
+        dw = f"{where} door {a!r}" + (f"-{bb!r}" if bb is not None else "")
+        if a not in by_name:
+            err(f"{dw}: {a!r} names no room of this storey")
+            continue
+        if bb is not None and bb not in by_name:
+            err(f"{dw}: {bb!r} names no room of this storey")
+            continue
+        if bb is not None and bb == a:
+            err(f"{dw}: a door cannot join a room to itself")
+            continue
+        cells = d.get("cells")
+        if bb is not None and (not isinstance(cells, list)
+                               or len(cells) != 2):
+            err(f"{dw}: a door between two rooms opens two cells, one on "
+                f"each ring, not {cells!r}")
+            continue
+        if bb is None and (not isinstance(cells, list) or len(cells) != 1):
+            err(f"{dw}: an outward door opens one cell, not {cells!r}")
+            continue
+        if any(not _int_cell(c) for c in cells):
+            err(f"{dw}: a cell of {cells!r} is not an [x, y] pair")
+            continue
+        pairs = ((a, cells[0]),) if bb is None else ((a, cells[0]),
+                                                     (bb, cells[1]))
+        for name, cell in pairs:
+            if bound is not None and not _inside(cell, bound):
+                err(f"{dw}: cell {cell} is not a cell inside the {bound_name}")
+        for name, cell in pairs:
+            rect = by_name[name][0]
+            if rect is None or (bound is not None and not _inside(cell, bound)):
+                continue
+            if not _on_ring(rect, cell):
+                err(f"{dw}: cell {cell} is not on room {name!r}'s ring")
+        if bb is not None:
+            ra, rb = by_name[a][0], by_name[bb][0]
+            if ra is not None and rb is not None and \
+                    abs(cells[0][0] - cells[1][0]) + \
+                    abs(cells[0][1] - cells[1][1]) != 1:
+                err(f"{dw}: cells {cells} are not neighbours (one step apart)")
+            key = tuple(sorted((a, bb)))
+            if key in seen_pairs:
+                err(f"{dw}: repeats an earlier pair")
+            seen_pairs.add(key)
+        opened += [tuple(c) for c in cells]
+    return opened
+
+
+def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     bid = b.get("id")
     where = f"built {bid}"
     if not isinstance(bid, str) or not ID_RE.match(bid):
@@ -954,10 +1158,10 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
     if wealth not in lib.tiers:
         err(f"{where}: wealth must be one of {lib.tiers}")
     if isinstance(bid, str) and ID_RE.match(bid):
-        parts = bid.split(".")
-        if (len(parts) < 4 or ".".join(parts[:-3]) != b.get("recipe")
-                or parts[-3] != band or parts[-2] != wealth
-                or not BUILT_TAG_RE.match(parts[-1])):
+        bits = bid.split(".")
+        if (len(bits) < 4 or ".".join(bits[:-3]) != b.get("recipe")
+                or bits[-3] != band or bits[-2] != wealth
+                or not BUILT_TAG_RE.match(bits[-1])):
             err(f"{where}: id must be <recipe>.<band>.<wealth>.<tag>, like "
                 f"{b.get('recipe')!r}.{band!r}.{wealth!r}.<tag>")
     seed = b.get("seed")
@@ -971,26 +1175,70 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
         fp = None
     elif max(fp) > BUILT_WARN_SIDE:
         warn(f"{where}: footprint side {max(fp)} is past {BUILT_WARN_SIDE} cells")
+    if b.get("doors") is not None:
+        err(f"{where}: doors belong inside their storey")
+    gtable = (groups or {}).get("groups") or {}
 
-    # wings: exactly the recipe's, each with the wing recipe's storey count
+    # wings: exactly the recipe's, each under its own part name and its own
+    # rect on the plan, each storey as long as the wing recipe's. A recipe
+    # wing that stands twice repeats its id verbatim (agri.dome twice); the
+    # parts tell the two apart
     raw_wings = b.get("wings") or []
     built_wings = [w for w in raw_wings if isinstance(w, dict)]
     if len(built_wings) != len(raw_wings):
         err(f"{where}: a wing entry is not a JSON object")
+
     built_ids = [w.get("wing") for w in built_wings]
     if recipe is not None:
         recipe_ids = [e.get("wing") for e in recipe.get("wings") or []
                       if isinstance(e, dict)]
         if Counter(built_ids) != Counter(recipe_ids):
             err(f"{where}: wings {built_ids} do not cover the recipe's wings {recipe_ids}")
-    placed = {}        # (wing id, room name) -> storey index
-    names_seen = {}    # room name -> where it first appeared
-    wing_rects = []    # [(label, rect)] over every storey
-    storey_rects = defaultdict(list)   # storey index -> [(label, rect)]
-    all_rooms = []     # every placed room whose reference resolved
+    parts = []
     for w in built_wings:
+        p = w.get("part")
+        if not isinstance(p, str) or not p:
+            err(f"{where} wing {w.get('wing')}: part must be the wing's own "
+                f"name, not {p!r}")
+            p = None
+        parts.append(p)
+    part_seen = {}
+    for w, p in zip(built_wings, parts):
+        if p is not None and p in part_seen:
+            err(f"{where} wing {w.get('wing')} part {p!r}: two wings stand "
+                f"on one part (with {part_seen[p]})")
+        elif p is not None:
+            part_seen[p] = f"wing {w.get('wing')}"
+    wing_rects = []
+    for w, p in zip(built_wings, parts):
+        ww = f"{where} wing {w.get('wing')}" + (f" part {p}" if p else "")
+        r = w.get("rect")
+        if not (isinstance(r, list) and len(r) == 4
+                and all(isinstance(v, int) and not isinstance(v, bool)
+                        for v in r)):
+            err(f"{ww}: rect must be [x, y, w, h], not {r!r}")
+            r = None
+        elif r[2] < 1 or r[3] < 1 or fp is None or r[0] < 0 or r[1] < 0 \
+                or r[0] + r[2] > fp[0] or r[1] + r[3] > fp[1]:
+            err(f"{ww}: rect {r} is not inside the footprint {fp}")
+            r = None
+        wing_rects.append(tuple(r) if r else None)
+    for i, ra in enumerate(wing_rects):
+        for j in range(i + 1, len(wing_rects)):
+            if ra is not None and wing_rects[j] is not None \
+                    and _overlap(ra, wing_rects[j]):
+                err(f"{where}: the rects of parts {parts[i]!r} and "
+                    f"{parts[j]!r} overlap")
+
+    storey_rects = defaultdict(list)   # building storey -> [(label, floor rect)]
+    wing_room_rects = []               # every wing room's floor rect
+    ground_outers = []                 # ground-storey wing rooms' outer rects
+    ground_rooms = {}                  # wing index -> {name: (rect, record)}
+    door_cells = []                    # every wing door cell, footprint frame
+    records = []                       # every record a placed room stands on
+    for wi, w in enumerate(built_wings):
         wid = w.get("wing")
-        ww = f"{where} wing {wid}"
+        ww = f"{where} wing {wid}" + (f" part {parts[wi]}" if parts[wi] else "")
         wr = lib.wings.get(wid) if isinstance(wid, str) else None
         if wr is None:
             err(f"{ww}: is not in the wing library")
@@ -1007,25 +1255,30 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
             if not isinstance(st, dict):
                 err(f"{ww} storey {i}: is not a JSON object")
                 continue
-            for x in st.get("rooms") or []:
-                if not isinstance(x, dict):
-                    err(f"{ww} storey {i}: a room is not a JSON object")
+            sw = f"{ww} storey {i}"
+            by_name = _check_storey_rooms(lib, st, fp, "footprint", sw, err,
+                                          by_id, retired_ids, gtable)
+            for name, (rect, rec) in by_name.items():
+                if rec is not None:
+                    records.append(rec)
+                if rect is None:
                     continue
-                name = x.get("name")
-                rw = f"{ww} storey {i} room {name!r}"
-                if name in names_seen:
-                    err(f"{rw}: room name {name!r} repeats ({names_seen[name]})")
-                else:
-                    names_seen[name] = f"wing {wid} storey {i}"
-                placed[(wid, name)] = i
-                if x.get("room") in by_id:
-                    all_rooms.append(x)
-                rect = _check_built_room(lib, x, by_id, retired_ids, fp,
-                                         "footprint", rw, err)
-                if rect is not None:
-                    label = f"{wid} {name}"
-                    storey_rects[i].append((label, rect))
-                    wing_rects.append((label, rect))
+                outer = (rect[0] - 1, rect[1] - 1, rect[2] + 2, rect[3] + 2)
+                if wing_rects[wi] is not None and not (
+                        wing_rects[wi][0] <= outer[0]
+                        and wing_rects[wi][1] <= outer[1]
+                        and outer[0] + outer[2] <= wing_rects[wi][0] + wing_rects[wi][2]
+                        and outer[1] + outer[3] <= wing_rects[wi][1] + wing_rects[wi][3]):
+                    err(f"{sw} room {name!r}: its outer rect {list(outer)} "
+                        f"is not inside the wing's rect {list(wing_rects[wi])}")
+                storey_rects[i].append((f"{wid} {name}", rect))
+                wing_room_rects.append((f"{wid} {name}", rect))
+                if i == 0:
+                    ground_outers.append((f"{wid} {name}", outer))
+            door_cells += _check_storey_doors(st.get("doors"), by_name, fp,
+                                              "footprint", sw, err)
+            if i == 0:
+                ground_rooms[wi] = by_name
             stairs = st.get("stairs") if isinstance(st.get("stairs"), dict) else {}
             for key, wants in (("up", i < len(storeys) - 1), ("down", i > 0)):
                 cell = stairs.get(key)
@@ -1046,56 +1299,42 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
     for i, rects in sorted(storey_rects.items()):
         _report_overlaps(rects, f"{where} storey {i}", err)
 
-    # doors: one flat list, intra-wing and cross-wing alike
-    seen_pairs = set()
-    for d in b.get("doors") or []:
-        if not isinstance(d, dict):
-            err(f"{where} doors: an entry is not a JSON object")
-            continue
-        dw = f"{where} door {d.get('a')}-{d.get('b')}"
-        storeys_of = []
-        for ref in (d.get("a"), d.get("b")):
-            key = tuple(ref) if isinstance(ref, list) and len(ref) == 2 else None
-            s = placed.get(key) if key is not None else None
-            if s is None:
-                err(f"{dw}: {ref!r} names no placed room")
-            else:
-                storeys_of.append(s)
-        if len(storeys_of) == 2 and storeys_of[0] != storeys_of[1]:
-            err(f"{dw}: joins rooms on different storeys ({storeys_of[0]} "
-                f"and {storeys_of[1]})")
-        cells = d.get("cells")
-        if not isinstance(cells, list):
-            err(f"{dw}: cells must list the opened cells")
-        else:
-            for c in cells:
-                if not _int_cell(c) or (fp is not None and not _inside(c, fp)):
-                    err(f"{dw}: cell {c!r} is not a cell inside the footprint")
-        if all(isinstance(r, list) for r in (d.get("a"), d.get("b"))):
-            pair = tuple(sorted((tuple(d["a"]), tuple(d["b"])), key=repr))
-            if pair in seen_pairs:
-                err(f"{dw}: repeats an earlier pair")
-            seen_pairs.add(pair)
-
     # the entrance: the outside door, on the footprint's edge
     en = b.get("entrance")
     if not isinstance(en, dict):
         err(f"{where}: entrance must be an object")
     else:
-        ew, ern = en.get("wing"), en.get("room")
-        if placed.get((ew, ern)) != 0:
-            err(f"{where}: entrance {ew!r}/{ern!r} is not a placed "
-                f"ground-storey room of that wing")
-        if recipe is not None:
-            rw = (recipe.get("entrance") or {}).get("wing")
-            if rw is not None and ew != rw:
-                err(f"{where}: entrance wing {ew!r} is not the recipe's "
-                    f"entrance wing {rw!r}")
+        ep, ern = en.get("part"), en.get("room")
+        ew = (next((k for k, p in enumerate(parts) if p == ep), None)
+              if isinstance(ep, str) else None)
+        room = None
+        if ew is None:
+            err(f"{where}: entrance part {ep!r} names no wing of the entry")
+        else:
+            if recipe is not None:
+                rw = (recipe.get("entrance") or {}).get("wing")
+                if rw is not None and built_wings[ew].get("wing") != rw:
+                    err(f"{where}: the entrance part's wing "
+                        f"{built_wings[ew].get('wing')!r} is not the "
+                        f"recipe's entrance wing {rw!r}")
+            room = ground_rooms.get(ew, {}).get(ern)
+            if room is None:
+                err(f"{where}: entrance room {ern!r} is not a placed "
+                    f"ground-storey room of part {ep!r}")
         cell = en.get("cell")
         if not _int_cell(cell) or (fp is not None and not _inside(cell, fp)):
-            err(f"{where}: entrance cell {cell!r} is not a cell inside the footprint")
-        elif fp is not None and cell[0] not in (0, fp[0] - 1) and cell[1] not in (0, fp[1] - 1):
-            err(f"{where}: entrance cell {cell} is not on the footprint's edge")
+            err(f"{where}: entrance cell {cell!r} is not a cell inside "
+                f"the footprint")
+        else:
+            if fp is not None and cell[0] not in (0, fp[0] - 1) \
+                    and cell[1] not in (0, fp[1] - 1):
+                err(f"{where}: entrance cell {cell} is not on the footprint's edge")
+            if room is not None and room[0] is not None \
+                    and not _on_ring(room[0], cell):
+                err(f"{where}: entrance cell {cell} is not on room "
+                    f"{ern!r}'s ring")
+            if tuple(cell) in door_cells:
+                err(f"{where}: entrance cell {cell} is also a door cell")
 
     # outdoor rooms: unwalled, in the open space the wings leave
     outdoor_fams = lib.outdoor_families()
@@ -1110,42 +1349,24 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
         if name in onames:
             err(f"{ow}: name repeats")
         onames.add(name)
-        ref = o.get("room")
-        if ref not in by_id:
-            if ref in retired_ids:
-                err(f"{ow}: room {ref!r} is retired; a built entry points at "
-                    f"active rooms only")
+        rect, record = _check_built_room(lib, o, by_id, retired_ids, gtable,
+                                         fp, "footprint", ow, err, full=False)
+        if record is not None:
+            fam = record.get("family")
+            if fam not in outdoor_fams:
+                err(f"{ow}: family {fam!r} is not one of the outdoor "
+                    f"families {sorted(outdoor_fams)}")
             else:
-                err(f"{ow}: room {ref!r} is not in the room library")
-        elif by_id[ref].get("family") not in outdoor_fams:
-            err(f"{ow}: room {ref!r} is a {by_id[ref].get('family')!r} room, "
-                f"not one of the outdoor families {sorted(outdoor_fams)}")
-        else:
-            all_rooms.append(o)
-        rect = _check_built_room(lib, o, by_id, retired_ids, fp, "footprint",
-                                 ow, err, full=False)
+                records.append(record)
         if rect is not None:
             orects.append((name, rect))
     _report_overlaps(orects, f"{where} outdoor", err)
     for on, orct in orects:
-        for wn, wrct in wing_rects:
+        for wn, wrct in wing_room_rects:
             if _overlap(orct, wrct):
                 err(f"{where}: outdoor {on!r} overlaps {wn!r}")
 
-    # sleeps: what the stamp advertises to cover residents
-    total = {"singles": 0, "couples": 0}
-    for x in all_rooms:
-        if by_id[x["room"]].get("family") in SLEEP_FAMILIES:
-            rsl = by_id[x["room"]].get("sleeps") or {}
-            total["singles"] += rsl.get("singles") or 0
-            total["couples"] += rsl.get("couples") or 0
-    if b.get("sleeps") is None:
-        warn(f"{where}: sleeps is absent — the number a stamp advertises to "
-             f"cover residents (required from bl-02 on)")
-    elif b.get("sleeps") != total:
-        err(f"{where}: sleeps {b.get('sleeps')} is not the placed bedrooms' {total}")
-
-    # the basement: its own frame, stair cells in both frames
+    # the basement: its own frame under its building, stair cells in both
     base = b.get("basement")
     if base is not None:
         bw = f"{where} basement"
@@ -1163,19 +1384,21 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
                 + sum(r[2] * r[3] for _, r in orects):
             warn(f"{bw}: footprint {bfp} exceeds the building footprint plus "
                  f"the outdoor rooms (rl-27's cap)")
-        rects = []
-        for x in base.get("rooms") or []:
-            if not isinstance(x, dict):
-                err(f"{bw}: a room is not a JSON object")
-                continue
-            rw = f"{bw} room {x.get('name')!r}"
-            if x.get("room") in by_id:
-                all_rooms.append(x)
-            rect = _check_built_room(lib, x, by_id, retired_ids, bfp,
-                                     "basement footprint", rw, err)
-            if rect is not None:
-                rects.append((x.get("name"), rect))
-        _report_overlaps(rects, bw, err)
+        at = base.get("at")
+        if not _int_cell(at):
+            err(f"{bw}: at must be [x, y], not {at!r}")
+        elif bfp is not None and fp is not None and not (
+                0 <= at[0] and 0 <= at[1]
+                and at[0] + bfp[0] <= fp[0] and at[1] + bfp[1] <= fp[1]):
+            err(f"{bw}: at {at} puts the basement's footprint {bfp} outside "
+                f"the building's {fp}")
+        by_name = _check_storey_rooms(lib, base, bfp, "basement footprint",
+                                      bw, err, by_id, retired_ids, gtable)
+        _report_overlaps([(n, r) for n, (r, _rec) in by_name.items()
+                          if r is not None], bw, err)
+        records += [rec for _r, rec in by_name.values() if rec is not None]
+        _check_storey_doors(base.get("doors"), by_name, bfp,
+                            "basement footprint", bw, err)
         stairs = base.get("stairs") if isinstance(base.get("stairs"), dict) else {}
         for key, bound, label in (("ground", fp, "footprint"),
                                   ("cellar", bfp, "basement footprint")):
@@ -1183,38 +1406,61 @@ def _check_built(lib, b, by_id, retired_ids, err, warn):
             if not _int_cell(cell) or (bound is not None and not _inside(cell, bound)):
                 err(f"{bw}: stairs.{key} {cell!r} is not a cell inside the {label}")
         bh = base.get("bulkhead")
-        if bh is not None and base.get("entry") != "bulkhead":
-            err(f'{bw}: bulkhead comes only with entry "bulkhead"')
-        if base.get("entry") == "bulkhead":
-            if not isinstance(bh, dict):
-                err(f"{bw}: a bulkhead entry needs its cell")
+        if base.get("entry") == "bulkhead" and not isinstance(bh, dict):
+            err(f"{bw}: a bulkhead entry needs its cell")
+        if isinstance(bh, dict):
+            cell, cellar = bh.get("cell"), bh.get("cellar")
+            if not _int_cell(cell) or (fp is not None and not _inside(cell, fp)):
+                err(f"{bw}: bulkhead cell {cell!r} is not a cell inside "
+                    f"the footprint")
             else:
-                cell = bh.get("cell")
-                if not _int_cell(cell):
-                    err(f"{bw}: bulkhead cell {cell!r} is not [x, y]")
-                elif not any(r[0] <= cell[0] < r[0] + r[2] and r[1] <= cell[1] < r[1] + r[3]
-                             for _, r in orects):
-                    err(f"{bw}: bulkhead cell {cell} lies in no outdoor room")
+                for name, outer in ground_outers:
+                    if outer[0] <= cell[0] < outer[0] + outer[2] \
+                            and outer[1] <= cell[1] < outer[1] + outer[3]:
+                        err(f"{bw}: bulkhead cell {cell} lies in wing room "
+                            f"{name!r}'s rect")
+                        break
+            if not _int_cell(cellar) or (bfp is not None and not _inside(cellar, bfp)):
+                err(f"{bw}: bulkhead cellar {cellar!r} is not a cell inside "
+                    f"the basement")
+
+    # sleeps: what the stamp advertises to cover residents — every placed
+    # room whose record is a sleep family, inline records and the basement's
+    # included
+    total = {"singles": 0, "couples": 0}
+    for rec in records:
+        if rec.get("family") in SLEEP_FAMILIES:
+            rsl = rec.get("sleeps") or {}
+            total["singles"] += rsl.get("singles") or 0
+            total["couples"] += rsl.get("couples") or 0
+    if b.get("sleeps") is None:
+        err(f"{where}: sleeps is required — the number a stamp advertises "
+            f"to cover residents")
+    elif b.get("sleeps") != total:
+        err(f"{where}: sleeps {b.get('sleeps')} is not the placed bedrooms' {total}")
 
 
-def check_built(lib, err, warn, rooms=None):
+def check_built(lib, err, warn, rooms=None, groups=None):
     """Every built entry (design 14): a whole building frozen as data — room
-    references with their placements, doors, stairs, the basement and the
-    outdoor rooms, all in the building's own frame. Structural checks only:
-    reachability, stair alignment, the foundation rule and door-cell
-    validity against the rooms' own ``doors`` offsets are bl-04's. A retired
-    entry still checks — its id is never reused, but the data must stay
-    valid. ``rooms`` is the fixed rooms list (``fixed_rooms.load()`` when
-    left out); with no built entries there is nothing to check and the
-    rooms are not read."""
+    references with their placements, inline records for the rooms the build
+    itself composed, doors inside the storey they open (outward doors
+    included), stairs, the basement and the outdoor rooms, all in the
+    building's own frame. Structural checks only: reachability, stair
+    alignment, the foundation rule and door-cell validity against the rooms'
+    own ``doors`` offsets are bl-04's. A retired entry still checks — its id
+    is never reused, but the data must stay valid. ``rooms`` is the fixed
+    rooms list and ``groups`` the groups table (``fixed_rooms.load()`` and
+    ``room_groups.load()`` when left out); with no built entries there is
+    nothing to check and neither is read."""
     if not lib.built:
         return
-    from . import fixed_rooms
+    from . import fixed_rooms, room_groups
     rooms = fixed_rooms.load() if rooms is None else rooms
     by_id = {r.get("id"): r for r in fixed_rooms.active(rooms)}
     retired_ids = {r.get("id") for r in (rooms or [])} - set(by_id)
+    groups = room_groups.load() if groups is None else groups
     for b in lib.built.values():
-        _check_built(lib, b, by_id, retired_ids, err, warn)
+        _check_built(lib, b, by_id, retired_ids, groups, err, warn)
 
 
 def check_recipes(lib, err, warn, info=None):

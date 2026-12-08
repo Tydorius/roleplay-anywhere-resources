@@ -1,0 +1,1224 @@
+{
+ "id": "farmstead.industrial.industrial.modest.s1",
+ "recipe": "farmstead.industrial",
+ "band": "industrial",
+ "wealth": "modest",
+ "seed": 1,
+ "source": "freeze",
+ "shape": "l",
+ "footprint": [
+  48,
+  42
+ ],
+ "sleeps": {
+  "singles": 1,
+  "couples": 0
+ },
+ "entrance": {
+  "part": "farmstead.industrial gate",
+  "room": "Hall",
+  "cell": [
+   23,
+   0
+  ]
+ },
+ "wings": [
+  {
+   "wing": "farm.house",
+   "part": "farmstead.industrial gate",
+   "rect": [
+    7,
+    0,
+    29,
+    6
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Hall",
+       "at": [
+        21,
+        1
+       ],
+       "inline": {
+        "id": "common_room.medium.1.roomy",
+        "family": "common_room",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         8,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "seat.lounge",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "seat.lounge.single.common_room1",
+          "optional": false,
+          "back": "west"
+         },
+         {
+          "role": "seat.long",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "seat.long.single.common_room2",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           7,
+           0
+          ],
+          "group": "light.small.single.common_room",
+          "optional": false
+         },
+         {
+          "role": "seat.lounge",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "seat.lounge.single.common_room1",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "table.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           4,
+           3
+          ],
+          "group": "table.small.single.common_room1",
+          "optional": false
+         },
+         {
+          "role": "heat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           7,
+           3
+          ],
+          "group": "heat.single.common_room2",
+          "optional": false,
+          "back": "east"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "common_room.small.a",
+        "doors": {
+         "north": [
+          1,
+          2,
+          5,
+          6
+         ],
+         "south": [
+          0,
+          2,
+          3,
+          5,
+          6
+         ],
+         "west": [
+          1,
+          2,
+          3
+         ],
+         "east": [
+          1,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "medium",
+        "stretch": {
+         "x": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7
+         ],
+         "y": [
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "use": "living_room"
+      },
+      {
+       "name": "Kitchen",
+       "at": [
+        15,
+        1
+       ],
+       "inline": {
+        "id": "kitchen.small.1.roomy",
+        "family": "kitchen",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         4,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "counter.prep",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           3
+          ],
+          "group": "cook.counter.prep2.kitchen",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "cook",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "cook.counter.prep2.kitchen",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "counter.prep",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           3
+          ],
+          "group": "cook.counter.prep2.kitchen",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "counter.prep",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           1,
+           0
+          ],
+          "group": "counter.prep.wash.basin",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "wash.basin",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "counter.prep.wash.basin",
+          "optional": false,
+          "back": "north"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "kitchen.small.b",
+        "doors": {
+         "east": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "south": [
+          3
+         ],
+         "west": [
+          1,
+          2
+         ],
+         "north": [
+          3
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          0,
+          1
+         ],
+         "y": [
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "use": "kitchen"
+      },
+      {
+       "name": "Bedchamber",
+       "at": [
+        31,
+        1
+       ],
+       "room": "bedroom.small.b.tight.flush",
+       "turn": 0,
+       "mirror": false,
+       "use": "bedroom"
+      },
+      {
+       "name": "Dairy",
+       "at": [
+        8,
+        1
+       ],
+       "inline": {
+        "id": "dairy.medium.1.roomy",
+        "family": "dairy",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         5,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "dairy",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "dairy.dairy",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "dairy",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "dairy.dairy",
+          "optional": false
+         },
+         {
+          "role": "dairy",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "dairy.dairy",
+          "optional": false
+         },
+         {
+          "role": "shelving",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "storage.cold",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           3
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "storage.cold",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           4,
+           3
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "south"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "dairy.small.a",
+        "doors": {
+         "north": [
+          4
+         ],
+         "south": [
+          0
+         ],
+         "west": [
+          1,
+          2,
+          3
+         ],
+         "east": [
+          0,
+          1,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "medium",
+        "stretch": {
+         "x": [
+          0,
+          3,
+          4,
+          5
+         ],
+         "y": [
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "use": "dairy"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Hall",
+       "b": "Kitchen",
+       "cells": [
+        [
+         20,
+         4
+        ],
+        [
+         19,
+         4
+        ]
+       ]
+      },
+      {
+       "a": "Hall",
+       "b": "Bedchamber",
+       "cells": [
+        [
+         29,
+         3
+        ],
+        [
+         30,
+         3
+        ]
+       ]
+      },
+      {
+       "a": "Kitchen",
+       "b": "Dairy",
+       "cells": [
+        [
+         14,
+         3
+        ],
+        [
+         13,
+         3
+        ]
+       ]
+      },
+      {
+       "a": "Hall",
+       "b": null,
+       "cells": [
+        [
+         21,
+         5
+        ]
+       ]
+      }
+     ],
+     "stairs": {}
+    }
+   ]
+  },
+  {
+   "wing": "farm.sheds.industrial",
+   "part": "farm.sheds.industrial",
+   "rect": [
+    40,
+    10,
+    8,
+    25
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Threshing barn",
+       "at": [
+        41,
+        19
+       ],
+       "room": "barn.large.a.roomy.flush",
+       "turn": 0,
+       "mirror": false,
+       "use": "barn"
+      },
+      {
+       "name": "Granary",
+       "at": [
+        41,
+        11
+       ],
+       "inline": {
+        "id": "granary.medium.3.roomy",
+        "family": "granary",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         6,
+         6
+        ],
+        "pieces": [
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "storage.bulk.storage.bulk",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "storage.bulk.storage.bulk",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           4,
+           0
+          ],
+          "group": "storage.bulk.storage.bulk",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "table.work",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "table.work.storage.bulk",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           4,
+           3
+          ],
+          "group": "sack.stack",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           4,
+           4
+          ],
+          "group": "sack.stack",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           5,
+           4
+          ],
+          "group": "sack.stack",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           5
+          ],
+          "group": "table.work.storage.bulk",
+          "optional": false
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "granary.small.a",
+        "doors": {
+         "north": [],
+         "south": [
+          0,
+          2,
+          3,
+          4,
+          5
+         ],
+         "west": [
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "east": [
+          1,
+          2,
+          3,
+          5
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "medium",
+        "stretch": {
+         "x": [
+          0,
+          2,
+          4,
+          6
+         ],
+         "y": [
+          1,
+          2,
+          3,
+          5,
+          6
+         ]
+        }
+       },
+       "use": "granary"
+      },
+      {
+       "name": "Dairy",
+       "at": [
+        41,
+        30
+       ],
+       "inline": {
+        "id": "dairy.medium.5.roomy",
+        "family": "dairy",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         6,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "dairy",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           2,
+           3
+          ],
+          "group": "dairy.dairy",
+          "optional": false,
+          "back": "south"
+         },
+         {
+          "role": "dairy",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "dairy.dairy",
+          "optional": false
+         },
+         {
+          "role": "dairy",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           3
+          ],
+          "group": "dairy.dairy",
+          "optional": false
+         },
+         {
+          "role": "shelving",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "storage.cold",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "storage.cold",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           0
+          ],
+          "group": "storage.cold.dairy",
+          "optional": false,
+          "back": "north"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "dairy.small.a",
+        "doors": {
+         "east": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "south": [
+          4,
+          5
+         ],
+         "west": [
+          0,
+          1,
+          2
+         ],
+         "north": [
+          0,
+          5
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "medium",
+        "stretch": {}
+       },
+       "use": "dairy"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Threshing barn",
+       "b": "Granary",
+       "cells": [
+        [
+         44,
+         18
+        ],
+        [
+         44,
+         17
+        ]
+       ]
+      },
+      {
+       "a": "Threshing barn",
+       "b": "Dairy",
+       "cells": [
+        [
+         46,
+         28
+        ],
+        [
+         46,
+         29
+        ]
+       ]
+      },
+      {
+       "a": "Threshing barn",
+       "b": null,
+       "cells": [
+        [
+         40,
+         24
+        ]
+       ]
+      }
+     ],
+     "stairs": {
+      "up": [
+       44,
+       22
+      ]
+     }
+    },
+    {
+     "rooms": [
+      {
+       "name": "Hayloft",
+       "at": [
+        41,
+        22
+       ],
+       "room": "barn.large.a.roomy.flush",
+       "turn": 0,
+       "mirror": false,
+       "use": "hayloft"
+      },
+      {
+       "name": "Store",
+       "at": [
+        41,
+        11
+       ],
+       "synthetic": true,
+       "inline": {
+        "id": "storage.large.6.tight",
+        "family": "storage",
+        "clearance": "tight",
+        "style": "flush",
+        "wealth": [
+         "poor",
+         "modest"
+        ],
+        "size": [
+         6,
+         9
+        ],
+        "pieces": [
+         {
+          "role": "shelving",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "shelving.light.small",
+          "optional": false,
+          "back": "west"
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "shelving.light.small",
+          "optional": false
+         },
+         {
+          "role": "shelving",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "shelving.light.small",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           2
+          ],
+          "group": "shelving.light.small",
+          "optional": false
+         },
+         {
+          "role": "table.work",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           3,
+           2
+          ],
+          "group": "table.work.single.storage1",
+          "optional": false
+         },
+         {
+          "role": "utility",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           5,
+           2
+          ],
+          "group": "utility.single.storage",
+          "optional": true
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           2
+          ],
+          "at": [
+           0,
+           4
+          ],
+          "group": "storage.bulk.single.storage2",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           2
+          ],
+          "at": [
+           3,
+           5
+          ],
+          "group": "storage.bulk.single.storage2",
+          "optional": false
+         },
+         {
+          "role": "storage.bulk",
+          "size": [
+           2,
+           2
+          ],
+          "at": [
+           0,
+           7
+          ],
+          "group": "storage.bulk.single.storage2",
+          "optional": false
+         },
+         {
+          "role": "shelving",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           3,
+           8
+          ],
+          "group": "shelving.single.storage3",
+          "optional": true,
+          "back": "south"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "storage.large.b",
+        "doors": {
+         "north": [
+          1,
+          5
+         ],
+         "south": [
+          2,
+          5
+         ],
+         "west": [
+          3,
+          6
+         ],
+         "east": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "large",
+        "stretch": {
+         "x": [],
+         "y": [
+          2,
+          7
+         ]
+        }
+       }
+      },
+      {
+       "name": "Store 2",
+       "at": [
+        41,
+        33
+       ],
+       "synthetic": true,
+       "inline": {
+        "size": [
+         6,
+         1
+        ],
+        "pieces": [],
+        "family": "storage",
+        "clearance": "tight",
+        "style": "flush",
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "doors": {
+         "north": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "south": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "west": [
+          0
+         ],
+         "east": [
+          0
+         ]
+        }
+       }
+      }
+     ],
+     "doors": [
+      {
+       "a": "Hayloft",
+       "b": "Store",
+       "cells": [
+        [
+         43,
+         21
+        ],
+        [
+         43,
+         20
+        ]
+       ]
+      },
+      {
+       "a": "Hayloft",
+       "b": "Store 2",
+       "cells": [
+        [
+         46,
+         31
+        ],
+        [
+         46,
+         32
+        ]
+       ]
+      }
+     ],
+     "stairs": {
+      "down": [
+       44,
+       22
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "outdoor": [
+  {
+   "name": "Farmyard",
+   "at": [
+    16,
+    17
+   ],
+   "room": "courtyard.large.a.roomy.flush",
+   "turn": 0,
+   "mirror": false
+  }
+ ]
+}
