@@ -15,6 +15,7 @@ import copy
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from unittest import mock
@@ -190,6 +191,94 @@ class TestEntry(unittest.TestCase):
         cells = [c for d in doors for c in d["cells"]]
         self.assertNotIn(e["entrance"]["cell"], cells)
         self.assertIn({"a": "Taproom", "b": None, "cells": [[30, 6]]}, doors)
+
+
+def staged_entry(recipe, band, wealth, seed):
+    """One of the fixtures bl-02b-1 froze, renamed to another tag: an entry
+    in memory the checker passes, with no build behind it."""
+    with open(os.path.join(BUILT_FIXTURES,
+                           f"entry-{recipe}.{band}.{wealth}.1.json"),
+              encoding="utf-8") as f:
+        e = json.load(f)
+    e["id"], e["seed"] = f"{recipe}.{band}.{wealth}.s{seed}", seed
+    return e
+
+
+class TestWrite(unittest.TestCase):
+    """``freeze.write`` over entries staged in memory into a temporary
+    folder: the files it leaves, the merge, and what the checker refuses
+    or only warns about."""
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp(prefix="worldgen-freeze-write-")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+
+    def load(self, name, folder=None):
+        with open(os.path.join(folder or self.folder, name),
+                  encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_one_file_per_band_holds_its_entries_sorted_by_id(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        c = staged_entry("clinic.spine", "modern", "modest", 2)
+        folder = os.path.join(self.folder, "fresh")  # the write makes it
+        out = freeze.write([a, b, c], folder)
+        self.assertEqual([i for i, _ in out["written"]],
+                         [a["id"], b["id"], c["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual(sorted(os.listdir(folder)),
+                         ["medieval.json", "modern.json"])
+        self.assertEqual(self.load("medieval.json", folder),
+                         {"built": sorted([a, b], key=lambda e: e["id"])})
+        self.assertEqual(self.load("modern.json", folder), {"built": [c]})
+
+    def test_a_second_write_merges_into_the_file_and_keeps_its_entries(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        b = staged_entry("inn.courtyard", "medieval", "wealthy", 2)
+        freeze.write([a], self.folder)
+        out = freeze.write([b], self.folder)
+        self.assertEqual([i for i, _ in out["written"]], [b["id"]])
+        ids = [e["id"] for e in self.load("medieval.json")["built"]]
+        self.assertEqual(ids, sorted([a["id"], b["id"]]))
+
+    def test_the_same_id_with_other_content_is_refused_until_overwritten(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        other = copy.deepcopy(a)
+        other["footprint"] = [a["footprint"][0], 66]
+        freeze.write([a], self.folder)
+        out = freeze.write([other], self.folder)
+        self.assertEqual(out["written"], [])
+        (bid, lines), = out["refused"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(lines[0].startswith(f"built {a['id']}:"), lines)
+        self.assertIn("other content", lines[0])
+        self.assertEqual(self.load("medieval.json")["built"], [a])
+        out = freeze.write([other], self.folder, overwrite=True)
+        self.assertEqual([i for i, _ in out["written"]], [a["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual(self.load("medieval.json")["built"], [other])
+
+    def test_an_entry_the_checker_refuses_is_not_written(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        a["wealth"] = "opulent"
+        out = freeze.write([a], self.folder)
+        self.assertEqual(out["written"], [])
+        (bid, lines), = out["refused"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(any("wealth must be one of" in line for line in lines),
+                        lines)
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_an_entry_the_checker_only_warns_about_is_written(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        a["footprint"] = [a["footprint"][0], 66]
+        out = freeze.write([a], self.folder)
+        self.assertEqual(out["refused"], [])
+        (bid, warnings), = out["written"]
+        self.assertEqual(bid, a["id"])
+        self.assertTrue(any("past 64 cells" in w for w in warnings), warnings)
+        self.assertEqual(self.load("medieval.json")["built"], [a])
 
 
 class TestTrace(unittest.TestCase):

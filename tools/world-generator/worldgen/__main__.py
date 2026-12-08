@@ -165,6 +165,12 @@ def main(argv=None):
                      help="freeze: narrow to one seed (repeatable)")
     lib.add_argument("--out", default=None,
                      help="freeze: keep each build under this folder")
+    lib.add_argument("--write", default=None, metavar="DIR",
+                     help="freeze: stage each clean configuration's entry "
+                          "under this folder, one file per band")
+    lib.add_argument("--overwrite", action="store_true",
+                     help="freeze: with --write, replace an entry already in "
+                          "the folder whose content differs")
     lib.add_argument("--verbose", action="store_true",
                      help="freeze: show how each wing was assembled")
     args = ap.parse_args(argv)
@@ -233,7 +239,9 @@ def main(argv=None):
         if args.action == "freeze":
             from worldgen import freeze as freeze_mod
             return freeze_mod.cli(args.recipe, args.band, args.wealth,
-                                  args.seed, args.out, args.verbose)
+                                  args.seed, args.out, args.verbose,
+                                  write_dir=args.write,
+                                  overwrite=args.overwrite)
         from worldgen import library as library_mod
         lb = library_mod.load(args.path or library_mod.LIB_DIR)
         errors, warnings, infos = library_mod.check(lb)

@@ -9,10 +9,13 @@ One configuration lays its plan out once: the build hands back the winning
 attempt's world and assembler context (``api._layout_and_build``'s ``trace``),
 and ``diagnose`` reads both.
 
-This module emits nothing. No entry is written, ``library/built/`` stays
-absent, and nothing changes at generation time. ``api`` and ``library`` are
+This module writes nothing into the repository's own library: ``library/built/``
+stays absent until a person copies staged entries in, which is a reviewed
+step. ``write`` stages the entries in a folder you name, and nothing changes
+at generation time. ``api`` and ``library`` are
 imported inside the functions: the package's ``__init__`` must never import
 this module (a cycle)."""
+import json
 import os
 import shutil
 import tempfile
@@ -463,15 +466,72 @@ def report(result, out=print):
     out(line, flush=True)
 
 
+def write(entries, folder, overwrite=False):
+    """Stage ``entries`` under ``folder`` (made when it does not stand), one
+    file per band: ``<band>.json`` holds ``{"built": [...]}`` sorted by id,
+    and a file already standing in the folder is merged, its entries kept.
+    Each entry is checked first, on a
+    library carrying that one entry alone: an error refuses it and the
+    checker's lines say why, a warning does not — the entry is written and
+    its warning carried back. An id already staged with other content is
+    refused unless ``overwrite`` replaces it. Returns what happened:
+    ``{"written": [(id, warnings)], "refused": [(id, lines)]}``."""
+    from worldgen import fixed_rooms
+    from worldgen import library as library_mod
+    lib = library_mod.load()
+    rooms = fixed_rooms.load()
+    kept = {}
+    if os.path.isdir(folder):
+        for name in sorted(os.listdir(folder)):
+            band, dot, ext = name.rpartition(".")
+            if not (dot and ext == "json"):
+                continue
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                staged = json.load(fh)
+            for e in staged.get("built", []):
+                kept.setdefault(band, {})[e["id"]] = e
+    written, refused, touched = [], [], set()
+    for e in entries:
+        band, bid = e["band"], e["id"]
+        prior = kept.get(band, {}).get(bid)
+        if prior is not None and prior != e and not overwrite:
+            refused.append((bid, [f"built {bid}: already staged under "
+                                  f"{band}.json with other content "
+                                  f"(--overwrite replaces it)"]))
+            continue
+        lib.built, lib.built_files = {bid: e}, {bid: band + ".json"}
+        errors, warnings = [], []
+        library_mod.check_built(lib, errors.append, warnings.append,
+                                rooms=rooms)
+        if errors:
+            refused.append((bid, errors))
+            continue
+        written.append((bid, warnings))
+        kept.setdefault(band, {})[bid] = e
+        touched.add(band)
+    if touched:
+        os.makedirs(folder, exist_ok=True)
+    for band in sorted(touched):
+        with open(os.path.join(folder, band + ".json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"built": [kept[band][i] for i in sorted(kept[band])]},
+                      fh, indent=1)
+            fh.write("\n")
+    return {"written": written, "refused": refused}
+
+
 def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
-        verbose=False):
+        verbose=False, write_dir=None, overwrite=False):
     """The ``library freeze`` command's body: a header, one line per
     configuration (with the parts, failures and fallbacks indented above it
     when ``verbose``), a tally per recipe and band, a tally overall. It is a
     gate: 1 when any configuration failed, 0 when every one built clean, and
     2 when there is nothing to judge — a recipe or a wealth tier the library
     does not have, or no recipe serving the bands asked for. ``out`` keeps
-    each configuration's build under it."""
+    each configuration's build under it. ``write_dir`` stages each clean
+    configuration's entry under that folder (``write``), and the exit turns 1
+    when an entry was refused; a configuration without an entry alone is no
+    failure."""
     from worldgen import library as library_mod
     lib = library_mod.load()
     wanted = set(recipes) if recipes is not None else None
@@ -503,6 +563,7 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
           f"x {len(seeds)} seeds", flush=True)
     passed = total = 0
     pair, tally = None, [0, 0]
+    results = []
 
     def tally_line():
         print(f"{pair[0]} [{pair[1]}]: {tally[0]} of {tally[1]} build clean",
@@ -518,6 +579,7 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
         if verbose:
             _detail(result)
         report(result)
+        results.append(result)
         tally[1] += 1
         total += 1
         if result["ok"]:
@@ -526,7 +588,38 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
     if pair is not None:
         tally_line()
     print(f"freeze: {passed} of {total} build clean", flush=True)
-    return 1 if passed < total else 0
+    refused = _stage(results, write_dir, overwrite)
+    return 1 if passed < total or refused else 0
+
+
+def _stage(results, write_dir, overwrite):
+    """The ``--write`` tail of the CLI: stage the entries the sweep produced
+    (``write``) and print what came of it — the tally line, each refusal with
+    the checker's lines, each configuration that built clean without an entry,
+    and each warning a written entry carries. Returns whether any entry was
+    refused, which turns the command's exit code."""
+    if write_dir is None:
+        return False
+    by_id = {r["entry"]["id"]: r for r in results if r.get("entry")}
+    outcome = write([r["entry"] for r in results if r.get("entry")],
+                    write_dir, overwrite=overwrite)
+    blocked = [r for r in results if r["ok"] and not r.get("entry")]
+    print(f"entries: {len(outcome['written'])} written, "
+          f"{len(outcome['refused'])} refused, {len(blocked)} without an entry",
+          flush=True)
+    for bid, lines in outcome["refused"]:
+        r = by_id[bid]
+        print(f"refused {bid}  {r['recipe']} [{r['band']}]  {r['wealth']}  "
+              f"seed {r['seed']}", flush=True)
+        for line in lines:
+            print(f"  {line}", flush=True)
+    for r in blocked:
+        print(f"no entry  {r['recipe']} [{r['band']}]  {r['wealth']}  "
+              f"seed {r['seed']}: {r['entry_blocked'][0]}", flush=True)
+    for bid, warnings in outcome["written"]:
+        for line in warnings:
+            print(f"warning {bid}: {line}", flush=True)
+    return bool(outcome["refused"])
 
 
 def _detail(result):
