@@ -1,0 +1,1190 @@
+{
+ "id": "clinic.spine.modern.modest.s1",
+ "recipe": "clinic.spine",
+ "band": "modern",
+ "wealth": "modest",
+ "seed": 1,
+ "source": "freeze",
+ "shape": "spine",
+ "footprint": [
+  43,
+  17
+ ],
+ "sleeps": {
+  "singles": 0,
+  "couples": 0
+ },
+ "entrance": {
+  "part": "clinic.spine gate",
+  "room": "Reception",
+  "cell": [
+   0,
+   7
+  ]
+ },
+ "wings": [
+  {
+   "wing": "clinic.entry",
+   "part": "clinic.spine gate",
+   "rect": [
+    0,
+    5,
+    17,
+    6
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Reception",
+       "at": [
+        1,
+        6
+       ],
+       "inline": {
+        "id": "office.small.1.tight",
+        "family": "office",
+        "clearance": "tight",
+        "style": "flush",
+        "wealth": [
+         "poor",
+         "modest"
+        ],
+        "size": [
+         6,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "seat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "desk.seat.storage.big",
+          "optional": false
+         },
+         {
+          "role": "desk",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           1,
+           0
+          ],
+          "group": "desk.seat.storage.big",
+          "optional": false
+         },
+         {
+          "role": "storage.big",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "desk.seat.storage.big",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "shelving",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           5,
+           0
+          ],
+          "group": "shelving.single.office",
+          "optional": false,
+          "back": "east"
+         },
+         {
+          "role": "decor.floor",
+          "size": [
+           2,
+           2
+          ],
+          "at": [
+           0,
+           2
+          ],
+          "group": "decor.floor.single.office",
+          "optional": false
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           3
+          ],
+          "group": "light.small.single.office",
+          "optional": false
+         },
+         {
+          "role": "coat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           5,
+           3
+          ],
+          "group": "coat.single.office",
+          "optional": true
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "office.medium.a",
+        "doors": {
+         "north": [
+          4
+         ],
+         "south": [
+          2,
+          4
+         ],
+         "west": [
+          1
+         ],
+         "east": [
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          0,
+          3,
+          4,
+          5
+         ],
+         "y": [
+          4
+         ]
+        }
+       },
+       "use": "reception"
+      },
+      {
+       "name": "Waiting room",
+       "at": [
+        9,
+        6
+       ],
+       "inline": {
+        "id": "common_room.medium.2.roomy",
+        "family": "common_room",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         7,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "seat.long",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "seat.long.single.common_room2",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "heat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           6,
+           0
+          ],
+          "group": "heat.single.common_room2",
+          "optional": false,
+          "back": "east"
+         },
+         {
+          "role": "seat.lounge",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           3
+          ],
+          "group": "seat.lounge.single.common_room1",
+          "optional": false,
+          "back": "west"
+         },
+         {
+          "role": "table.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           3
+          ],
+          "group": "table.small.single.common_room1",
+          "optional": false
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           6,
+           3
+          ],
+          "group": "light.small.single.common_room",
+          "optional": false
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "common_room.small.a",
+        "doors": {
+         "north": [
+          0,
+          1,
+          4,
+          5
+         ],
+         "south": [
+          1,
+          2,
+          4,
+          5
+         ],
+         "west": [
+          0,
+          1,
+          2
+         ],
+         "east": [
+          1,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "medium",
+        "stretch": {
+         "x": [
+          4,
+          5,
+          6
+         ],
+         "y": [
+          1,
+          2,
+          3,
+          4
+         ]
+        }
+       },
+       "use": "lounge"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Reception",
+       "b": "Waiting room",
+       "cells": [
+        [
+         7,
+         8
+        ],
+        [
+         8,
+         8
+        ]
+       ]
+      },
+      {
+       "a": "Waiting room",
+       "b": null,
+       "cells": [
+        [
+         11,
+         10
+        ]
+       ]
+      },
+      {
+       "a": "Waiting room",
+       "b": null,
+       "cells": [
+        [
+         16,
+         8
+        ]
+       ]
+      }
+     ],
+     "stairs": {}
+    }
+   ]
+  },
+  {
+   "wing": "clinic.care",
+   "part": "clinic.care",
+   "rect": [
+    18,
+    0,
+    11,
+    7
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Consultation room",
+       "at": [
+        24,
+        1
+       ],
+       "inline": {
+        "id": "clinic.small.1.roomy",
+        "family": "clinic",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         4,
+         5
+        ],
+        "pieces": [
+         {
+          "role": "seat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": false
+         },
+         {
+          "role": "med.station",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": false
+         },
+         {
+          "role": "light.big",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           1
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": true
+         },
+         {
+          "role": "wash.basin",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           4
+          ],
+          "group": "wash.basin.single.clinic1",
+          "optional": false
+         },
+         {
+          "role": "med.supply",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           4
+          ],
+          "group": "med.supply.single",
+          "optional": false,
+          "back": "south"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "clinic.small.a",
+        "doors": {
+         "north": [
+          0,
+          1
+         ],
+         "south": [
+          1,
+          2
+         ],
+         "west": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "east": [
+          2,
+          3
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          3,
+          4
+         ],
+         "y": [
+          0,
+          2,
+          3,
+          4
+         ]
+        }
+       },
+       "use": "surgery"
+      },
+      {
+       "name": "Treatment room",
+       "at": [
+        19,
+        1
+       ],
+       "inline": {
+        "id": "clinic.small.5.roomy",
+        "family": "clinic",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         3,
+         5
+        ],
+        "pieces": [
+         {
+          "role": "med.supply",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           3
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false
+         },
+         {
+          "role": "med.station",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           1,
+           4
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false,
+          "back": "east"
+         },
+         {
+          "role": "wash.basin",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           0
+          ],
+          "group": "wash.basin.single.clinic1",
+          "optional": false
+         },
+         {
+          "role": "med.screen",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "clinic.small.c",
+        "doors": {
+         "east": [
+          0,
+          1,
+          2
+         ],
+         "south": [
+          0
+         ],
+         "west": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "north": [
+          0,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "y": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       },
+       "use": "surgery"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Consultation room",
+       "b": "Treatment room",
+       "cells": [
+        [
+         23,
+         3
+        ],
+        [
+         22,
+         3
+        ]
+       ]
+      },
+      {
+       "a": "Consultation room",
+       "b": null,
+       "cells": [
+        [
+         25,
+         6
+        ]
+       ]
+      }
+     ],
+     "stairs": {}
+    }
+   ]
+  },
+  {
+   "wing": "clinic.care 2",
+   "part": "clinic.care 2",
+   "rect": [
+    18,
+    10,
+    11,
+    7
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Consultation room",
+       "at": [
+        24,
+        11
+       ],
+       "inline": {
+        "id": "clinic.small.1.roomy",
+        "family": "clinic",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         4,
+         5
+        ],
+        "pieces": [
+         {
+          "role": "seat",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           0
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": false
+         },
+         {
+          "role": "med.station",
+          "size": [
+           1,
+           2
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": false
+         },
+         {
+          "role": "light.big",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           1
+          ],
+          "group": "med.station.seat.light.big.opt",
+          "optional": true
+         },
+         {
+          "role": "wash.basin",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           4
+          ],
+          "group": "wash.basin.single.clinic1",
+          "optional": false
+         },
+         {
+          "role": "med.supply",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           3,
+           4
+          ],
+          "group": "med.supply.single",
+          "optional": false,
+          "back": "south"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "clinic.small.a",
+        "doors": {
+         "north": [
+          0,
+          1
+         ],
+         "south": [
+          1,
+          2
+         ],
+         "west": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "east": [
+          2,
+          3
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          3,
+          4
+         ],
+         "y": [
+          0,
+          2,
+          3,
+          4
+         ]
+        }
+       },
+       "use": "surgery"
+      },
+      {
+       "name": "Treatment room",
+       "at": [
+        19,
+        11
+       ],
+       "inline": {
+        "id": "clinic.small.5.roomy",
+        "family": "clinic",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         3,
+         5
+        ],
+        "pieces": [
+         {
+          "role": "med.supply",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           2,
+           3
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false
+         },
+         {
+          "role": "med.station",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           1,
+           4
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false,
+          "back": "east"
+         },
+         {
+          "role": "wash.basin",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           0
+          ],
+          "group": "wash.basin.single.clinic1",
+          "optional": false
+         },
+         {
+          "role": "med.screen",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           1,
+           3
+          ],
+          "group": "med.station.med.supply.med.screen",
+          "optional": false
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "clinic.small.c",
+        "doors": {
+         "east": [
+          0,
+          1,
+          2
+         ],
+         "south": [
+          0
+         ],
+         "west": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "north": [
+          0,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "y": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ]
+        }
+       },
+       "use": "surgery"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Consultation room",
+       "b": "Treatment room",
+       "cells": [
+        [
+         23,
+         13
+        ],
+        [
+         22,
+         13
+        ]
+       ]
+      },
+      {
+       "a": "Consultation room",
+       "b": null,
+       "cells": [
+        [
+         25,
+         10
+        ]
+       ]
+      }
+     ],
+     "stairs": {}
+    }
+   ]
+  },
+  {
+   "wing": "clinic.service",
+   "part": "clinic.service",
+   "rect": [
+    30,
+    1,
+    12,
+    6
+   ],
+   "storeys": [
+    {
+     "rooms": [
+      {
+       "name": "Waiting room",
+       "at": [
+        36,
+        2
+       ],
+       "inline": {
+        "id": "common_room.small.1.roomy",
+        "family": "common_room",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         5,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "table.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "table.small.single.common_room1",
+          "optional": false
+         },
+         {
+          "role": "seat.long",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           3,
+           0
+          ],
+          "group": "seat.long.single.common_room2",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "light.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           3
+          ],
+          "group": "light.small.single.common_room",
+          "optional": false
+         },
+         {
+          "role": "seat.lounge",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           4,
+           3
+          ],
+          "group": "seat.lounge.single.common_room1",
+          "optional": false,
+          "back": "south"
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "common_room.small.a",
+        "doors": {
+         "north": [
+          1,
+          2
+         ],
+         "south": [
+          1,
+          2,
+          3
+         ],
+         "west": [
+          1,
+          2
+         ],
+         "east": [
+          1,
+          2
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          0,
+          1,
+          2,
+          3,
+          5
+         ],
+         "y": [
+          1,
+          2,
+          3
+         ]
+        }
+       },
+       "use": "lounge"
+      },
+      {
+       "name": "Stores",
+       "at": [
+        31,
+        2
+       ],
+       "inline": {
+        "id": "storage.small.4.roomy",
+        "family": "storage",
+        "clearance": "roomy",
+        "style": "flush",
+        "wealth": [
+         "wealthy"
+        ],
+        "size": [
+         3,
+         4
+        ],
+        "pieces": [
+         {
+          "role": "shelving",
+          "size": [
+           2,
+           1
+          ],
+          "at": [
+           0,
+           0
+          ],
+          "group": "shelving.single.storage1",
+          "optional": false,
+          "back": "north"
+         },
+         {
+          "role": "storage.small",
+          "size": [
+           1,
+           1
+          ],
+          "at": [
+           0,
+           3
+          ],
+          "group": "storage.small.single.storage3",
+          "optional": false
+         }
+        ],
+        "outdoor": false,
+        "symmetric": false,
+        "recipe": "storage.tiny.a",
+        "doors": {
+         "north": [
+          2
+         ],
+         "south": [
+          1,
+          2
+         ],
+         "west": [
+          1,
+          2
+         ],
+         "east": [
+          0,
+          1,
+          2,
+          3
+         ]
+        },
+        "sleeps": {
+         "singles": 0,
+         "couples": 0
+        },
+        "sizeBand": "small",
+        "stretch": {
+         "x": [
+          0
+         ],
+         "y": [
+          1,
+          2,
+          3,
+          4
+         ]
+        }
+       },
+       "use": "storage"
+      }
+     ],
+     "doors": [
+      {
+       "a": "Waiting room",
+       "b": "Stores",
+       "cells": [
+        [
+         35,
+         4
+        ],
+        [
+         34,
+         4
+        ]
+       ]
+      },
+      {
+       "a": "Waiting room",
+       "b": null,
+       "cells": [
+        [
+         38,
+         6
+        ]
+       ]
+      }
+     ],
+     "stairs": {}
+    }
+   ]
+  }
+ ],
+ "outdoor": []
+}
