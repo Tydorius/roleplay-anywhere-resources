@@ -53,8 +53,7 @@ class TestHarness(unittest.TestCase):
                 self.assertIsNotNone(comp,
                                      f"{rid} [{band}]: no compound from the recipe")
                 # not one part per wing: a wing can lose a part at this
-                # wealth and seed (agri.station drops an agri.dome —
-                # "no slot placed it"), a gap the gate reports; what must
+                # wealth and seed, a gap the gate reports; what must
                 # hold is that the recipe built at all
                 self.assertTrue(comp.parts, f"{rid} [{band}]: no parts")
 
@@ -92,6 +91,13 @@ class TestGate(unittest.TestCase):
         self.assertTrue(r["ok"], r["errors"])
         self.assertEqual(r["errors"], [])
         self.assertFalse(any("part" in f for f in r["failures"]), r["failures"])
+
+    def test_the_agri_station_builds_clean_with_both_its_domes(self):
+        r = freeze.gate("agri.station", "scifi", "modest", 1)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["errors"], [])
+        self.assertEqual({p["name"] for p in r["parts"]},
+                         {"agri.station gate", "agri.dome", "station.quarters"})
 
 
 class TestTrace(unittest.TestCase):
