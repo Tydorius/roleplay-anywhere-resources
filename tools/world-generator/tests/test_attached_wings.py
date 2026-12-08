@@ -121,6 +121,7 @@ class TestWingsOnPerpendicularSides(unittest.TestCase):
     def test_the_estate_lays_out_with_no_region_overlap(self):
         world = util.build_world("live/thornwick-hall-overlap.plan.json")
         self.assertEqual(world.metrics.get("region_overlaps", []), [])
+        self.assertEqual(world.metrics["errors"]["dropped"], [])
         for (what, why) in world.failures:
             with self.subTest(line=(what, why)):
                 self.assertNotIn("overlap", f"{what} {why}".lower())
@@ -220,6 +221,13 @@ class TestWingsOnPerpendicularSides(unittest.TestCase):
             out = self._place()
         self.assertIn(("compound Thornwick Hall parts Solar Wing and Kitchen Court",
                        "their rects overlap"), out.failures)
+
+    def test_an_estate_whose_parts_overlap_is_an_error(self):
+        with mock.patch("worldgen.layout_compound._part_wings", return_value=[]):
+            world = util.build_world("live/thornwick-hall-overlap.plan.json")
+        self.assertEqual(world.metrics["errors"]["dropped"],
+                         [{"what": "compound Thornwick Hall parts Solar Wing and Kitchen Court",
+                           "reason": "their rects overlap"}])
 
 
 if __name__ == "__main__":
