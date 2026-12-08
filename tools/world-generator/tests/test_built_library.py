@@ -2,7 +2,7 @@
 ``library/built`` first-wins with ``_`` drafts skipped, the structural
 checker carries what a real build has — parts and rects, inline rooms,
 doors inside the storey they open, outward doors, the basement's own frame
-— and six entries read off real builds of this code check clean. The
+— and seven entries read off real builds of this code check clean. The
 shipped library itself ships no built folder yet — bl-02b-2 writes the
 entries."""
 import copy
@@ -36,7 +36,8 @@ REAL_NAMES = ("agri.station.scifi.modest.1",
               "clinic.spine.modern.modest.1",
               "farmstead.industrial.industrial.modest.1",
               "inn.courtyard.medieval.modest.1",
-              "inn.courtyard.medieval.wealthy.1")
+              "inn.courtyard.medieval.wealthy.1",
+              "merchant.house.medieval.poor.1")
 
 
 def real(name):
@@ -203,9 +204,9 @@ class TestBuiltChecker(unittest.TestCase):
 
     def test_a_wing_with_the_wrong_storey_count(self):
         def m(b):
-            b["wings"][0]["storeys"] = [b["wings"][0]["storeys"][0]]
+            b["wings"][0]["storeys"].append(b["wings"][0]["storeys"][-1])
         e = self.check(m)
-        self.assertTrue(any("storeys must be a list of the wing recipe's 2"
+        self.assertTrue(any("storeys must be a list of 1 to 2 storey(s), not 3"
                             in x for x in e), e)
 
     def test_an_unknown_room_reference(self):
@@ -356,7 +357,7 @@ class TestShippedRecipe(unittest.TestCase):
 
 
 class TestRealEntries(unittest.TestCase):
-    """The six entries a prototype read off real builds of this code (every
+    """The seven entries a prototype read off real builds of this code (every
     room and door compared with each build's spec.json): each checks clean —
     the brief's promise that the format carries what a build has."""
 
@@ -377,6 +378,16 @@ class TestRealEntries(unittest.TestCase):
 
     def test_the_inn_at_medieval_wealthy_checks_clean(self):
         self.assertEqual(checked(real("inn.courtyard.medieval.wealthy.1")), ([], []))
+
+    def test_the_merchant_house_checks_clean(self):
+        """the living wing stands at one storey where its recipe has two —
+        the height rules cap a merchant house at one storey where it is
+        built, and the entry carries what was built."""
+        entry = real("merchant.house.medieval.poor.1")
+        living = [w for w in entry["wings"] if w["wing"] == "merchant.living"]
+        self.assertEqual([len(w["storeys"]) for w in living], [1])
+        self.assertEqual(shipped().wings["merchant.living"]["storeys"], 2)
+        self.assertEqual(checked(entry), ([], []))
 
     def test_one_wing_id_standing_twice(self):
         """a recipe wing may stand twice: agri.station's gate is a dome and
@@ -506,6 +517,19 @@ class TestRealEntryRules(unittest.TestCase):
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: the "
                              "rects of parts 'inn.courtyard gate' and "
                              "'brew.house' overlap"])
+
+    def test_a_wing_with_more_storeys_than_its_recipe(self):
+        def m(b):
+            st = next(w for w in b["wings"] if w["wing"] == "merchant.living")
+            st["storeys"] = st["storeys"] * 3
+        e = self.broken("merchant.house.medieval.poor.1", m)
+        self.assertEqual(e, [
+            "built merchant.house.medieval.poor.s1 wing merchant.living part "
+            "merchant.living: storeys must be a list of 1 to 2 storey(s), "
+            "not 3",
+            "built merchant.house.medieval.poor.s1: sleeps {'singles': 1, "
+            "'couples': 1} is not the placed bedrooms' {'singles': 0, "
+            "'couples': 0}"])
 
     def test_a_room_outside_its_wings_rect(self):
         def m(b):

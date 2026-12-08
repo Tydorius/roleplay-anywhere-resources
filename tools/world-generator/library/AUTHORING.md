@@ -777,9 +777,11 @@ offline authoring tool.
 - **`wings`** covers exactly the recipe's wings (a wing recipe may stand twice — both wings
   under the same id; the part names tell them apart). Each wing carries its `part` — a name
   of its own, unique in the entry — and a `rect` inside the footprint; wing rects do not
-  overlap, and every room's outer rect sits inside its wing's rect. **`stairs`** per
-  storey: the ground storey `up` alone, the top `down` alone, a middle both, a one-storey
-  wing neither.
+  overlap, and every room's outer rect sits inside its wing's rect. A wing has **no more
+  storeys than its recipe**, and may have fewer: the height rules cap a wing where it stands
+  (a merchant house's living wing is one storey in a village, two in a town), and the entry
+  carries what was built. **`stairs`** per storey: the ground storey `up` alone, the top
+  `down` alone, a middle both, a one-storey wing neither.
 - **Doors live inside the storey they open.** `a` and `b` name rooms of that storey;
   `b: null` is an outward door. A pair opens two cells — the first on `a`'s ring, the
   second on `b`'s, one step apart; an outward door opens one cell. A pair may not repeat
