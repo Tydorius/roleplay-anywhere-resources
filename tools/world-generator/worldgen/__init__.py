@@ -956,7 +956,10 @@ def _growth_scale(plan, world, current=None):
     zone_of = {b.name: z.name for z in plan.zones for b in z.buildings}
     zone_of.update({c.name: c.zone for c in getattr(plan, "compounds", []) or []})
     out = {}
-    for (what, _reason) in dropped_failures(world.failures):
+    for (what, reason) in dropped_failures(world.failures):
+        # room cannot part two wings: growing a zone cannot fix an overlap
+        if reason == "their rects overlap":
+            continue
         if what.startswith("building "):
             name = what[len("building "):]
         elif what.startswith("floors of "):

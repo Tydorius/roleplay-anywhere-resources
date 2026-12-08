@@ -7,6 +7,7 @@ import unittest
 from unittest import mock
 
 import worldgen
+from worldgen import checks
 from worldgen.layout_compound import _spine_geometry
 from worldgen.model import Rect, shared_wall_cells
 
@@ -128,6 +129,24 @@ class TestGrowthStops(unittest.TestCase):
     def test_progress_keeps_it_growing(self):
         two = self.FAILED + [("compound Court part Annex", "not reachable")]
         self.assertEqual(self.attempts([two, two, self.FAILED, self.FAILED, self.FAILED, []]), 5)
+
+    def test_an_overlap_never_grows_a_zone(self):
+        """room cannot part two wings: a build whose one error is an overlap
+        is built once."""
+        overlap = [("compound Court parts East Wing and North Wing",
+                    "their rects overlap")]
+        self.assertEqual(checks.dropped_failures(overlap), overlap)
+        self.assertEqual(self.attempts([overlap]), 1)
+
+    def test_an_overlap_counts_in_the_build_score(self):
+        plan = types.SimpleNamespace(zones=[])
+
+        def world(failures):
+            return types.SimpleNamespace(failures=failures, metrics={})
+        overlap = [("compound Court parts East Wing and North Wing",
+                    "their rects overlap")]
+        self.assertLess(worldgen._build_score(plan, world([])),
+                        worldgen._build_score(plan, world(overlap)))
 
 
 if __name__ == "__main__":
