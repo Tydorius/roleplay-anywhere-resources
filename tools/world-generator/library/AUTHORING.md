@@ -790,6 +790,12 @@ offline authoring tool.
   footprint's edge and the room's ring that no door already opens.
 - **`outdoor`** rooms are fixed rooms of the outdoor families (courtyard, garden, yard)
   placed in the open space the wings leave, overlapping no wing room.
+- **`corridors`** carries a spine's walled corridor — the only thing that joins its parts — as
+  the layout built it. Each has a `rect` inside the footprint, clear of every wing's rect and of
+  every other corridor's; the `wall` its walls are made of; and `doors`, the cells the layout
+  opened on it, each a cell of the corridor's **own edge** (its walls stand inside its rect,
+  unlike a room's) that no door opens twice. The builder opens its junction with the gate itself.
+  An entry of any other shape carries `[]`; a spine recipe's entry needs its corridor.
 - **`basement`** holds its own `footprint`, its rooms and doors in its own frame laid out
   like a storey's, placed in the building's frame by `at`. `stairs.ground` is a cell of
   the building's frame, `stairs.cellar` of the basement's. A `bulkhead` is a second,
@@ -806,9 +812,9 @@ offline authoring tool.
 `check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
 parts and rects, room placements and records, rings and doors, the stairs presence rules,
-the basement's frame and bulkhead, and the sleeps sum. Geometry past rect math —
-reachability from the entrance, stair alignment on every storey, sealed storeys, the
-foundation rule — is checked later, before a stamp ships.
+the basement's frame and bulkhead, the corridor's rect, wall and doors, and the sleeps sum.
+Geometry past rect math — reachability from the entrance, stair alignment on every storey,
+sealed storeys, the foundation rule — is checked later, before a stamp ships.
 
 Before anything is frozen it must build clean: `python -m worldgen library freeze` builds every
 recipe from its gate part alone at each wealth tier and seed — one layout and one build per
@@ -826,7 +832,10 @@ differs unless `--overwrite` replaces it. An entry is staged only after the chec
 an error refuses it and the checker's lines say why, a warning does not — the entry is staged
 and its warning printed. A configuration whose part the assembler gave up on — a wing laid out
 the old method, its rooms placed without records — yields no entry, and the command names the
-part and the room.
+part and the room. So does a build the entry cannot carry yet, and nothing of it is frozen: a
+part whose cellar is a bulkhead-only cellar (its plane is sized to the part's lot, which may
+start elsewhere than the part), and a part the recipe's wings do not name (it has no wing id
+to carry).
 
 Nothing in `library/built/` changes until a person copies staged entries in: which entries
 graduate from a staging folder into the library is a reviewed step, not the tool's.

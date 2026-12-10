@@ -193,6 +193,59 @@ class TestEntry(unittest.TestCase):
         self.assertIn({"a": "Taproom", "b": None, "cells": [[30, 6]]}, doors)
 
 
+class TestEntryRefusals(unittest.TestCase):
+    """Two builds the entry cannot carry yet, each refused whole and named
+    (bl-02b-3): a bulkhead-only cellar, whose plane is sized to the part's lot
+    and may start elsewhere than the part, and a part the recipe's wings do not
+    name, which has no wing id to carry. One real layout of the inn, made once
+    for the class; each test puts the world back as it found it."""
+
+    @classmethod
+    def setUpClass(cls):
+        lib = shipped()
+        cls.recipe = lib.buildings["inn.courtyard"]
+        plan = freeze.freeze_plan(cls.recipe, "medieval", "modest", lib=lib)
+        cls.world, _trace = freeze.layout(plan, 1)
+        cls.compound = next(c for c in cls.world.compounds
+                            if c.compound.from_recipe == "inn.courtyard")
+        cls.lib = L.load()
+
+    def entry(self):
+        return freeze.entry(self.world, self.recipe, "medieval", "modest", 1, self.lib)
+
+    def test_a_bulkhead_only_cellar_yields_no_entry(self):
+        floors = [f for f in self.world.floors
+                  if f.building == "inn.courtyard gate" and f.storey == 0]
+        self.assertEqual(len(floors), 1, "the inn's cellar is its gate wing's")
+        floor = floors[0]
+        was = floor.main_is_bulkhead
+        try:
+            floor.main_is_bulkhead = True
+            entry, reasons = self.entry()
+        finally:
+            floor.main_is_bulkhead = was
+        self.assertIsNone(entry)
+        self.assertEqual(reasons, ["part inn.courtyard gate storey 0: a bulkhead-only "
+                                   "cellar's plane is not yet carried by the entry"])
+        # and put back, the same world yields its entry again
+        self.assertIsNotNone(self.entry()[0])
+
+    def test_a_part_the_recipes_wings_do_not_name_yields_no_entry(self):
+        wings = self.compound.compound.recipe_data["wings"]
+        part = "stables.loft"
+        self.assertIn(part, wings, "the recipe names the wing this part was built from")
+        saved = wings[part]
+        try:
+            del wings[part]
+            entry, reasons = self.entry()
+        finally:
+            wings[part] = saved
+        self.assertIsNone(entry)
+        self.assertEqual(reasons, [f"part {part}: the recipe's wings do not name it, "
+                                   "so it has no wing id"])
+        self.assertIsNotNone(self.entry()[0])
+
+
 def staged_entry(recipe, band, wealth, seed):
     """One of the fixtures bl-02b-1 froze, renamed to another tag: an entry
     in memory the checker passes, with no build behind it."""
