@@ -1,20 +1,21 @@
-# Code-mod loader 2.4.0
+# Code-mod loader 2.5.0
 
 Adds JavaScript mods to Anywhere RPG, beyond what config packs can do: for example new GM API
 calls, or changes to the prompts the game builds. It works like BepInEx does for Unity games,
 but for this Electron app. A patcher makes two small changes to the installed renderer bundle and
 loads your mod scripts before the game starts.
 
-**Game version:** built for **Anywhere RPG 1.2** (Steam alpha build 26671108, bundle
-`index-DUXqcKgD.js`); every anchor was also verified on 1.0 (build 26557354, `index-BrLojUrw.js`).
-The patcher prints the game's version and warns if it isn't 1.2. On another
-version it still installs only when every patch anchor matches exactly once; otherwise it stops and
-changes nothing. **Playing 0.18?** Use loader 1.0.0 from the
+**Game version:** built for **Anywhere RPG 1.5** (Steam alpha build 27126422, bundle
+`index-YCqgO0Eu.js`); every anchor was also verified on 1.0 (build 26557354, `index-BrLojUrw.js`)
+and 1.1 (build 26661243, `index-CzZ3la-i.js`). The patcher prints the game's version and warns if
+it isn't 1.5. On another version it still installs only when every patch anchor matches exactly
+once; otherwise it stops and changes nothing. **Playing 0.18?** Use loader 1.0.0 from the
 [`0.18` branch](https://github.com/Tydorius/roleplay-anywhere-resources/tree/0.18) or the
 [`v0.18-final`](https://github.com/Tydorius/roleplay-anywhere-resources/releases/tag/v0.18-final) release.
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.5.0 | 2026-12-09 | For Anywhere RPG 1.5. Its simulation step gained one call before the paused check, which made the `sim-tick` anchor miss: the anchor now matches both shapes and keeps the call. No mod needed a change. All 21 anchors verified on 1.5, and still on 1.0 and 1.1. Not play-tested on 1.5 at release: run one session before relying on it. |
 | 2.4.0 | 2026-11-15 | Third-party packs: a pack that ships its own replacement game file (SMAQ is the first) is layered *under* the loader's patches instead of fighting over the file, and its config mods go into the game's mods folder (`pack`, `pack-remove`). Two anchors (perception, pointer-hits) also match the shapes SMAQ edits, so its fog and our `onPerceive`/`onHidden` compose. Install now checks for conflicts and reports them (see [Conflict detection](#conflict-detection)). Anchors verified on 1.2. |
 | 2.3.0 | 2026-11-11 | Seven new patches for hidden entities, drawn walls and per-walker doors: `onHidden` takes an entity off screen and out of pointer hits, `onWallRegions` rewrites the regions walls are drawn from (drawing only, never walking), `onDoor` decides per character which doors block walking and door swing (and can gate an unlocked door onto the door list), `onDoorway` filters the GM's doorway list, and `hasMechanic` is the game's own status test. |
 | 2.2.0 | 2026-11-10 | Two new render patches, liquid-canvas and ground-fade, add the `onLiquidCanvas` and `onGroundFade` hooks: mods can repaint a water/road chunk's colour and flow canvases (and override its blur radius) and reshape the fade at a region's ground edges. |
@@ -155,9 +156,9 @@ Softer findings are printed as `warning:` lines and install goes ahead:
   `scenario.json`. See [its README](examples/lorebooks/README.md) for the format.
   **Works on 1.0.**
 
-Tests: `node --test tests/*.test.mjs` in this folder. Two of them patch the real bundles when
-they find copies (set `ARPG_BUNDLE_10`/`ARPG_BUNDLE_12` to the 1.0/1.2 bundle and `ARPG_SMAQ_DIR`
-to an extracted SMAQ release); otherwise they're skipped.
+Tests: `node --test tests/*.test.mjs` in this folder. They patch the real bundles when they find
+copies (set `ARPG_BUNDLE_10`, `ARPG_BUNDLE_12` or `ARPG_BUNDLE_15` to the 1.0, 1.2 or 1.5 bundle
+and `ARPG_SMAQ_DIR` to an extracted SMAQ release); otherwise those are skipped.
 
 ## After a game update or "Verify integrity"
 

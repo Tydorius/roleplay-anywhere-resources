@@ -33,8 +33,8 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.4.0';
-const TESTED = '1.2';
+const LOADER_VERSION = '2.5.0';
+const TESTED = '1.5';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
 // Retired on main because Anywhere RPG 1.0 does them natively; they stay on the 0.18 branch.
@@ -128,10 +128,12 @@ export const PATCHES = [
   },
   {
     name: 'sim-tick',
-    // The start of each unpaused simulation step.
-    find: /\.moving=!1;if\(([\w$]+)\.paused\)\{([\w$]+)\(\1\);return\}/g,
-    replace: (_m, world, idle) =>
-      `.moving=!1;if(${world}.paused){${idle}(${world});return}globalThis.__arpg&&globalThis.__arpg.tick&&globalThis.__arpg.tick(${world});`,
+    // The start of each unpaused simulation step. 1.5 runs one call before the paused check
+    // (`if(PTe(e),e.paused){…}`, which reconciles queued-action receipts); 1.0 to 1.2 have the
+    // plain check. Both shapes match, and the call 1.5 makes is kept.
+    find: /\.moving=!1;if\((?:([\w$]+)\(([\w$]+)\),)?([\w$]+)\.paused\)\{([\w$]+)\(\3\);return\}/g,
+    replace: (_m, call, arg, world, idle) =>
+      `.moving=!1;if(${call ? `${call}(${arg}),` : ''}${world}.paused){${idle}(${world});return}globalThis.__arpg&&globalThis.__arpg.tick&&globalThis.__arpg.tick(${world});`,
   },
   {
     name: 'perception',
