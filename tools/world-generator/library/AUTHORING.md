@@ -831,13 +831,18 @@ what passes and why the rest fail. `--recipe`, `--band`, `--wealth` and `--seed`
 `--settlement` names the sizes of settlement to build in (a village unless asked: the height
 rules build the same recipe differently in a town), `--out` keeps the builds, `--verbose`
 shows how each wing was assembled and the entry it yielded. It is a gate: the command exits 1
-when any configuration failed or an entry was refused, 0 when every one built clean (a
-configuration without an entry alone is no failure), and 2 when there was nothing to judge.
+when any configuration failed, an entry was refused or something staged in the folder cannot be
+merged, 0 when every one built clean (a configuration without an entry alone is no failure), and
+2 when there was nothing to judge.
 
 Every configuration that builds clean carries an entry. `--write DIR` stages those entries in
-a folder you name — one file per band, `<band>.json`, each `{"built": [...]}` sorted by id; a
-file that already stands there is merged, and an id already staged is refused when its content
-differs unless `--overwrite` replaces it. An entry is staged only after the checker passes it:
+a folder you name — one file per band, `<band>.json`, each `{"built": [...]}` sorted by id and
+written with LF line endings on every platform. A file that already stands there is merged, and
+an id already staged is refused when its content differs unless `--overwrite` replaces it. What
+stands in that file is checked before it is carried along: a file that cannot be read, an entry
+that is no object with a string id or is staged twice, and an entry the checker refuses are each
+reported, and nothing is written to that band — its file is left as it stands, so a bad entry is
+never carried along and never dropped. An entry is staged only after the checker passes it:
 an error refuses it and the checker's lines say why, a warning does not — the entry is staged
 and its warning printed. A configuration whose part the assembler gave up on — a wing laid out
 the old method, its rooms placed without records — yields no entry, and the command names the
