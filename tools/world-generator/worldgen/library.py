@@ -911,6 +911,12 @@ def _on_ring(rect, cell):
     return not (x <= cell[0] < x + w and y <= cell[1] < y + h)
 
 
+def _in_rect(rect, cell):
+    """True when ``cell`` lies inside the rect (x, y, w, h)."""
+    x, y, w, h = rect
+    return x <= cell[0] < x + w and y <= cell[1] < y + h
+
+
 def _on_edge(rect, cell):
     """True when ``cell`` lies on the border of the rect (x, y, w, h) itself.
     A corridor's walls stand inside its rect, unlike a room's, so its door
@@ -1031,6 +1037,10 @@ def _check_built_room(lib, x, by_id, retired_ids, gtable, bound, bound_name,
         if not isinstance(inline, dict):
             err(f"{where}: the inline record must be a JSON object")
         else:
+            for stray in ("turn", "mirror"):
+                if stray in x:
+                    err(f"{where}: an inline room is placed as it stands: "
+                        f"it carries no {stray}")
             record = inline
             size = _check_inline_room(inline, gtable,
                                       lib.vocab.get("families") or {}, where,
@@ -1170,6 +1180,9 @@ def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
             if key in seen_pairs:
                 err(f"{dw}: repeats an earlier pair")
             seen_pairs.add(key)
+        for cell in cells:
+            if tuple(cell) in opened:
+                err(f"{dw}: cell {cell} is opened twice")
         opened += [tuple(c) for c in cells]
     return opened
 
@@ -1194,6 +1207,11 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     if settlement not in BUILT_SETTLEMENTS:
         err(f"{where}: settlement must be one of {BUILT_SETTLEMENTS}, not "
             f"{settlement!r}")
+    if recipe is not None and b.get("shape") != recipe.get("shape"):
+        err(f"{where}: shape must be the recipe's ({recipe.get('shape')!r}), "
+            f"not {b.get('shape')!r}")
+    if "retired" in b and not isinstance(b["retired"], bool):
+        err(f"{where}: retired must be true or false, not {b['retired']!r}")
     if isinstance(bid, str) and ID_RE.match(bid):
         bits = bid.split(".")
         if (len(bits) < 5 or ".".join(bits[:-4]) != b.get("recipe")
@@ -1303,6 +1321,9 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
                 err(f"{ww} storey {i}: is not a JSON object")
                 continue
             sw = f"{ww} storey {i}"
+            if not (isinstance(st.get("rooms"), list) and st["rooms"]):
+                err(f"{sw}: a storey holds at least one room")
+                continue
             by_name = _check_storey_rooms(lib, st, fp, "footprint", sw, err,
                                           by_id, retired_ids, gtable)
             for name, (rect, rec) in by_name.items():
@@ -1322,11 +1343,16 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
                 wing_room_rects.append((f"{wid} {name}", rect))
                 if i == 0:
                     ground_outers.append((f"{wid} {name}", outer))
-            door_cells += _check_storey_doors(st.get("doors"), by_name, fp,
-                                              "footprint", sw, err)
+            opened = _check_storey_doors(st.get("doors"), by_name, fp,
+                                         "footprint", sw, err)
+            door_cells += opened
             if i == 0:
                 ground_rooms[wi] = by_name
-            stairs = st.get("stairs") if isinstance(st.get("stairs"), dict) else {}
+            stairs = st.get("stairs")
+            if stairs is not None and not isinstance(stairs, dict):
+                err(f"{sw}: stairs must be an object holding stair cells, "
+                    f"not {stairs!r}")
+            stairs = stairs if isinstance(stairs, dict) else {}
             for key, wants in (("up", i < len(storeys) - 1), ("down", i > 0)):
                 cell = stairs.get(key)
                 if wants and cell is None:
@@ -1340,9 +1366,28 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
                         why = (f"storey {i} is the "
                                f"{'top' if key == 'up' else 'ground'} storey")
                     err(f"{ww} storey {i}: carries stairs.{key}, but {why}")
+                elif cell is not None and not _int_cell(cell):
+                    err(f"{ww} storey {i}: stairs.{key} must be an [x, y] "
+                        f"cell, not {cell!r}")
                 elif cell is not None and fp is not None and not _inside(cell, fp):
                     err(f"{ww} storey {i}: stairs.{key} {cell} is outside "
                         f"the footprint {fp}")
+                elif cell is not None:
+                    # a stair stands on a floor of its own storey, inside its
+                    # own wing, on no cell a door opens. A door's cell is asked
+                    # of first: it lies in a wall, so it is on no floor too,
+                    # and "a door opens it" is the line that helps
+                    if wing_rects[wi] is not None \
+                            and not _in_rect(wing_rects[wi], cell):
+                        err(f"{ww} storey {i}: stairs.{key} {cell} is outside "
+                            f"the wing's rect {list(wing_rects[wi])}")
+                    elif tuple(cell) in opened:
+                        err(f"{ww} storey {i}: stairs.{key} {cell} is a cell "
+                            f"a door opens")
+                    elif not any(rect is not None and _in_rect(rect, cell)
+                                 for _n, (rect, _rec) in by_name.items()):
+                        err(f"{ww} storey {i}: stairs.{key} {cell} is on no "
+                            f"room's floor")
     for i, rects in sorted(storey_rects.items()):
         _report_overlaps(rects, f"{where} storey {i}", err)
 
@@ -1475,9 +1520,16 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             orects.append((name, rect))
     _report_overlaps(orects, f"{where} outdoor", err)
     for on, orct in orects:
-        for wn, wrct in wing_room_rects:
-            if _overlap(orct, wrct):
-                err(f"{where}: outdoor {on!r} overlaps {wn!r}")
+        on_rooms = [wn for wn, wrct in wing_room_rects if _overlap(orct, wrct)]
+        for wn in on_rooms:
+            err(f"{where}: outdoor {on!r} overlaps {wn!r}")
+        if not on_rooms:
+            # the walls between and around a wing's rooms are the wing's own:
+            # an outdoor room stands on none of them
+            for i, wr in enumerate(wing_rects):
+                if wr is not None and _overlap(orct, wr):
+                    err(f"{where}: outdoor {on!r} overlaps the rect of part "
+                        f"{parts[i]!r}")
         for i, cr in corridor_rects:
             if _overlap(orct, cr):
                 err(f"{where}: outdoor {on!r} overlaps corridor {i}")
@@ -1524,6 +1576,9 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         bh = base.get("bulkhead")
         if base.get("entry") == "bulkhead" and not isinstance(bh, dict):
             err(f"{bw}: a bulkhead entry needs its cell")
+        elif bh is not None and not isinstance(bh, dict):
+            err(f"{bw}: bulkhead must be an object holding a cell and a "
+                f"cellar cell, not {bh!r}")
         if isinstance(bh, dict):
             cell, cellar = bh.get("cell"), bh.get("cellar")
             if not _int_cell(cell) or (fp is not None and not _inside(cell, fp)):
