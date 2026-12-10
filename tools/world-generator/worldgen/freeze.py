@@ -24,7 +24,7 @@ import tempfile
 _HOW = {True: "wing-mode", False: "fallback", None: "old method"}
 
 
-def freeze_plan(recipe, band, wealth, lib=None):
+def freeze_plan(recipe, band, wealth, lib=None, settlement="village"):
     """The smallest plan the pipeline builds a recipe from. A compound whose
     only P1 part is the gate makes every other wing a part of the library's
     own, and the recipe rewrites the compound's shape, sides and parts — so
@@ -34,10 +34,19 @@ def freeze_plan(recipe, band, wealth, lib=None):
     A one-room cottage beside it is the player's home: the builder refuses a
     character who sleeps where no bed stands, and a clinic or a station has
     none — without the cottage those recipes would fail the gate for the
-    harness, not for themselves. The recipe dict is left unmodified."""
+    harness, not for themselves. The recipe dict is left unmodified.
+
+    The building stands in a ``settlement`` crossroads — a village unless
+    asked otherwise: the height rules cap its wings by the size of the
+    settlement they stand in, so the same recipe is built differently in a
+    town, and the entry carries the settlement it was built in."""
     from worldgen import library as library_mod
+    from worldgen.model import SETTLEMENT_SIZES
     if lib is None:
         lib = library_mod.load()
+    if settlement not in SETTLEMENT_SIZES:
+        raise ValueError(f"no settlement size {settlement!r} (sizes: "
+                         f"{', '.join(SETTLEMENT_SIZES)})")
     entry_wing = lib.wings[recipe["entrance"]["wing"]]
     kind = recipe["kinds"][0]
     gate = recipe["id"] + " gate"
@@ -53,7 +62,7 @@ def freeze_plan(recipe, band, wealth, lib=None):
                     "density": "sparse", "climate": "temperate",
                     "band": band},
         "zones": [{
-            "name": "Crossroads", "kind": "village crossroads",
+            "name": "Crossroads", "kind": f"{settlement} crossroads",
             "sizeClass": "large",
             "description": "The building round its yard at the meeting of "
                            "two roads.",
@@ -266,6 +275,16 @@ def entry(world, recipe, band, wealth, seed, lib):
                      == recipe["id"]), None)
     if compound is None:
         return None, [f"no compound from recipe {recipe['id']}"]
+    # the settlement the building stands in, read from its zone's kind: the
+    # height rules capped the wings by it, so the entry is built for that
+    # settlement and no other
+    from worldgen.model import settlement_size
+    zone_name = getattr(compound.compound, "zone", None)
+    kind = (getattr(world, "zone_kinds", None) or {}).get(zone_name)
+    settlement = settlement_size(kind) if isinstance(kind, str) else None
+    if settlement is None:
+        return None, [f"zone {zone_name!r} names no settlement, so the entry "
+                      "cannot say which height its wings were built for"]
     by_id = {r["id"]: r for r in fixed_rooms.active(fixed_rooms.load())}
     problems = []
     O = compound.rect
@@ -385,8 +404,9 @@ def entry(world, recipe, band, wealth, seed, lib):
                   "wall": c.wall,
                   "doors": sorted([dx - O.x, dy - O.y] for dx, dy in c.doors)}
                  for c in compound.corridors]
-    e = {"id": f"{recipe['id']}.{band}.{wealth}.s{seed}",
+    e = {"id": f"{recipe['id']}.{band}.{wealth}.{settlement}.s{seed}",
          "recipe": recipe["id"], "band": band, "wealth": wealth,
+         "settlement": settlement,
          "seed": seed, "source": "freeze", "shape": recipe.get("shape"),
          "footprint": [O.w, O.h], "sleeps": sleeps, "entrance": entrance,
          "wings": wings, "corridors": corridors, "outdoor": outdoor}
@@ -395,7 +415,7 @@ def entry(world, recipe, band, wealth, seed, lib):
     return e, []
 
 
-def gate(recipe, band, wealth, seed, out_dir=None):
+def gate(recipe, band, wealth, seed, out_dir=None, settlement="village"):
     """One configuration through the real pipeline, its plan laid out once:
     the freeze plan through the builder and the validator, the layout's own
     world and assembler context read back from the build's trace. The result
@@ -410,17 +430,18 @@ def gate(recipe, band, wealth, seed, out_dir=None):
     after a failed build). An exception inside the build is a failed gate,
     never a crash. Without ``out_dir`` the build's folder is temporary and
     removed; with it the folder stays as
-    ``<out_dir>/<recipe>.<band>.<wealth>.<seed>/``."""
+    ``<out_dir>/<recipe>.<band>.<wealth>.<settlement>.<seed>/``."""
     from worldgen import api
     from worldgen import library as library_mod
     lib = library_mod.load()
     rd = lib.buildings.get(recipe)
     if rd is None:
         raise KeyError(f"no recipe {recipe!r} in the building library")
-    plan = freeze_plan(rd, band, wealth, lib=lib)
-    result = {"recipe": rd["id"], "band": band, "wealth": wealth, "seed": seed}
+    plan = freeze_plan(rd, band, wealth, lib=lib, settlement=settlement)
+    result = {"recipe": rd["id"], "band": band, "wealth": wealth,
+              "settlement": settlement, "seed": seed}
     lines, trace = [], []
-    folder = (os.path.join(out_dir, f"{rd['id']}.{band}.{wealth}.{seed}")
+    folder = (os.path.join(out_dir, f"{rd['id']}.{band}.{wealth}.{settlement}.{seed}")
               if out_dir else None)
     tmp = None if folder else tempfile.mkdtemp(prefix="worldgen-freeze-")
     try:
@@ -453,12 +474,13 @@ def gate(recipe, band, wealth, seed, out_dir=None):
 
 
 def sweep(lib=None, recipes=None, bands=None, tiers=None, seeds=(1, 2, 3),
-          out_dir=None):
-    """``gate`` for every recipe and band pair, wealth tier and seed — a
-    generator, not a list: a configuration costs one layout and a build, and
-    the CLI prints as it goes. Recipes come in ``lib.buildings`` order, a
-    recipe's own bands narrowed by ``bands`` (a band the recipe does not
-    serve is skipped silently), the tiers defaulting to the library's."""
+          out_dir=None, settlements=("village",)):
+    """``gate`` for every recipe and band pair, wealth tier, settlement and
+    seed — a generator, not a list: a configuration costs one layout and a
+    build, and the CLI prints as it goes. Recipes come in ``lib.buildings``
+    order, a recipe's own bands narrowed by ``bands`` (a band the recipe does
+    not serve is skipped silently), the tiers defaulting to the library's and
+    the settlements to the village alone."""
     from worldgen import library as library_mod
     if lib is None:
         lib = library_mod.load()
@@ -471,15 +493,18 @@ def sweep(lib=None, recipes=None, bands=None, tiers=None, seeds=(1, 2, 3),
             if bands is not None and band not in bands:
                 continue
             for wealth in tiers:
-                for seed in seeds:
-                    yield gate(rid, band, wealth, seed, out_dir=out_dir)
+                for settlement in settlements:
+                    for seed in seeds:
+                        yield gate(rid, band, wealth, seed, out_dir=out_dir,
+                                   settlement=settlement)
 
 
 def report(result, out=print):
-    """One line: recipe, band, wealth and seed in fixed columns, the
-    verdict, the footprint, and — after a failure — the first error."""
+    """One line: recipe, band, wealth, settlement and seed in fixed columns,
+    the verdict, the footprint, and — after a failure — the first error."""
     line = (f"{result['recipe']:<22}  {result['band']:<11}  "
-            f"{result['wealth']:<8}  seed {result['seed']}  "
+            f"{result['wealth']:<8}  {result['settlement']:<8}  "
+            f"seed {result['seed']}  "
             f"{'ok' if result['ok'] else 'FAIL'}")
     fp = result.get("footprint")
     line += f"  {fp[0]}x{fp[1]}" if fp else "  -"
@@ -543,7 +568,7 @@ def write(entries, folder, overwrite=False):
 
 
 def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
-        verbose=False, write_dir=None, overwrite=False):
+        verbose=False, write_dir=None, overwrite=False, settlements=None):
     """The ``library freeze`` command's body: a header, one line per
     configuration (with the parts, failures and fallbacks indented above it
     when ``verbose``), a tally per recipe and band, a tally overall. It is a
@@ -553,7 +578,8 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
     each configuration's build under it. ``write_dir`` stages each clean
     configuration's entry under that folder (``write``), and the exit turns 1
     when an entry was refused; a configuration without an entry alone is no
-    failure."""
+    failure. ``settlements`` names the sizes to build in — a village alone
+    unless asked for."""
     from worldgen import library as library_mod
     lib = library_mod.load()
     wanted = set(recipes) if recipes is not None else None
@@ -570,6 +596,14 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
               + f" (tiers: {', '.join(lib.tiers)})", flush=True)
         return 2
     seeds = list(seeds) if seeds is not None else [1, 2, 3]
+    settlements = (list(settlements) if settlements is not None
+                   else ["village"])
+    from worldgen.model import SETTLEMENT_SIZES
+    bad_sizes = sorted(set(settlements) - set(SETTLEMENT_SIZES))
+    if bad_sizes:
+        print("freeze: no settlement " + ", ".join(repr(s) for s in bad_sizes)
+              + f" (sizes: {', '.join(SETTLEMENT_SIZES)})", flush=True)
+        return 2
     pairs = [(rid, band)
              for rid, rd in lib.buildings.items()
              if wanted is None or rid in wanted
@@ -580,8 +614,10 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
               + (", ".join(bands) if bands is not None else "a band"),
               flush=True)
         return 2
-    print(f"freeze: {len(pairs) * len(tiers) * len(seeds)} configurations — "
-          f"{len(pairs)} recipe and band pairs x {len(tiers)} tiers "
+    print(f"freeze: {len(pairs) * len(tiers) * len(settlements) * len(seeds)} "
+          f"configurations — {len(pairs)} recipe and band pairs x {len(tiers)} "
+          f"tiers x {len(settlements)} "
+          f"settlement{'s' if len(settlements) != 1 else ''} "
           f"x {len(seeds)} seeds", flush=True)
     passed = total = 0
     pair, tally = None, [0, 0]
@@ -592,7 +628,7 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
               flush=True)
 
     for result in sweep(lib=lib, recipes=recipes, bands=bands, tiers=tiers,
-                        seeds=seeds, out_dir=out):
+                        seeds=seeds, out_dir=out, settlements=settlements):
         key = (result["recipe"], result["band"])
         if key != pair:
             if pair is not None:
@@ -632,12 +668,13 @@ def _stage(results, write_dir, overwrite):
     for bid, lines in outcome["refused"]:
         r = by_id[bid]
         print(f"refused {bid}  {r['recipe']} [{r['band']}]  {r['wealth']}  "
-              f"seed {r['seed']}", flush=True)
+              f"{r['settlement']}  seed {r['seed']}", flush=True)
         for line in lines:
             print(f"  {line}", flush=True)
     for r in blocked:
         print(f"no entry  {r['recipe']} [{r['band']}]  {r['wealth']}  "
-              f"seed {r['seed']}: {r['entry_blocked'][0]}", flush=True)
+              f"{r['settlement']}  seed {r['seed']}: {r['entry_blocked'][0]}",
+              flush=True)
     for bid, warnings in outcome["written"]:
         for line in warnings:
             print(f"warning {bid}: {line}", flush=True)

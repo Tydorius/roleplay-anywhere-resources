@@ -1,8 +1,9 @@
 {
- "id": "farmstead.industrial.industrial.modest.s1",
+ "id": "farmstead.industrial.industrial.modest.village.s1",
  "recipe": "farmstead.industrial",
  "band": "industrial",
  "wealth": "modest",
+ "settlement": "village",
  "seed": 1,
  "source": "freeze",
  "shape": "l",

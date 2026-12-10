@@ -1,8 +1,9 @@
 {
- "id": "castle.courtyard.medieval.modest.s1",
+ "id": "castle.courtyard.medieval.modest.village.s1",
  "recipe": "castle.courtyard",
  "band": "medieval",
  "wealth": "modest",
+ "settlement": "village",
  "seed": 1,
  "source": "freeze",
  "shape": "courtyard",
