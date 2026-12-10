@@ -710,8 +710,9 @@ offline authoring tool.
 
 ```json
 {
-  "id": "inn.courtyard.medieval.modest.1",
+  "id": "inn.courtyard.medieval.modest.village.s7",
   "recipe": "inn.courtyard", "band": "medieval", "wealth": "modest",
+  "settlement": "village",
   "seed": 7, "source": "freeze", "footprint": [30, 14],
   "sleeps": {"singles": 2, "couples": 0},
   "entrance": {"part": "inn gate", "room": "Taproom", "cell": [6, 0]},
@@ -804,10 +805,17 @@ offline authoring tool.
   beside `entry: "stair"`.
 - **`sleeps`** is required: the sum of every placed sleep-family room's own sleeps, the
   basement's included — the number a stamp advertises to cover residents.
-- **`id`** is `<recipe>.<band>.<wealth>.<tag>`, unique across all files; `seed` is the world
-  seed the entry was frozen from, for reproduction, and `source` is `"freeze"` (the offline
-  freeze tool wrote it) or `"hand"` (a person authored or re-laid it). A `"retired": true`
-  entry stays in its file but no stamp will use it — the data must still check.
+- **`settlement`** is the size of the settlement the entry was built in — `hamlet`,
+  `village`, `town` or `city`. The height rules cap a wing by the settlement it stands in
+  (under `wings` above), so the same recipe is a different building in a town: an entry is
+  built for one settlement and no other, and a stamp can tell which height it was built
+  for. A building outside every settlement takes a hamlet's — the height rules cap both
+  alike.
+- **`id`** is `<recipe>.<band>.<wealth>.<settlement>.<tag>`, unique across all files; `seed`
+  is the world seed the entry was frozen from, for reproduction, and `source` is `"freeze"`
+  (the offline freeze tool wrote it) or `"hand"` (a person authored or re-laid it). A
+  `"retired": true` entry stays in its file but no stamp will use it — the data must still
+  check.
 
 `check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
@@ -820,10 +828,11 @@ Before anything is frozen it must build clean: `python -m worldgen library freez
 recipe from its gate part alone at each wealth tier and seed — one layout and one build per
 configuration, twenty seconds or so each — through the builder and the validator, and prints
 what passes and why the rest fail. `--recipe`, `--band`, `--wealth` and `--seed` narrow it,
-`--out` keeps the builds, `--verbose` shows how each wing was assembled and the entry it
-yielded. It is a gate: the command exits 1 when any configuration failed or an entry was
-refused, 0 when every one built clean (a configuration without an entry alone is no failure),
-and 2 when there was nothing to judge.
+`--settlement` names the sizes of settlement to build in (a village unless asked: the height
+rules build the same recipe differently in a town), `--out` keeps the builds, `--verbose`
+shows how each wing was assembled and the entry it yielded. It is a gate: the command exits 1
+when any configuration failed or an entry was refused, 0 when every one built clean (a
+configuration without an entry alone is no failure), and 2 when there was nothing to judge.
 
 Every configuration that builds clean carries an entry. `--write DIR` stages those entries in
 a folder you name — one file per band, `<band>.json`, each `{"built": [...]}` sorted by id; a

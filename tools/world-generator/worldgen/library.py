@@ -652,6 +652,9 @@ BUILT_SOURCES = ("freeze", "hand")
 BUILT_MAX_SIDE = 100
 BUILT_WARN_SIDE = 64
 BUILT_TAG_RE = re.compile(r"^[a-z0-9_]+$")
+# the sizes of settlement an entry may be built in — the height rules' own
+# (model.SETTLEMENT_SIZES), which cap a wing by the settlement it stands in
+BUILT_SETTLEMENTS = ("city", "town", "village", "hamlet")
 
 
 def wing_wealth(wing):
@@ -1154,7 +1157,7 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     bid = b.get("id")
     where = f"built {bid}"
     if not isinstance(bid, str) or not ID_RE.match(bid):
-        err(f"{where}: id must be <recipe>.<band>.<wealth>.<tag>")
+        err(f"{where}: id must be <recipe>.<band>.<wealth>.<settlement>.<tag>")
     recipe = lib.buildings.get(b.get("recipe")) if isinstance(b.get("recipe"), str) else None
     if recipe is None:
         err(f"{where}: recipe {b.get('recipe')!r} is not in the building library")
@@ -1166,13 +1169,20 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             f"bands {recipe.get('bands')}")
     if wealth not in lib.tiers:
         err(f"{where}: wealth must be one of {lib.tiers}")
+    settlement = b.get("settlement")
+    if settlement not in BUILT_SETTLEMENTS:
+        err(f"{where}: settlement must be one of {BUILT_SETTLEMENTS}, not "
+            f"{settlement!r}")
     if isinstance(bid, str) and ID_RE.match(bid):
         bits = bid.split(".")
-        if (len(bits) < 4 or ".".join(bits[:-3]) != b.get("recipe")
-                or bits[-3] != band or bits[-2] != wealth
+        if (len(bits) < 5 or ".".join(bits[:-4]) != b.get("recipe")
+                or bits[-4] != band or bits[-3] != wealth
+                or bits[-2] != settlement
                 or not BUILT_TAG_RE.match(bits[-1])):
-            err(f"{where}: id must be <recipe>.<band>.<wealth>.<tag>, like "
-                f"{b.get('recipe')!r}.{band!r}.{wealth!r}.<tag>")
+            shown = (repr(settlement) if settlement in BUILT_SETTLEMENTS
+                     else "<settlement>")
+            err(f"{where}: id must be <recipe>.<band>.<wealth>.<settlement>.<tag>, "
+                f"like {b.get('recipe')!r}.{band!r}.{wealth!r}.{shown}.<tag>")
     seed = b.get("seed")
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 1:
         err(f"{where}: seed must be an int >= 1, not {seed!r}")
