@@ -385,9 +385,10 @@ def _block_design(ctx, design):
     else:
         from .phases import _storey_cap
         zone = ctx.zone_of.get(design.name)
+        # a zone that names no settlement stands outside every one
         cap = _storey_cap(ctx.band, design.kind,
-                          settlement_size(zone.kind) if zone is not None
-                          else "hamlet")
+                          (settlement_size(zone.kind) or "outside")
+                          if zone is not None else "hamlet")
         ctx.block_designs[design.name] = library_plan.wing_design(
             ctx.lib, wing, design.name, design, ctx.band, cap, design.kind)
     return ctx.block_designs[design.name]
