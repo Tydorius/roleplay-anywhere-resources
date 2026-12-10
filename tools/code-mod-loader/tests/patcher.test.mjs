@@ -150,6 +150,37 @@ test('perception still reports the game\'s answer to onPerceive (no clash with 1
   assert.deepEqual(seen, [[3, 14, true], [10, 14, true], [20, 14, false]]);
 });
 
+test('sim-tick: the hook opens each unpaused step, on the 1.0-1.2 check and on 1.5\'s (a call before it)', () => {
+  const { find, replace } = PATCHES.find(p => p.name === 'sim-tick');
+  const shapes = [
+    // 1.0 to 1.2: the paused check alone
+    'function step(e){for(const h of e.entities)h.moving=!1;if(e.paused){idle(e);return}e.steps=(e.steps||0)+1}',
+    // 1.5: one call runs first, on every step, paused or not
+    'function step(e){var c;for(const c of e.entities)c.moving=!1;if(reconcile(e),e.paused){idle(e);return}e.steps=(e.steps||0)+1}',
+  ];
+  for (const src of shapes) {
+    assert.equal([...src.matchAll(find)].length, 1, 'the anchor matches once');
+    const ctx = vm.createContext({ console, reconcile: w => { w.reconciled = (w.reconciled || 0) + 1; } });
+    ctx.globalThis = ctx;
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'runtime/loader.js'), 'utf8'), ctx);
+    vm.runInContext('function idle(){}' + src.replace(find, replace), ctx);
+    const seen = [];
+    ctx.__arpg.onTick(w => seen.push(w.paused));
+    const step = vm.runInContext('step', ctx);
+    const world = { entities: [{}, {}], paused: false };
+    step(world);
+    step(world);
+    assert.equal(world.steps, 2, 'an unpaused step runs its body');
+    assert.deepEqual(seen, [false, false], 'the hook runs once per unpaused step');
+    world.paused = true;
+    step(world);
+    assert.equal(world.steps, 2, 'a paused step returns before its body');
+    assert.deepEqual(seen, [false, false], 'and the hook does not run');
+    const hasCall = src.includes('reconcile(');
+    assert.equal(world.reconciled, hasCall ? 3 : undefined, 'the call 1.5 makes runs on every step, paused or not');
+  }
+});
+
 test('line-of-sight and sight-blockers hand mods 1.0\'s own sight test', () => {
   const ctx = loadWithSight([]);
   assert.equal(ctx.__arpg.game.lineClear, ctx.yN);
@@ -190,6 +221,79 @@ test('every patch matches exactly once on the 1.0 bundle', { skip: !fs.existsSyn
   }
 });
 
+// Anywhere RPG 1.5: its snapshot where it exists on this machine (it isn't in the repo), or
+// ARPG_BUNDLE_15.
+const BUNDLE_15 = process.env.ARPG_BUNDLE_15 ??
+  'E:/Misc Projects/Anywhere RPG builds/1.5-build27126422/resources/app/dist/assets/index-YCqgO0Eu.js';
+
+test('every patch matches exactly once on the 1.5 bundle', { skip: !fs.existsSync(BUNDLE_15) && 'no 1.5 bundle here' }, () => {
+  const src = fs.readFileSync(BUNDLE_15, 'utf8');
+  assert.equal(gameVersion(src), '1.5');
+  for (const p of PATCHES) assert.equal([...src.matchAll(p.find)].length, 1, p.name);
+  const out = patchBundle(src);
+  assert.ok(out.startsWith('/*arpg-modloader*/'));
+  // 1.5's call before the paused check is kept, once, ahead of the tick hook
+  const ticked = out.match(/\.moving=!1;if\(([\w$]+)\(([\w$]+)\),([\w$]+)\.paused\)\{([\w$]+)\(\3\);return\}globalThis\.__arpg&&globalThis\.__arpg\.tick&&globalThis\.__arpg\.tick\(\3\);const [\w$]+=Math\.min\(t,\.25\);/);
+  assert.ok(ticked, 'the tick hook opens the step after 1.5\'s call and the paused check');
+  assert.equal([...out.matchAll(/globalThis\.__arpg\.tick&&globalThis\.__arpg\.tick\(/g)].length, 1, 'once');
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-')), 'bundle.mjs');
+  try {
+    fs.writeFileSync(tmp, out);
+    execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+  } finally {
+    fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+  }
+});
+
+test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers', { skip: !fs.existsSync(BUNDLE_15) && 'no 1.5 bundle here' }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-game-'));
+  try {
+    const dist = path.join(tmp, 'game', 'resources', 'app', 'dist');
+    const assets = path.join(dist, 'assets');
+    fs.mkdirSync(assets, { recursive: true });
+    const bundle = path.join(assets, 'index-YCqgO0Eu.js');
+    fs.copyFileSync(BUNDLE_15, bundle);
+    const html = '<!doctype html>\n<html lang="en">\n  <head>\n    <script type="module" crossorigin src="./assets/index-YCqgO0Eu.js"></script>\n  </head>\n  <body><div id="root"></div></body>\n</html>\n';
+    fs.writeFileSync(path.join(dist, 'index.html'), html);
+    // What loader 2.4.0 on 1.2-1.4 leaves behind once Steam updates the game to 1.5: the page's
+    // backup and the bundle's own still name the old build's bundle, and the old loader and its
+    // mods sit in arpg-mods.
+    fs.writeFileSync(path.join(dist, 'index.html.arpg-orig'), html.replaceAll('index-YCqgO0Eu', 'index-Bl4RUoVm'));
+    fs.writeFileSync(path.join(assets, 'index-Bl4RUoVm.js.arpg-orig'), '// 1.4');
+    fs.mkdirSync(path.join(dist, 'arpg-mods'));
+    fs.writeFileSync(path.join(dist, 'arpg-mods', 'loader.js'), '// loader 2.4.0');
+    fs.writeFileSync(path.join(dist, 'arpg-mods', 'lights.js'), '// an old copy');
+    const env = { ...process.env, APPDATA: path.join(tmp, 'appdata'), XDG_CONFIG_HOME: path.join(tmp, 'appdata'), HOME: tmp };
+    const mods = path.join(tmp, 'appdata', 'Anywhere RPG', 'code-mods');
+    fs.mkdirSync(path.join(mods, 'lights'), { recursive: true });
+    fs.writeFileSync(path.join(mods, 'lights', 'mod.js'), '// lights');
+    if (process.platform === 'darwin') return; // macOS keeps code-mods under ~/Library, which HOME already covers
+    const run = cmd => execFileSync(process.execPath, [path.join(ROOT, 'patch.mjs'), cmd, '--game', path.join(tmp, 'game')],
+      { env, encoding: 'utf8' });
+
+    const out = run('install');
+    assert.match(out, /code-mod loader 2\.5\.0/);
+    assert.match(out, /Anywhere RPG 1\.5\)/);
+    assert.doesNotMatch(out, /warning: this loader/, '1.5 is the version this loader is built for');
+    assert.match(out, /stale backup.*index-Bl4RUoVm/);
+    const page = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+    assert.match(page, /arpg-mods\/loader\.js[\s\S]*arpg-mods\/lights\.js[\s\S]*index-YCqgO0Eu/);
+    assert.equal(fs.readFileSync(path.join(dist, 'index.html.arpg-orig'), 'utf8'), html, 'the backup is 1.5\'s page now');
+    assert.ok(fs.readFileSync(bundle, 'utf8').startsWith('/*arpg-modloader*/'));
+    assert.deepEqual(fs.readdirSync(path.join(dist, 'arpg-mods')).sort(), ['lights.js', 'loader.js'], 'only what the code-mods folder holds');
+    assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'lights.js'), 'utf8'), '// lights');
+    assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'loader.js'), 'utf8'), fs.readFileSync(path.join(ROOT, 'runtime', 'loader.js'), 'utf8'));
+
+    run('uninstall');
+    assert.equal(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), html);
+    assert.equal(fs.readFileSync(bundle, 'utf8'), fs.readFileSync(BUNDLE_15, 'utf8'));
+    assert.deepEqual(fs.readdirSync(dist).sort(), ['assets', 'index.html']);
+    assert.deepEqual(fs.readdirSync(assets), ['index-YCqgO0Eu.js']);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('install then uninstall on a copy of 1.0, with 0.18 leftovers', { skip: !fs.existsSync(BUNDLE_10) && 'no 1.0 bundle here' }, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-game-'));
   try {
@@ -217,7 +321,7 @@ test('install then uninstall on a copy of 1.0, with 0.18 leftovers', { skip: !fs
 
     const out = run('install');
     assert.match(out, /Anywhere RPG 1\.0\)/);
-    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.2, not 1\.0/);
+    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.5, not 1\.0/);
     assert.match(out, /skipped: portals/);
     assert.match(out, /stale backup.*index-DSU_zx7g/);
     assert.match(out, /stale pack layer.*index-DSU_zx7g/);

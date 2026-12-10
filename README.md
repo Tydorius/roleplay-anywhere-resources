@@ -3,7 +3,7 @@
 Community resources for Anywhere RPG (Roleplay Anywhere).
 
 > **Game version:** `main` follows the game's alpha track; the code-mod loader is built and tested
-> for **Anywhere RPG 1.2** (build 26671108). Alpha updates can change the config files and code
+> for **Anywhere RPG 1.5** (build 27126422). Alpha updates can change the config files and code
 > these resources depend on, so check each folder's README for what to re-check after an update.
 
 > **Playing 0.18?** The 0.18 versions stay on the
@@ -38,7 +38,7 @@ To go back, select **Default Public Version** the same way, and use the 0.18 rel
 | [`tools/scenario-editor`](tools/scenario-editor) | A **Scenario Editor** in your browser: move, resize and draw regions, place objects and people, add doors, check the scenario against the game's real map rules as you go, and download a zip for **New Game → Import…**. It includes the Image Gallery as its Images tab. |
 | [`tools/world-generator`](tools/world-generator) | A standalone **world generator**: a one-line idea in, a ready-to-import scenario zip out — model phases describe the world (zones, buildings, rooms, people), deterministic code places it and checks reachability. Bring your own OpenAI-compatible provider and key. Double-click `Start World Generator.bat` (or the `.command` / `.sh`): it asks for your provider the first time, then for an idea. The Scenario Editor drives it too, through its **New world…** dialog. Worlds use 1.0's own features with no mods: upper floors with stairs, doors and gates, locked rooms with keys, theft flags, natural shapes, water and vehicles, and livestock, vermin and crowds. Layout improvements are still in progress. |
 | [`mods/voices`](mods/voices) | NPC voices on a Custom (OpenAI-compatible) speech endpoint: a voice list that matches characters by gender and age, GM delivery cues like `(sighs)`, and a small Drama 3 / Qwen3-TTS proxy that stops runaway clips. Also documents how the game picks voices. |
-| [`tools/code-mod-loader`](tools/code-mod-loader) | A **code-mod loader** (2.2.0, for Anywhere RPG 1.0) that adds JavaScript mods to the game, with a `memory-add` sample, lorebooks, flickering, coloured lights, wall-aware perception, non-rectangular regions and smooth edges for natural shapes. Install by double-clicking `install.cmd` (or `./install.sh`); needs Node.js 18+. |
+| [`tools/code-mod-loader`](tools/code-mod-loader) | A **code-mod loader** (2.5.0, for Anywhere RPG 1.5) that adds JavaScript mods to the game, with a `memory-add` sample, lorebooks, flickering, coloured lights, wall-aware perception, non-rectangular regions and smooth edges for natural shapes. Install by double-clicking `install.cmd` (or `./install.sh`); needs Node.js 18+. |
 | [`scenarios/sundered-boundary-forgotten-village`](scenarios/sundered-boundary-forgotten-village) | **The Sundered Boundary: The Forgotten Village**, a xianxia "weakest village" scenario with all images included. Import the `.scenario.zip` from **New Game → Import…**. |
 | [`scenarios/sundered-boundary-royal-masquerade`](scenarios/sundered-boundary-royal-masquerade) | **The Sundered Boundary: Royal Masquerade**, an otome-isekai academy scenario with all images included. Import the `.scenario.zip` from **New Game → Import…**. |
 
