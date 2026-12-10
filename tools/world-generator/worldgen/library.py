@@ -896,6 +896,15 @@ def _on_ring(rect, cell):
     return not (x <= cell[0] < x + w and y <= cell[1] < y + h)
 
 
+def _on_edge(rect, cell):
+    """True when ``cell`` lies on the border of the rect (x, y, w, h) itself.
+    A corridor's walls stand inside its rect, unlike a room's, so its door
+    cells are on its own edge: its first or last row, or column."""
+    x, y, w, h = rect
+    return (x <= cell[0] < x + w and y <= cell[1] < y + h
+            and (cell[0] in (x, x + w - 1) or cell[1] in (y, y + h - 1)))
+
+
 def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
     """An inline room record: the room as this build composed, stretched or
     filled it, checked for structure alone — the shape of the record, not
@@ -1341,6 +1350,68 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             if tuple(cell) in door_cells:
                 err(f"{where}: entrance cell {cell} is also a door cell")
 
+    # corridors: a spine's walled corridor, the only thing that joins its
+    # parts — its rect, its wall and the cells the layout opened on it
+    corridor_rects = []
+    raw_corridors = b.get("corridors")
+    if raw_corridors is None:
+        raw_corridors = []
+    if not isinstance(raw_corridors, list):
+        err(f"{where}: corridors must be a list, not {raw_corridors!r}")
+        raw_corridors = None
+    for i, c in enumerate(raw_corridors or []):
+        cw = f"{where} corridor {i}"
+        if not isinstance(c, dict):
+            err(f"{cw}: is not a JSON object")
+            continue
+        r = c.get("rect")
+        if not (isinstance(r, list) and len(r) == 4
+                and all(isinstance(v, int) and not isinstance(v, bool)
+                        for v in r)):
+            err(f"{cw}: rect must be [x, y, w, h], not {r!r}")
+            r = None
+        elif r[2] < 1 or r[3] < 1 or fp is None or r[0] < 0 or r[1] < 0 \
+                or r[0] + r[2] > fp[0] or r[1] + r[3] > fp[1]:
+            err(f"{cw}: rect {r} is not inside the footprint {fp}")
+            r = None
+        wall = c.get("wall")
+        if not isinstance(wall, str) or not wall.strip():
+            err(f"{cw}: wall must be the corridor's wall material, "
+                f"not {wall!r}")
+        cells = c.get("doors")
+        if cells is None:
+            cells = []
+        if not isinstance(cells, list):
+            err(f"{cw}: doors must be a list of cells, not {cells!r}")
+            cells = []
+        seen = set()
+        for cell in cells:
+            if not _int_cell(cell):
+                err(f"{cw}: door {cell!r} is not an [x, y] pair")
+                continue
+            if fp is not None and not _inside(cell, fp):
+                err(f"{cw}: door {cell} is not a cell inside the footprint")
+            elif r is not None and not _on_edge(r, cell):
+                err(f"{cw}: door {cell} is not on the corridor's own edge")
+            if tuple(cell) in seen:
+                err(f"{cw}: door {cell} is opened twice")
+            seen.add(tuple(cell))
+        if r is not None:
+            corridor_rects.append((i, tuple(r)))
+    for i, cr in corridor_rects:
+        for j, wr in enumerate(wing_rects):
+            if wr is not None and _overlap(cr, wr):
+                err(f"{where}: corridor {i} {list(cr)} overlaps the rect of "
+                    f"part {parts[j]!r}")
+    for a, (i, cr) in enumerate(corridor_rects):
+        for j, dr in corridor_rects[a + 1:]:
+            if _overlap(cr, dr):
+                err(f"{where}: the rects of corridors {i} and {j} overlap")
+    if recipe is not None and recipe.get("shape") == "spine" \
+            and isinstance(raw_corridors, list) and not corridor_rects:
+        err(f"{where}: a spine recipe's entry needs its corridor — without "
+            "it the parts do not touch")
+
     # outdoor rooms: unwalled, in the open space the wings leave
     outdoor_fams = lib.outdoor_families()
     onames = set()
@@ -1370,6 +1441,9 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         for wn, wrct in wing_room_rects:
             if _overlap(orct, wrct):
                 err(f"{where}: outdoor {on!r} overlaps {wn!r}")
+        for i, cr in corridor_rects:
+            if _overlap(orct, cr):
+                err(f"{where}: outdoor {on!r} overlaps corridor {i}")
 
     # the basement: its own frame under its building, stair cells in both
     base = b.get("basement")

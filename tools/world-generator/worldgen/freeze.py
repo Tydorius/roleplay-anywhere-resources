@@ -363,11 +363,18 @@ def entry(world, recipe, band, wealth, seed, lib):
         o = _orientation(court["room"], by_id)
         item.update(o if o else {"inline": _inline(court["room"])})
         outdoor.append(item)
+    # a spine's walled corridor: the only thing that joins its parts. Its
+    # rect, its wall and the cells the layout opened on it, in the building's
+    # frame; the builder opens the junction with the gate itself
+    corridors = [{"rect": [c.rect.x - O.x, c.rect.y - O.y, c.rect.w, c.rect.h],
+                  "wall": c.wall,
+                  "doors": sorted([dx - O.x, dy - O.y] for dx, dy in c.doors)}
+                 for c in compound.corridors]
     e = {"id": f"{recipe['id']}.{band}.{wealth}.s{seed}",
          "recipe": recipe["id"], "band": band, "wealth": wealth,
          "seed": seed, "source": "freeze", "shape": recipe.get("shape"),
          "footprint": [O.w, O.h], "sleeps": sleeps, "entrance": entrance,
-         "wings": wings, "outdoor": outdoor}
+         "wings": wings, "corridors": corridors, "outdoor": outdoor}
     if basement is not None:
         e["basement"] = basement
     return e, []
