@@ -5,13 +5,16 @@ doors inside the storey they open, outward doors, the basement's own frame
 — and seven entries read off real builds of this code check clean. The
 shipped library itself ships no built folder yet — bl-02b-2 writes the
 entries."""
+import contextlib
 import copy
+import io
 import json
 import os
 import tempfile
 import unittest
 from collections import defaultdict
 
+from worldgen import __main__ as wgmain
 from worldgen import fixed_rooms as F
 from worldgen import library as L
 from worldgen import room_groups as RG
@@ -68,6 +71,35 @@ def checked(entry):
     pre = f"built {entry['id']}"
     return ([e for e in errors if e.startswith(pre)],
             [w for w in warnings if w.startswith(pre)])
+
+
+def probed(entry):
+    """``check_built`` over an entry that may be too broken to name itself:
+    under a fixed key, in the cached library. Returns every line the checker
+    reports, and lets anything the checker raises reach the caller."""
+    global _CACHED
+    if _CACHED is None:
+        _CACHED = (shipped(), F.load(), RG.load())
+    lib, rooms, groups = _CACHED
+    lib.built["probe.entry"] = entry
+    lib.built_files["probe.entry"] = "probe"
+    errors, warnings = [], []
+    L.check_built(lib, errors.append, warnings.append,
+                  rooms=rooms, groups=groups)
+    del lib.built["probe.entry"], lib.built_files["probe.entry"]
+    return errors + warnings
+
+
+def string_leaves(obj, path=()):
+    """Every string in a nested JSON structure, with the path to it."""
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            yield from string_leaves(value, path + (key,))
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            yield from string_leaves(value, path + (i,))
+    elif isinstance(obj, str):
+        yield path, obj
 
 
 # real shipped fixed rooms, sized to fit a small footprint
@@ -1037,6 +1069,147 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(INN, m)
         self.assertEqual(e, [f"{self.IPRE}: outdoor "
                              "'Inn yard' overlaps corridor 0"])
+
+
+class TestWrongShapes(unittest.TestCase):
+    """checker-01 (the review's F3): a value of the wrong shape in a built
+    entry is reported, never raised. A list or an object where a string
+    belonged — a use, a family, a group, a room reference, a room's name, a
+    door's room, a wing's id, the entrance room, an outdoor room's name —
+    once reached a lookup as a key, and one such value ended the whole
+    command in a traceback that named neither the entry nor the finding."""
+
+    PRE = f"built {real(INN)['id']}"
+    GATE = ("wings", 0, "storeys", 0)
+    TAPROOM = GATE + ("rooms", 0)
+    FRONT = PRE + " wing inn.front part inn.courtyard gate storey 0"
+
+    def broken(self, path, value):
+        """The inn entry with the value at ``path`` replaced: every line the
+        checker reports for it."""
+        entry = copy.deepcopy(real(INN))
+        node = entry
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+        return probed(entry)
+
+    def test_no_wrong_shaped_string_raises(self):
+        """every string of the inn entry, each replaced by a list and by an
+        object: the checker reports, it never raises. Before checker-01, 310
+        of these raised TypeError: unhashable type"""
+        n = 0
+        for path, _was in string_leaves(real(INN)):
+            for bad in ([], {}):
+                n += 1
+                where = ".".join(map(str, path))
+                with self.subTest(path=where, value=bad):
+                    try:
+                        self.broken(path, bad)
+                    except Exception as exc:
+                        self.fail(f"{where} = {bad!r} raised "
+                                  f"{type(exc).__name__}: {exc}")
+        self.assertEqual(n, 696, "348 strings, each replaced twice")
+
+    def test_a_use_that_is_not_a_string(self):
+        for bad in ([], {}):
+            with self.subTest(use=bad):
+                e = self.broken(self.TAPROOM + ("use",), bad)
+                self.assertIn(f"{self.FRONT} room 'Taproom': use {bad!r} "
+                              "names no purpose", e)
+
+    def test_an_inline_family_that_is_not_a_string(self):
+        e = self.broken(self.TAPROOM + ("inline", "family"), [])
+        self.assertIn(f"{self.FRONT} room 'Taproom': inline family [] is "
+                      "not one of the vocabulary's families", e)
+
+    def test_a_piece_group_that_is_not_a_string(self):
+        e = self.broken(self.TAPROOM + ("inline", "pieces", 0, "group"), {})
+        self.assertIn(f"{self.FRONT} room 'Taproom' "
+                      "piece 'light.small': group {} names no group of the "
+                      "groups table", e)
+
+    def test_a_room_reference_that_is_not_a_string(self):
+        e = self.broken(("wings", 2, "storeys", 0, "rooms", 1, "room"), [])
+        chamber = repr("Keepers' chamber")
+        self.assertIn(f"{self.PRE} wing sleeping.inn part sleeping.inn "
+                      f"storey 0 room {chamber}: a room reference must name "
+                      "a fixed room, not []", e)
+
+    def test_a_room_without_a_name(self):
+        """a list, an object, a missing name: a room names itself with a
+        string or not at all"""
+        for bad in ([], {}, None):
+            with self.subTest(name=bad):
+                e = self.broken(self.TAPROOM + ("name",), bad)
+                self.assertIn(f"{self.FRONT}: a room needs a name: a string, "
+                              f"not {bad!r}", e)
+
+    def test_a_doors_rooms_that_are_not_strings(self):
+        e = self.broken(self.GATE + ("doors", 0, "a"), [])
+        self.assertIn(f"{self.FRONT} door []-'Kitchen': [] names no room of "
+                      "this storey", e)
+        e = self.broken(self.GATE + ("doors", 0, "b"), {})
+        self.assertIn(f"{self.FRONT} door "
+                      "'Taproom'-{}: {} names no room of this storey".format({}, {}),
+                      e)
+
+    def test_a_wing_id_that_is_not_a_string(self):
+        e = self.broken(("wings", 0, "wing"), [])
+        self.assertIn(f"{self.PRE}: a wing's id must be a string: [[], "
+                      "'stables.loft', 'sleeping.inn', 'brew.house']", e)
+
+    def test_an_entrance_room_that_is_not_a_string(self):
+        e = self.broken(("entrance", "room"), [])
+        self.assertIn(f"{self.PRE}: entrance room [] is not a placed "
+                      "ground-storey room of part 'inn.courtyard gate'", e)
+
+    def test_an_outdoor_room_without_a_name(self):
+        for bad in ([], None):
+            with self.subTest(name=bad):
+                e = self.broken(("outdoor", 0, "name"), bad)
+                self.assertIn(f"{self.PRE} outdoor {bad!r}: an outdoor room "
+                              f"needs a name: a string, not {bad!r}", e)
+
+    @unittest.skipUnless(os.name == "nt", "relpath crosses drives on Windows only")
+    def test_a_file_on_another_drive_is_reported_not_raised(self):
+        """the review's F8: relpath cannot cross drives"""
+        here = os.path.splitdrive(os.getcwd())[0].upper()
+        other = "Z:" if here != "Z:" else "Y:"
+        path = os.path.join(other + os.sep, "no", "such", "file.json")
+        errors = []
+        self.assertIsNone(L._read(path, errors))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(errors[0].startswith(path + ": cannot read: "), errors[0])
+
+    def test_library_built_reports_the_loaders_own_findings(self):
+        """the review's F5: `library check` seeds the checker with what the
+        loader found; `library built` did not, so a file that cannot be
+        read, an entry that is no object and a duplicate id went unspoken"""
+        with tempfile.TemporaryDirectory(dir=".") as d:
+            os.makedirs(os.path.join(d, "built"))
+            with open(os.path.join(d, "built", "broken.json"), "w",
+                      encoding="utf-8") as f:
+                f.write("{not json")
+            with open(os.path.join(d, "built", "medieval.json"), "w",
+                      encoding="utf-8") as f:
+                json.dump({"built": [
+                    {"id": "dup.house.medieval.modest.village.1"},
+                    {"id": "dup.house.medieval.modest.village.1"},
+                    "a bare string"]}, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = wgmain.main(["library", "built", "--path", d])
+        lines = out.getvalue().splitlines()
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(line.endswith(os.sep + "broken.json" + ": cannot read: "
+                                          "Expecting property name enclosed in "
+                                          "double quotes: line 1 column 2 (char 1)")
+                            for line in lines), lines)
+        self.assertIn("ERROR medieval.json: a built entry is not a JSON object",
+                      lines)
+        self.assertIn("ERROR built id 'dup.house.medieval.modest.village.1' "
+                      "in medieval.json and medieval.json", lines)
 
 
 if __name__ == "__main__":
