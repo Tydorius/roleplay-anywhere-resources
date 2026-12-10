@@ -832,7 +832,10 @@ differs unless `--overwrite` replaces it. An entry is staged only after the chec
 an error refuses it and the checker's lines say why, a warning does not — the entry is staged
 and its warning printed. A configuration whose part the assembler gave up on — a wing laid out
 the old method, its rooms placed without records — yields no entry, and the command names the
-part and the room.
+part and the room. So does a build the entry cannot carry yet, and nothing of it is frozen: a
+part whose cellar is a bulkhead-only cellar (its plane is sized to the part's lot, which may
+start elsewhere than the part), and a part the recipe's wings do not name (it has no wing id
+to carry).
 
 Nothing in `library/built/` changes until a person copies staged entries in: which entries
 graduate from a staging folder into the library is a reviewed step, not the tool's.

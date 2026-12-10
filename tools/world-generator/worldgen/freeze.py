@@ -277,10 +277,17 @@ def entry(world, recipe, band, wealth, seed, lib):
         name = bl.design.name
         # the wing recipe this part was built from: a recipe may list one
         # wing twice (clinic.care and clinic.care 2), and both parts carry
-        # that wing's id — the part names tell them apart
-        wid = (((compound.compound.recipe_data or {}).get("wings") or {})
-               .get(name, {}).get("id")
-               or (entry_wing if name == gate else name))
+        # that wing's id — the part names tell them apart. The gate is the
+        # recipe's entrance wing; any other part the recipe's wings do not
+        # name has no id to carry — a part's name is never a wing id
+        wings_data = (compound.compound.recipe_data or {}).get("wings") or {}
+        wid = wings_data.get(name, {}).get("id")
+        if not wid and name == gate:
+            wid = entry_wing
+        if not wid:
+            problems.append(f"part {name}: the recipe's wings do not name "
+                            "it, so it has no wing id")
+            continue
         off = (bl.rect.x - O.x, bl.rect.y - O.y)
         frame = (bl.rect.x, bl.rect.y)
         uses = {r.name: r.use for r in bl.design.rooms}
@@ -320,6 +327,14 @@ def entry(world, recipe, band, wealth, seed, lib):
                                  bl.entrance_door[1] - O.y]}
             for f in (c for c in world.floors
                       if c.building == name and c.storey == 0):
+                if f.main_is_bulkhead:
+                    # a bulkhead-only cellar's plane is sized to the part's
+                    # lot, which may start elsewhere than the part: the entry
+                    # cannot place it yet, so nothing of the build is frozen
+                    problems.append(f"part {name} storey 0: a bulkhead-only "
+                                    "cellar's plane is not yet carried by "
+                                    "the entry")
+                    continue
                 lay = f.layout
                 cframe = (f.rect.x, f.rect.y)
                 # the cellar's rooms and doors sit in the basement's own frame
