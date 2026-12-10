@@ -63,6 +63,8 @@ class Library:
         return self.vocab.get("wealth", [])
 
     def family_of(self, purpose):
+        if not isinstance(purpose, str):
+            return None
         return self.vocab.get("purposes", {}).get(purpose)
 
     def outdoor_families(self):
@@ -76,12 +78,22 @@ class Library:
         return [l for l in self.layouts.values() if l.get("family") == family]
 
 
+def _shown(path):
+    """A path as a person reads it: relative to the working folder when it is
+    on the same drive, absolute when it is not (``relpath`` cannot cross
+    drives on Windows)."""
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        return os.path.abspath(path)
+
+
 def _read(path, errors):
     try:
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError) as e:
-        errors.append(f"{os.path.relpath(path)}: cannot read: {e}")
+        errors.append(f"{_shown(path)}: cannot read: {e}")
         return None
 
 
@@ -915,7 +927,8 @@ def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
     caps, stretch lines, no dead cells); the build gate stays the proof a
     placed room works. Returns the [w, h] floor size, or None when there is
     no usable size."""
-    if rec.get("family") not in families:
+    if not isinstance(rec.get("family"), str) \
+            or rec.get("family") not in families:
         err(f"{where}: inline family {rec.get('family')!r} is not one of the "
             f"vocabulary's families")
     size = rec.get("size")
@@ -942,7 +955,8 @@ def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
         if not _int_cell(at):
             err(f"{pw}: at must be [x, y], not {at!r}")
             at = None
-        if p.get("group") not in gtable:
+        if not isinstance(p.get("group"), str) \
+                or p.get("group") not in gtable:
             err(f"{pw}: group {p.get('group')!r} names no group of the "
                 f"groups table")
         if size is not None and psize is not None and at is not None and not (
@@ -1022,6 +1036,10 @@ def _check_built_room(lib, x, by_id, retired_ids, gtable, bound, bound_name,
                                       lib.vocab.get("families") or {}, where,
                                       err, synthetic)
     else:
+        if not isinstance(ref, str):
+            err(f"{where}: a room reference must name a fixed room, "
+                f"not {ref!r}")
+            return None, None
         room = by_id.get(ref)
         if room is None:
             if ref in retired_ids:
@@ -1084,6 +1102,9 @@ def _check_storey_rooms(lib, st, bound, bound_name, where, err, by_id,
             err(f"{where}: a room is not a JSON object")
             continue
         name = x.get("name")
+        if not isinstance(name, str) or not name:
+            err(f"{where}: a room needs a name: a string, not {name!r}")
+            continue
         if name in by_name:
             err(f"{where}: room name {name!r} repeats on this storey")
             continue
@@ -1107,10 +1128,10 @@ def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
             continue
         a, bb = d.get("a"), d.get("b")
         dw = f"{where} door {a!r}" + (f"-{bb!r}" if bb is not None else "")
-        if a not in by_name:
+        if not isinstance(a, str) or a not in by_name:
             err(f"{dw}: {a!r} names no room of this storey")
             continue
-        if bb is not None and bb not in by_name:
+        if bb is not None and (not isinstance(bb, str) or bb not in by_name):
             err(f"{dw}: {bb!r} names no room of this storey")
             continue
         if bb is not None and bb == a:
@@ -1208,7 +1229,9 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         err(f"{where}: a wing entry is not a JSON object")
 
     built_ids = [w.get("wing") for w in built_wings]
-    if recipe is not None:
+    if any(not isinstance(wid, str) for wid in built_ids):
+        err(f"{where}: a wing's id must be a string: {built_ids!r}")
+    elif recipe is not None:
         recipe_ids = [e.get("wing") for e in recipe.get("wings") or []
                       if isinstance(e, dict)]
         if Counter(built_ids) != Counter(recipe_ids):
@@ -1341,7 +1364,8 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
                     err(f"{where}: the entrance part's wing "
                         f"{built_wings[ew].get('wing')!r} is not the "
                         f"recipe's entrance wing {rw!r}")
-            room = ground_rooms.get(ew, {}).get(ern)
+            room = (ground_rooms.get(ew, {}).get(ern)
+                    if isinstance(ern, str) else None)
             if room is None:
                 err(f"{where}: entrance room {ern!r} is not a placed "
                     f"ground-storey room of part {ep!r}")
@@ -1432,9 +1456,12 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             continue
         name = o.get("name")
         ow = f"{where} outdoor {name!r}"
-        if name in onames:
+        if not isinstance(name, str) or not name:
+            err(f"{ow}: an outdoor room needs a name: a string, not {name!r}")
+        elif name in onames:
             err(f"{ow}: name repeats")
-        onames.add(name)
+        if isinstance(name, str):
+            onames.add(name)
         rect, record = _check_built_room(lib, o, by_id, retired_ids, gtable,
                                          fp, "footprint", ow, err, full=False)
         if record is not None:
