@@ -125,13 +125,14 @@ def portal_jumps(world):
 
 def dropped_failures(failures):
     """The failures that mean planned content was dropped or cannot be built: a
-    building with no space in its zone, a zone that never placed, a storey
-    reduced to single-storey, a compound (or part of one) nobody can walk to,
-    and two parts of a compound that stand on one cell. These are errors, not
-    notes — the command exits non-zero."""
+    building with no space in its zone, a whole compound with none, a zone that
+    never placed, a storey reduced to single-storey, a compound (or part of one)
+    nobody can walk to, and two parts of a compound that stand on one cell. These
+    are errors, not notes — the command exits non-zero."""
     out = []
     for (what, reason) in failures:
-        if (what.startswith("building ") and reason == "no space in zone") \
+        if (what.startswith(("building ", "compound "))
+                and reason == "no space in zone") \
                 or (what.startswith("zone ") and reason == "not placed") \
                 or (what.startswith("floors of ") and "single-storey" in reason) \
                 or (what.startswith("compound ") and "not reachable" in reason) \
