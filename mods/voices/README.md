@@ -14,8 +14,10 @@ The engine can do much more than that. This folder covers:
 **Game version:** built for Anywhere RPG 1.0. The voice-picking rules below were worked out from
 version 0.16's config files and code and tested against a live server. They were re-checked on
 1.0, and these parts are unchanged: the voice matcher, the text filter, `tts/custom-tts-config.json`
-and `voiceProfile`. `voices-delivery-cues` was rebuilt on 1.0's `overseer/scene_dsl.txt`, plus its
-one paragraph. It was tested in the live 1.0 game. The 0.18 version is on the `0.18` branch.
+and `voiceProfile`. `voices-delivery-cues` is the game's stock `overseer/scene_dsl.txt` plus its
+one paragraph, rebuilt on **1.5's** file (build 27126422) on 2026-12-09: 1.5 added `range` to
+`USE_ITEM`, a follow rule to `MOVE_TO`, and new wording for `range`. The voice rules were tested in
+the live 1.0 game and not re-tested since. The 0.18 version is on the `0.18` branch.
 
 **After every game update, re-check the cue pack.** It replaces the game's whole `scene_dsl.txt`,
 so an old copy silently undoes whatever the update changed in that file. Run:
