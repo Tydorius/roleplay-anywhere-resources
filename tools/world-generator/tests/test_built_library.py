@@ -370,6 +370,23 @@ class TestRealEntries(unittest.TestCase):
     def test_the_clinic_spine_checks_clean(self):
         self.assertEqual(checked(real("clinic.spine.modern.modest.1")), ([], []))
 
+    def test_the_spines_carry_their_corridor(self):
+        """the only thing that joins a spine's parts: its rect, its wall and
+        the cells the layout opened, as the build's spec has them"""
+        clinic = real("clinic.spine.modern.modest.1")["corridors"]
+        self.assertEqual(clinic, [{"rect": [17, 7, 26, 3], "wall": "timber",
+                                   "doors": [[25, 7], [25, 9], [38, 7]]}])
+        agri = real("agri.station.scifi.modest.1")["corridors"]
+        self.assertEqual(agri, [{"rect": [23, 19, 32, 3], "wall": "timber",
+                                 "doors": [[34, 19], [49, 19]]}])
+
+    def test_the_other_five_carry_no_corridor(self):
+        for name in REAL_NAMES:
+            if name.startswith(("clinic.spine", "agri.station")):
+                continue
+            with self.subTest(entry=name):
+                self.assertEqual(real(name)["corridors"], [])
+
     def test_the_farmstead_industrial_checks_clean(self):
         self.assertEqual(checked(real("farmstead.industrial.industrial.modest.1")), ([], []))
 
@@ -857,6 +874,102 @@ class TestRealEntryRules(unittest.TestCase):
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.s1: sleeps "
                              "{'singles': 0, 'couples': 0} is not the placed "
                              "bedrooms' {'singles': 4, 'couples': 1}"])
+
+    # ---- corridors (bl-02b-3): a spine's corridor, its rect, wall and doors
+
+    CLINIC = "clinic.spine.modern.modest.1"
+    CPRE = f"built {real(CLINIC)['id']}"
+    IPRE = f"built {real(INN)['id']}"
+
+    @staticmethod
+    def corridor(b, **changes):
+        b["corridors"][0].update(changes)
+
+    def test_a_corridor_off_the_footprint(self):
+        e = self.broken(self.CLINIC,
+                        lambda b: self.corridor(b, rect=[0, 0, 60, 3]))
+        self.assertIn(f"{self.CPRE} corridor 0: rect "
+                      "[0, 0, 60, 3] is not inside the footprint [43, 17]", e)
+
+    def test_a_corridor_over_a_wing(self):
+        e = self.broken(self.CLINIC,
+                        lambda b: self.corridor(b, rect=[18, 0, 11, 7]))
+        self.assertIn(f"{self.CPRE}: corridor 0 [18, 0, 11, 7] "
+                      "overlaps the rect of part 'clinic.care'", e)
+
+    def test_two_corridors_overlapping(self):
+        def m(b):
+            second = copy.deepcopy(b["corridors"][0])
+            second.update(rect=[17, 8, 26, 2], doors=[])   # one column over the first
+            b["corridors"].append(second)
+        e = self.broken(self.CLINIC, m)
+        self.assertIn(f"{self.CPRE}: the rects of corridors "
+                      "0 and 1 overlap", e)
+
+    def test_a_corridor_door_off_its_edge(self):
+        e = self.broken(self.CLINIC, lambda b: self.corridor(b, doors=[[25, 8]]))
+        self.assertEqual(e, [f"{self.CPRE} corridor 0: door "
+                             "[25, 8] is not on the corridor's own edge"])
+
+    def test_a_corridor_door_outside_the_footprint(self):
+        e = self.broken(self.CLINIC, lambda b: self.corridor(b, doors=[[60, 7]]))
+        self.assertEqual(e, [f"{self.CPRE} corridor 0: door "
+                             "[60, 7] is not a cell inside the footprint"])
+
+    def test_a_corridor_door_opened_twice(self):
+        e = self.broken(self.CLINIC,
+                        lambda b: self.corridor(b, doors=[[25, 7], [25, 7]]))
+        self.assertEqual(e, [f"{self.CPRE} corridor 0: door "
+                             "[25, 7] is opened twice"])
+
+    def test_a_corridor_without_its_wall(self):
+        for wall in (None, "", "  "):
+            with self.subTest(wall=wall):
+                def m(b):
+                    if wall is None:
+                        b["corridors"][0].pop("wall")
+                    else:
+                        self.corridor(b, wall=wall)
+                e = self.broken(self.CLINIC, m)
+                self.assertEqual(e, [f"{self.CPRE} corridor 0: wall "
+                                     "must be the corridor's wall material, "
+                                     f"not {wall!r}"])
+
+    def test_corridors_that_are_not_a_list(self):
+        for bad in ("x", {"rect": [17, 7, 26, 3]}):
+            with self.subTest(corridors=bad):
+                def m(b):
+                    b["corridors"] = bad
+                e = self.broken(self.CLINIC, m)
+                self.assertEqual(e, [f"{self.CPRE}: corridors must "
+                                     f"be a list, not {bad!r}"])
+
+    def test_a_corridor_that_is_not_an_object(self):
+        def m(b):
+            b["corridors"] = ["spine"]
+        e = self.broken(self.CLINIC, m)
+        self.assertEqual(e, [f"{self.CPRE} corridor 0: is not a JSON "
+                             "object",
+                             f"{self.CPRE}: a spine recipe's entry "
+                             "needs its corridor — without it the parts do not touch"])
+
+    def test_a_spine_entry_with_no_corridor(self):
+        for m in (lambda b: b.__setitem__("corridors", []),
+                  lambda b: b.__setitem__("corridors", None),
+                  lambda b: b.pop("corridors")):
+            with self.subTest(mutation=m):
+                e = self.broken(self.CLINIC, m)
+                self.assertEqual(e, [f"{self.CPRE}: a spine recipe's "
+                                     "entry needs its corridor — without it the "
+                                     "parts do not touch"])
+
+    def test_an_outdoor_room_on_a_corridor(self):
+        def m(b):
+            b["corridors"] = [{"rect": [25, 13, 11, 11], "wall": "timber",
+                               "doors": []}]
+        e = self.broken(INN, m)
+        self.assertEqual(e, [f"{self.IPRE}: outdoor "
+                             "'Inn yard' overlaps corridor 0"])
 
 
 if __name__ == "__main__":
