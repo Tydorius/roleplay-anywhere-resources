@@ -102,6 +102,19 @@ def string_leaves(obj, path=()):
         yield path, obj
 
 
+def nodes(obj, path=()):
+    """Every node of a nested JSON structure below the root — a list, an
+    object, a number or a boolean included — with the path to it."""
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            yield path + (key,)
+            yield from nodes(value, path + (key,))
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            yield path + (i,)
+            yield from nodes(value, path + (i,))
+
+
 # real shipped fixed rooms, sized to fit a small footprint
 HALL = "washroom.small.b.tight.flush"      # 3x4, poor-modest
 GARRET = "bedroom.tiny.b.tight.flush"      # 2x3, sleeps one single, poor-modest
@@ -1332,6 +1345,94 @@ class TestWrongShapes(unittest.TestCase):
                       lines)
         self.assertIn("ERROR built id 'dup.house.medieval.modest.village.1' "
                       "in medieval.json and medieval.json", lines)
+
+    # ---- checker-03: the same probe, wider — every node, a container, a
+    # number or a boolean included
+
+    SHAPES = ([], {}, 5, True, "x", {"_": 1})
+
+    def test_no_node_of_the_inn_raises(self):
+        """every node of the inn entry, a list, an object, a number or a
+        boolean included, each replaced by six shapes. After checker-01 the
+        strings were safe; thirty of these still raised"""
+        n = 0
+        for path in nodes(real(INN)):
+            where = ".".join(map(str, path))
+            for bad in self.SHAPES:
+                n += 1
+                with self.subTest(path=where, value=bad):
+                    try:
+                        self.broken(path, bad)
+                    except Exception as exc:
+                        self.fail(f"{where} = {bad!r} raised "
+                                  f"{type(exc).__name__}: {exc}")
+        self.assertEqual(n, 10668, "1,778 nodes, each replaced six times")
+
+    def test_a_list_that_is_no_list(self):
+        """before checker-03, a number or a boolean in one of these places
+        raised TypeError"""
+        for path, bad, line in (
+                (("wings",), True,
+                 f"{self.PRE}: wings must be a list, not True"),
+                (("outdoor",), 5,
+                 f"{self.PRE}: outdoor must be a list, not 5"),
+                (("basement", "rooms"), True,
+                 f"{self.PRE} basement: rooms must be a list, not True"),
+                (("basement", "doors"), 5,
+                 f"{self.PRE} basement: doors must be a list, not 5"),
+                (self.GATE + ("doors",), True,
+                 f"{self.FRONT}: doors must be a list, not True")):
+            with self.subTest(path=path, value=bad):
+                self.assertIn(line, self.broken(path, bad))
+
+    def test_a_sleeps_that_was_reported_is_counted_as_none(self):
+        """a record's sleeps are refused where its room stands; the sum at
+        the entry's end read them anyway, and raised"""
+        chamber = ("wings", 2, "storeys", 1, "rooms", 2)
+        where = f"{self.PRE} wing sleeping.inn part sleeping.inn storey 1"
+        e = self.broken(chamber + ("inline", "sleeps"), True)
+        self.assertIn(f"{where} room 'Guest chamber': sleeps must be an "
+                      "object, not True", e)
+        self.assertIn(f"{self.PRE}: sleeps {{'singles': 4, 'couples': 1}} is "
+                      "not the placed bedrooms' {'singles': 3, 'couples': 1}",
+                      e)
+        e = self.broken(chamber + ("inline", "sleeps"),
+                        {"singles": "x", "couples": 1})
+        self.assertIn(f"{where} room 'Guest chamber': sleeps.singles must be "
+                      "an int >= 0, not 'x'", e)
+        self.assertIn(f"{self.PRE}: sleeps {{'singles': 4, 'couples': 1}} is "
+                      "not the placed bedrooms' {'singles': 3, 'couples': 2}",
+                      e)
+
+    def test_a_size_of_booleans_is_refused(self):
+        """true is not a number: it passed as 1"""
+        piece = self.TAPROOM + ("inline", "pieces", 0)
+        for path, line in (
+                (self.TAPROOM + ("inline", "size"),
+                 f"{self.FRONT} room 'Taproom': inline size must be [w, h], "
+                 "1-40 cells, not [True, 2]"),
+                (piece + ("size",),
+                 f"{self.FRONT} room 'Taproom' piece 'light.small': size must "
+                 "be [w, h] with each side at least 1, not [True, 2]"),
+                (("footprint",),
+                 f"{self.PRE}: footprint must be [w, h], 1-100 cells"),
+                (("basement", "footprint"),
+                 f"{self.PRE} basement: footprint must be [w, h], 1-100 "
+                 "cells"),
+                (("wings", 0, "rect"),
+                 f"{self.PRE} wing inn.front part inn.courtyard gate: rect "
+                 "must be [x, y, w, h], not [True, 2]")):
+            with self.subTest(path=path):
+                self.assertIn(line, self.broken(path, [True, 2]))
+
+    def test_a_role_that_names_no_role_of_the_vocabulary(self):
+        """a piece's group was checked against its table; its role was only
+        asked to be a string"""
+        e = self.broken(self.TAPROOM + ("inline", "pieces", 0, "role"),
+                        "no.such.role")
+        self.assertIn(f"{self.FRONT} room 'Taproom' piece 'no.such.role': "
+                      "role 'no.such.role' names no role of the vocabulary",
+                      e)
 
 
 if __name__ == "__main__":

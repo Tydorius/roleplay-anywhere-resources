@@ -182,8 +182,9 @@ def load(path=LIB_DIR):
 # ------------------------------------------------------------------ checks
 
 def _size_ok(v, lo=1, hi=40):
-    return (isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) and lo <= x <= hi
-                                                       for x in v))
+    return (isinstance(v, list) and len(v) == 2
+            and all(isinstance(x, int) and not isinstance(x, bool)
+                    and lo <= x <= hi for x in v))
 
 
 def _fits(piece, space):
@@ -926,13 +927,16 @@ def _on_edge(rect, cell):
             and (cell[0] in (x, x + w - 1) or cell[1] in (y, y + h - 1)))
 
 
-def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
+def _check_inline_room(rec, gtable, vocab, where, err, synthetic=False):
     """An inline room record: the room as this build composed, stretched or
     filled it, checked for structure alone — the shape of the record, not
     the authoring rules every stored room must pass (size bands, aspect
     caps, stretch lines, no dead cells); the build gate stays the proof a
-    placed room works. Returns the [w, h] floor size, or None when there is
-    no usable size."""
+    placed room works. ``vocab`` is the library's vocabulary: the record's
+    family and each piece's role are names of it. Returns the [w, h] floor
+    size, or None when there is no usable size."""
+    families = (vocab or {}).get("families") or {}
+    roles = (vocab or {}).get("roles") or {}
     if not isinstance(rec.get("family"), str) \
             or rec.get("family") not in families:
         err(f"{where}: inline family {rec.get('family')!r} is not one of the "
@@ -952,6 +956,8 @@ def _check_inline_room(rec, gtable, families, where, err, synthetic=False):
         pw = f"{where} piece {p.get('role')!r}"
         if not isinstance(p.get("role"), str):
             err(f"{pw}: role must be a string, not {p.get('role')!r}")
+        elif p["role"] not in roles:
+            err(f"{pw}: role {p['role']!r} names no role of the vocabulary")
         psize = p.get("size")
         if not _size_ok(psize):
             err(f"{pw}: size must be [w, h] with each side at least 1, "
@@ -1042,9 +1048,8 @@ def _check_built_room(lib, x, by_id, retired_ids, gtable, bound, bound_name,
                     err(f"{where}: an inline room is placed as it stands: "
                         f"it carries no {stray}")
             record = inline
-            size = _check_inline_room(inline, gtable,
-                                      lib.vocab.get("families") or {}, where,
-                                      err, synthetic)
+            size = _check_inline_room(inline, gtable, lib.vocab, where, err,
+                                      synthetic)
     else:
         if not isinstance(ref, str):
             err(f"{where}: a room reference must name a fixed room, "
@@ -1107,7 +1112,13 @@ def _check_storey_rooms(lib, st, bound, bound_name, where, err, by_id,
     Returns {name: (floor rect or None, record or None)} in placement
     order."""
     by_name = {}
-    for x in st.get("rooms") or []:
+    rooms = st.get("rooms")
+    if rooms is None:
+        rooms = []
+    if not isinstance(rooms, list):
+        err(f"{where}: rooms must be a list, not {rooms!r}")
+        rooms = []
+    for x in rooms:
         if not isinstance(x, dict):
             err(f"{where}: a room is not a JSON object")
             continue
@@ -1131,8 +1142,13 @@ def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
     a pair opens two cells — the first on ``a``'s wall ring, the second on
     ``b``'s, one step apart — an outward door one cell on ``a``'s ring; no
     pair of rooms repeats. Returns every cell the doors opened."""
+    if doors is None:
+        doors = []
+    if not isinstance(doors, list):
+        err(f"{where}: doors must be a list, not {doors!r}")
+        doors = []
     opened, seen_pairs = [], set()
-    for d in doors or []:
+    for d in doors:
         if not isinstance(d, dict):
             err(f"{where}: a door is not a JSON object")
             continue
@@ -1241,7 +1257,12 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     # rect on the plan, with no more storeys than the wing recipe's (the
     # height rules may cap a wing below it). A recipe wing that stands twice
     # repeats its id verbatim (agri.dome twice); the parts tell the two apart
-    raw_wings = b.get("wings") or []
+    raw_wings = b.get("wings")
+    if raw_wings is None:
+        raw_wings = []
+    if not isinstance(raw_wings, list):
+        err(f"{where}: wings must be a list, not {raw_wings!r}")
+        raw_wings = []
     built_wings = [w for w in raw_wings if isinstance(w, dict)]
     if len(built_wings) != len(raw_wings):
         err(f"{where}: a wing entry is not a JSON object")
@@ -1495,7 +1516,13 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     outdoor_fams = lib.outdoor_families()
     onames = set()
     orects = []
-    for o in b.get("outdoor") or []:
+    outdoor = b.get("outdoor")
+    if outdoor is None:
+        outdoor = []
+    if not isinstance(outdoor, list):
+        err(f"{where}: outdoor must be a list, not {outdoor!r}")
+        outdoor = []
+    for o in outdoor:
         if not isinstance(o, dict):
             err(f"{where} outdoor: an entry is not a JSON object")
             continue
@@ -1601,9 +1628,14 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
     total = {"singles": 0, "couples": 0}
     for rec in records:
         if rec.get("family") in SLEEP_FAMILIES:
-            rsl = rec.get("sleeps") or {}
-            total["singles"] += rsl.get("singles") or 0
-            total["couples"] += rsl.get("couples") or 0
+            # a record's sleeps were checked where its room stands; a wrong
+            # one was reported there, and is counted as none here
+            rsl = rec.get("sleeps")
+            rsl = rsl if isinstance(rsl, dict) else {}
+            for key in ("singles", "couples"):
+                n = rsl.get(key)
+                if isinstance(n, int) and not isinstance(n, bool):
+                    total[key] += n
     if b.get("sleeps") is None:
         err(f"{where}: sleeps is required — the number a stamp advertises "
             f"to cover residents")

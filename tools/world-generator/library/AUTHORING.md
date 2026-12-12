@@ -762,8 +762,9 @@ offline authoring tool.
 - **A room is a reference or a record — exactly one.** `room` names a fixed room from
   `rooms/<family>.json` (an active one — a retired room is an error); `inline` carries the
   record itself: `family` from the vocabulary, `size` `[w, h]` of 1–40 cells, `doors` (the
-  record's own door offsets along each side), `sleeps`, and `pieces` — each with a `role`,
-  a `size`, an `at` on the room's floor and a `group` of the groups table. The rest of a
+  record's own door offsets along each side), `sleeps`, and `pieces` — each with a `role`
+  of the vocabulary, a `size`, an `at` on the room's floor and a `group` of the groups
+  table. The rest of a
   stored room's fields (`id`, `style`, `wealth`, …) may ride along; the checker reads only
   these. Freezing never freezes the objects: pieces keep their group refs, resolved fresh
   per world, so ten stamped inns still differ in their furniture, materials and wear.
