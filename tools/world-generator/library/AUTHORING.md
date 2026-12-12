@@ -713,7 +713,7 @@ offline authoring tool.
   "id": "inn.courtyard.medieval.modest.village.s7",
   "recipe": "inn.courtyard", "band": "medieval", "wealth": "modest",
   "settlement": "village",
-  "seed": 7, "source": "freeze", "footprint": [30, 14],
+  "seed": 7, "source": "freeze", "shape": "courtyard", "footprint": [30, 14],
   "sleeps": {"singles": 2, "couples": 0},
   "entrance": {"part": "inn gate", "room": "Taproom", "cell": [6, 0]},
   "wings": [
@@ -768,7 +768,8 @@ offline authoring tool.
   these. Freezing never freezes the objects: pieces keep their group refs, resolved fresh
   per world, so ten stamped inns still differ in their furniture, materials and wear.
   `use`, `turn` (0–3), `mirror`, `at` and an optional per-room `wealth` override mean what
-  they meant in bl-01. `"synthetic": true` marks an assembler filler room: it may go
+  they meant in bl-01 — `turn` and `mirror` turn a referenced room alone: an inline record
+  is placed as it stands. `"synthetic": true` marks an assembler filler room: it may go
   without a `use` and with no `pieces`; any other room needs both. Names are unique within
   their storey alone — the same name may stand on another wing or storey.
 - **`at` is the floor's top-left cell, and the walls stand outside it.** The room's outer
@@ -782,15 +783,21 @@ offline authoring tool.
   storeys than its recipe**, and may have fewer: the height rules cap a wing where it stands
   (a merchant house's living wing is one storey in a village, two in a town), and the entry
   carries what was built. **`stairs`** per storey: the ground storey `up` alone, the top
-  `down` alone, a middle both, a one-storey wing neither.
+  `down` alone, a middle both, a one-storey wing neither. A storey holds at least one room.
+  A stair's cell stands on a room's floor of its own storey, inside its own wing's rect, on
+  no cell a door opens.
 - **Doors live inside the storey they open.** `a` and `b` name rooms of that storey;
   `b: null` is an outward door. A pair opens two cells — the first on `a`'s ring, the
   second on `b`'s, one step apart; an outward door opens one cell. A pair may not repeat
-  (an outward door may). **`entrance`** keys by `part`: the wing must be the recipe's
-  entrance wing, `room` a placed ground-storey room of that part, and `cell` a cell on the
-  footprint's edge and the room's ring that no door already opens.
+  (an outward door may), and no cell is opened twice. **`entrance`** keys by `part`: the
+  wing must be the recipe's entrance wing, `room` a placed ground-storey room of that part,
+  and `cell` a cell on the footprint's edge and the room's ring that no door already opens.
+- **`shape`** is the recipe's own shape, as the library names it: the stamp reads it to know
+  how the parts join.
+- **`retired`**, when it stands in an entry, is `true` or `false` — never a string.
 - **`outdoor`** rooms are fixed rooms of the outdoor families (courtyard, garden, yard)
-  placed in the open space the wings leave, overlapping no wing room.
+  placed in the open space the wings leave, overlapping no wing's rect — neither its rooms
+  nor the walls between and around them.
 - **`corridors`** carries a spine's walled corridor — the only thing that joins its parts — as
   the layout built it. Each has a `rect` inside the footprint, clear of every wing's rect and of
   every other corridor's; the `wall` its walls are made of; and `doors`, the cells the layout
@@ -819,8 +826,9 @@ offline authoring tool.
 
 `check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
-parts and rects, room placements and records, rings and doors, the stairs presence rules,
-the basement's frame and bulkhead, the corridor's rect, wall and doors, and the sleeps sum.
+parts and rects, room placements and records, rings and doors, the stairs rules (presence,
+and where a stair stands), the basement's frame and bulkhead, the corridor's rect, wall and
+doors, and the sleeps sum.
 Geometry past rect math — reachability from the entrance, stair alignment on every storey,
 sealed storeys, the foundation rule — is checked later, before a stamp ships.
 

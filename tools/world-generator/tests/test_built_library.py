@@ -132,11 +132,13 @@ def built_lib():
     return lib
 
 
+# The stair stands on the Hall's floor and on the Garret's above it; the
+# Yard stands on the open ground the wings leave in the footprint's east.
 GOOD_BUILT = {
     "id": "test.house.medieval.modest.village.1",
     "recipe": "test.house", "band": "medieval", "wealth": "modest",
     "settlement": "village",
-    "seed": 7, "source": "freeze", "footprint": [16, 12],
+    "seed": 7, "source": "freeze", "shape": "row", "footprint": [22, 12],
     "sleeps": {"singles": 2, "couples": 0},
     "entrance": {"part": "gate", "room": "Hall", "cell": [3, 11]},
     "wings": [
@@ -146,16 +148,16 @@ GOOD_BUILT = {
                        {"name": "Bath", "room": HALL, "use": "washroom",
                         "at": [7, 7], "turn": 0, "mirror": False}],
              "doors": [{"a": "Hall", "b": "Bath", "cells": [[5, 8], [6, 8]]}],
-             "stairs": {"up": [3, 3]}},
+             "stairs": {"up": [3, 8]}},
             {"rooms": [{"name": "Garret", "room": GARRET, "use": "guest_room",
-                        "at": [2, 2], "turn": 0, "mirror": False}],
+                        "at": [2, 7], "turn": 0, "mirror": False}],
              "doors": [],
-             "stairs": {"down": [3, 3]}}]},
+             "stairs": {"down": [3, 8]}}]},
         {"wing": "a.sleep", "part": "sleep", "rect": [11, 0, 5, 12], "storeys": [
             {"rooms": [{"name": "Chamber", "room": CHAMBER, "use": "bedroom",
                         "at": [12, 7], "turn": 0, "mirror": False}],
              "doors": []}]}],
-    "outdoor": [{"name": "Yard", "room": YARD, "at": [6, 1], "turn": 0}],
+    "outdoor": [{"name": "Yard", "room": YARD, "at": [18, 3], "turn": 0}],
     "basement": {
         "entry": "stair", "footprint": [8, 6], "at": [2, 6],
         "rooms": [{"name": "Cellar", "room": CELLAR, "use": "cellar",
@@ -343,9 +345,9 @@ class TestBuiltChecker(unittest.TestCase):
 
     def test_a_door_cell_outside_the_footprint(self):
         def m(b):
-            b["wings"][0]["storeys"][0]["doors"][0]["cells"] = [[5, 8], [20, 8]]
+            b["wings"][0]["storeys"][0]["doors"][0]["cells"] = [[5, 8], [26, 8]]
         e = self.check(m)
-        self.assertTrue(any("cell [20, 8] is not a cell inside the footprint"
+        self.assertTrue(any("cell [26, 8] is not a cell inside the footprint"
                             in x for x in e), e)
 
     def test_stairs_on_the_wrong_storeys(self):
@@ -416,7 +418,7 @@ class TestShippedRecipe(unittest.TestCase):
             "id": "farmstead.l.medieval.modest.village.1",
             "recipe": "farmstead.l", "band": "medieval", "wealth": "modest",
             "settlement": "village",
-            "seed": 3, "source": "freeze", "footprint": [20, 16],
+            "seed": 3, "source": "freeze", "shape": "l", "footprint": [20, 16],
             "sleeps": {"singles": 1, "couples": 0},
             "entrance": {"part": "farmstead.l gate", "room": "Bedchamber",
                          "cell": [1, 0]},
@@ -632,7 +634,10 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(INN, m)
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.village.s1: the "
                              "rects of parts 'inn.courtyard gate' and "
-                             "'brew.house' overlap"])
+                             "'brew.house' overlap",
+                             "built inn.courtyard.medieval.modest.village.s1: "
+                             "outdoor 'Inn yard' overlaps the rect of part "
+                             "'brew.house'"])
 
     def test_a_wing_with_more_storeys_than_its_recipe(self):
         def m(b):
@@ -898,7 +903,13 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(INN, m)
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.village.s1 wing "
                              "inn.front part inn.courtyard gate storey 0 door "
-                             "'Taproom'-'Kitchen': repeats an earlier pair"])
+                             "'Taproom'-'Kitchen': repeats an earlier pair",
+                             "built inn.courtyard.medieval.modest.village.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Kitchen': cell [30, 5] is opened twice",
+                             "built inn.courtyard.medieval.modest.village.s1 wing "
+                             "inn.front part inn.courtyard gate storey 0 door "
+                             "'Taproom'-'Kitchen': cell [31, 5] is opened twice"])
 
     def test_a_door_joining_a_room_to_itself(self):
         def m(b):
@@ -1069,6 +1080,117 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(INN, m)
         self.assertEqual(e, [f"{self.IPRE}: outdoor "
                              "'Inn yard' overlaps corridor 0"])
+
+    # ---- where a stair stands, and what a storey holds (checker-02)
+
+    SLEEP = IPRE + " wing sleeping.inn part sleeping.inn storey 0"
+
+    def test_a_stair_in_another_wing(self):
+        def m(b):
+            b["wings"][2]["storeys"][0]["stairs"]["up"] = [51, 18]
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.SLEEP}: stairs.up [51, 18] is outside the "
+                      "wing's rect [0, 13, 13, 10]", e)
+
+    def test_a_stair_on_open_ground(self):
+        """inside the wing's rect, on no room's floor"""
+        def m(b):
+            b["wings"][2]["storeys"][0]["stairs"]["up"] = [12, 22]
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.SLEEP}: stairs.up [12, 22] is on no room's "
+                      "floor", e)
+
+    def test_a_stair_on_a_door_cell(self):
+        """a door's cell lies in a wall: the line names the door, not the
+        missing floor"""
+        def m(b):
+            st = b["wings"][2]["storeys"][0]
+            st["stairs"]["up"] = list(st["doors"][0]["cells"][0])
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.SLEEP}: stairs.up [6, 16] is a cell a door "
+                      "opens", e)
+        self.assertNotIn(f"{self.SLEEP}: stairs.up [6, 16] is on no room's "
+                         "floor", e)
+
+    def test_stairs_that_are_no_object(self):
+        """read as none before: on a one-storey wing, where no stair is
+        wanted, the value passed unspoken"""
+        e = self.broken(INN, lambda b: b["wings"][0]["storeys"][0].update(
+            stairs=[]))
+        self.assertIn(f"{self.IPRE} wing inn.front part inn.courtyard gate "
+                      "storey 0: stairs must be an object holding stair "
+                      "cells, not []", e)
+
+    def test_a_stair_cell_that_is_not_a_cell(self):
+        for bad in ([8], "8,18", [[8], [18]]):
+            with self.subTest(cell=bad):
+                def m(b):
+                    b["wings"][2]["storeys"][0]["stairs"]["up"] = bad
+                e = self.broken(INN, m)
+                self.assertIn(f"{self.SLEEP}: stairs.up must be an [x, y] "
+                              f"cell, not {bad!r}", e)
+
+    def test_a_cell_opened_by_two_doors(self):
+        """an outward door on a cell a pair already opened"""
+        def m(b):
+            st = b["wings"][0]["storeys"][0]
+            st["doors"].append({"a": "Kitchen", "b": None,
+                                "cells": [list(st["doors"][0]["cells"][1])]})
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.IPRE} wing inn.front part inn.courtyard gate "
+                      "storey 0 door 'Kitchen': cell [31, 5] is opened twice",
+                      e)
+
+    def test_an_empty_storey(self):
+        def m(b):
+            b["wings"][2]["storeys"][1]["rooms"] = []
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.IPRE} wing sleeping.inn part sleeping.inn "
+                      "storey 1: a storey holds at least one room", e)
+
+    def test_a_shape_that_is_not_the_recipes(self):
+        e = self.broken(INN, lambda b: b.pop("shape"))
+        self.assertIn(f"{self.IPRE}: shape must be the recipe's ('courtyard'), "
+                      "not None", e)
+        e = self.broken(INN, lambda b: b.update(shape="spine"))
+        self.assertIn(f"{self.IPRE}: shape must be the recipe's ('courtyard'), "
+                      "not 'spine'", e)
+
+    def test_a_retired_that_is_not_true_or_false(self):
+        e = self.broken(INN, lambda b: b.update(retired="yes"))
+        self.assertIn(f"{self.IPRE}: retired must be true or false, not 'yes'",
+                      e)
+
+    def test_a_turn_or_a_mirror_on_an_inline_room(self):
+        """placed as it stands: an inline room is turned by nobody"""
+        for stray in ("turn", "mirror"):
+            with self.subTest(stray=stray):
+                def m(b):
+                    b["wings"][0]["storeys"][0]["rooms"][0][stray] = 1
+                e = self.broken(INN, m)
+                self.assertIn(f"{self.IPRE} wing inn.front part "
+                              "inn.courtyard gate storey 0 room 'Taproom': an "
+                              f"inline room is placed as it stands: it carries "
+                              f"no {stray}", e)
+
+    def test_a_bulkhead_that_is_no_object(self):
+        for bad in ([], "cell", True):
+            with self.subTest(bulkhead=bad):
+                def m(b):
+                    b["basement"]["bulkhead"] = bad
+                e = self.broken(INN, m)
+                self.assertIn(f"{self.IPRE} basement: bulkhead must be an "
+                              "object holding a cell and a cellar cell, "
+                              f"not {bad!r}", e)
+
+    def test_an_outdoor_room_on_a_wings_walls(self):
+        """the review's C1: on the gate wing's south wall ring, where its
+        doors open — no room's floor, so nothing refused it before"""
+        def m(b):
+            b["outdoor"][0]["at"] = [25, 6]
+        e = self.broken(INN, m)
+        self.assertIn(f"{self.IPRE}: outdoor 'Inn yard' overlaps the rect of "
+                      "part 'inn.courtyard gate'", e)
 
 
 class TestWrongShapes(unittest.TestCase):
