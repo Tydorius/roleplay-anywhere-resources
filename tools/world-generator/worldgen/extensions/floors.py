@@ -526,8 +526,16 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
         entrance_side=design.entrance_side, furniture=base.furniture,
         wealth=design.wealth, condition=design.condition,
         loot_pool=design.loot_pool)
-    layout = assembler.wing_build(cellar, (rect.x, rect.y), (rect.w, rect.h),
-                                  templates=world.templates)
+    # bl-03: a stamped gate carries its cellar as frozen — the rooms, doors
+    # and stair cells the entry built, its pieces resolved for this world
+    stamped = getattr(bl, "stamped_cellar", None)
+    pin = {}
+    if stamped is not None:
+        make, pin = stamped
+        layout = make(rect, region_name, world.templates)
+    else:
+        layout = assembler.wing_build(cellar, (rect.x, rect.y), (rect.w, rect.h),
+                                      templates=world.templates)
     if layout is None:
         layout = layout_rooms(cellar, rect, rng, world.templates,
                               furniture=base.furniture)
@@ -535,7 +543,8 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
         # a cellar is sealed: the entrance-side door the assembly opened on
         # the target ring is the same build-time fiction a storey's is —
         # strip it from the rooms so no opening sits on the plane's border
-        # (the stairs are the only way in)
+        # (the stairs are the only way in); a stamped cellar is sealed the
+        # same way
         ring = _ring(layout.rect)
         for room in layout.rooms:
             room.doors -= ring
@@ -573,7 +582,7 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     # cancels the build, so resolve it before the inside stair commits
     ocell, hatch_t = None, None
     if outside is not None:
-        ocell = _pick_outside_cell(world, b, outside)
+        ocell = pin.get("hatch") or _pick_outside_cell(world, b, outside)
         hatch_t = _hatch_template(world, plan_data, _band_of(plan_data))
         if ocell is None:
             where = outside[0]
@@ -586,7 +595,11 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
                                     f"no free cell for the bulkhead in {where}; "
                                     f"kept the inside stair only"))
     cell = None
-    if g_room is not None:
+    if g_room is not None and pin.get("ground") is not None \
+            and _room_with(bl, pin["ground"]) is not None:
+        cell = pin["ground"]
+        g_room = _room_holding(bl, cell)
+    elif g_room is not None:
         cell = _pick_stair_cell(world, [g_room], avoid=avoid) \
             or _pick_stair_cell(world, [g_room], avoid=avoid, relax=True) \
             or _pick_stair_cell(world, bl.rooms, avoid=avoid, relax=True)
@@ -599,8 +612,13 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     if cell is not None:
         prefer = (layout.rect.x + (cell[0] - bl.rect.x),
                   layout.rect.y + (cell[1] - bl.rect.y))
-        ccell = _pick_stair_cell(world, layout.rooms, prefer=prefer) \
-            or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+        if pin.get("cellar") is not None:
+            ccell = (layout.rect.x + pin["cellar"][0], layout.rect.y + pin["cellar"][1])
+            if _room_with(layout, ccell) is None:
+                ccell = None
+        if ccell is None:
+            ccell = _pick_stair_cell(world, layout.rooms, prefer=prefer) \
+                or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
         if ccell is None:
             world.failures.append((f"cellar of {design.name}",
                                    f"no free cell for the stairs in {region_name}; "
@@ -613,8 +631,14 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
         prefer = (layout.rect.x + (ocell[0] - bl.rect.x),
                   layout.rect.y + (ocell[1] - bl.rect.y))
         taken = {ccell} if ccell is not None else set()
-        occell = _pick_stair_cell(world, layout.rooms, prefer=prefer, avoid=taken) \
-            or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+        if pin.get("hatch_cellar") is not None:
+            occell = (layout.rect.x + pin["hatch_cellar"][0],
+                      layout.rect.y + pin["hatch_cellar"][1])
+            if _room_with(layout, occell) is None:
+                occell = None
+        if occell is None:
+            occell = _pick_stair_cell(world, layout.rooms, prefer=prefer, avoid=taken) \
+                or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
         if occell is None:
             where = outside[0]
             if base.entry == "bulkhead":
@@ -769,6 +793,15 @@ def _pick_stair_cell(world, rooms, avoid=(), prefer=None, relax=False):
     if prefer is None:
         prefer = (sum(c[0] for c in free) // len(free), sum(c[1] for c in free) // len(free))
     return min(free, key=lambda c: (abs(c[0] - prefer[0]) + abs(c[1] - prefer[1]), c[1], c[0]))
+
+
+def _room_with(layout, cell):
+    """The room whose floor holds ``cell``, or None (a stamped stair cell
+    is honoured only where it stands on a floor)."""
+    for r in layout.rooms:
+        if r.rect.interior().contains_cell(cell):
+            return r
+    return None
 
 
 def _room_holding(layout, cell):

@@ -84,6 +84,10 @@ def main(argv=None):
                      default=None,
                      help="keep every room on the ground floor: cellars fold "
                           "back into the buildings above them (on by default)")
+    lay.add_argument("--no-built", dest="built", action="store_false", default=True,
+                     help="assemble every recipe building live, even where the "
+                          "building library holds a built (frozen) entry for "
+                          "it (built entries are stamped by default)")
     lay.add_argument("--room-assembler", dest="room_assembler", action="store_true",
                      default=None,
                      help="place library buildings from the room library's "
@@ -295,7 +299,8 @@ def main(argv=None):
                                    room_assembler=(getattr(args, "room_assembler", None)
                                                     is not False),
                                    floors=not args.no_floors,
-                                   basements=getattr(args, "basements", None) is not False)
+                                   basements=getattr(args, "basements", None) is not False,
+                                   built=getattr(args, "built", True))
         else:
             summary = api.generate(provider=args.provider, out_dir=args.out,
                                    progress=_print_event, providers_path=args.providers,
