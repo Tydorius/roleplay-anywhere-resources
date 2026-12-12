@@ -148,6 +148,17 @@ class TestGrowthStops(unittest.TestCase):
         self.assertLess(worldgen._build_score(plan, world([])),
                         worldgen._build_score(plan, world(overlap)))
 
+    def test_a_compound_with_no_space_grows_its_zone(self):
+        """room is what a compound without it lacks, so its zone grows for it:
+        the build is tried again, and again while the same thing is lost."""
+        no_space = [("compound Court", "no space in zone")]
+        self.assertEqual(checks.dropped_failures(no_space), no_space)
+        self.assertEqual(self.attempts([no_space]),
+                         1 + worldgen.MAX_STALLED_PASSES)
+        scale = worldgen._growth_scale(
+            self.plan(), types.SimpleNamespace(failures=no_space))
+        self.assertIn("Close", scale, "the compound's zone grows")
+
 
 if __name__ == "__main__":
     unittest.main()
