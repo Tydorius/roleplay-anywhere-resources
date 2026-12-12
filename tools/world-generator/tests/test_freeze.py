@@ -329,6 +329,22 @@ class TestWrite(unittest.TestCase):
                   encoding="utf-8") as f:
             return json.load(f)
 
+    def fresh(self):
+        """A staging folder no test has touched."""
+        return tempfile.mkdtemp(prefix="worldgen-freeze-write-")
+
+    def staged(self, folder, name, built, text=None):
+        """A file as a hand edit leaves it: ``text`` as it stands, or
+        ``built`` as the entries of ``{"built": [...]}``."""
+        with open(os.path.join(folder, name), "w", encoding="utf-8",
+                  newline="") as f:
+            f.write(text if text is not None
+                    else json.dumps({"built": built}, indent=1) + "\n")
+
+    def bytes(self, folder, name):
+        with open(os.path.join(folder, name), "rb") as f:
+            return f.read()
+
     def test_one_file_per_band_holds_its_entries_sorted_by_id(self):
         a = staged_entry("merchant.house", "medieval", "poor", 2)
         b = staged_entry("inn.courtyard", "medieval", "modest", 2)
@@ -390,6 +406,152 @@ class TestWrite(unittest.TestCase):
         self.assertEqual(bid, a["id"])
         self.assertTrue(any("past 64 cells" in w for w in warnings), warnings)
         self.assertEqual(self.load("medieval.json")["built"], [a])
+
+    # ---- what already stands in the folder (write-01: the review's F4)
+
+    LEFT = ("medieval.json is left as it stands: something staged in it cannot "
+            "be merged")
+    UNREAD = ("cannot read: Expecting property name enclosed in double quotes: "
+              "line 1 column 2 (char 1)")
+
+    def bad_entry(self):
+        """A real entry with one room reference that names no fixed room."""
+        bad = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        bad["wings"][2]["storeys"][0]["rooms"][1]["room"] = "no.such.room"
+        return bad
+
+    def test_a_staged_file_that_is_not_json_is_reported_and_left_as_it_stands(
+            self):
+        """before write-01, the command ended in JSONDecodeError"""
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", None, text="{not json")
+        out = freeze.write([a], folder)
+        self.assertEqual(out["written"], [])
+        self.assertEqual(out["refused"], [(a["id"], [self.LEFT])])
+        self.assertEqual(out["bad"], [("medieval.json", None, [self.UNREAD])])
+        self.assertEqual(self.bytes(folder, "medieval.json"), b"{not json")
+
+    def test_a_staged_file_whose_built_is_no_list(self):
+        """before write-01: a TypeError, or — for an empty object — a silent
+        overwrite of the file"""
+        for text, shown in (('{"built": {}}', "{}"), ('{"built": "x"}', "'x'"),
+                            ("[1, 2]", "[1, 2]")):
+            with self.subTest(text=text):
+                folder = self.fresh()
+                self.staged(folder, "medieval.json", None, text=text)
+                a = staged_entry("merchant.house", "medieval", "poor", 2)
+                out = freeze.write([a], folder)
+                self.assertEqual(out["written"], [])
+                self.assertEqual(out["bad"], [("medieval.json", None, [
+                    'a staged file is a JSON object whose "built" holds a '
+                    f"list of entries, not {shown}"])])
+                self.assertEqual(self.bytes(folder, "medieval.json"),
+                                 text.encode("utf-8"))
+
+    def test_a_staged_entry_with_no_string_id(self):
+        """before write-01: a KeyError, or a TypeError"""
+        for odd in ("a bare string", {"recipe": "merchant.house"},
+                    {"id": ["x"]}, {"id": ""}):
+            with self.subTest(entry=odd):
+                folder = self.fresh()
+                self.staged(folder, "medieval.json", [odd])
+                a = staged_entry("merchant.house", "medieval", "poor", 2)
+                out = freeze.write([a], folder)
+                self.assertEqual(out["written"], [])
+                self.assertEqual(out["bad"], [("medieval.json", None, [
+                    f"an entry is no object with a string id, not {odd!r}"])])
+
+    def test_an_id_staged_twice_in_one_file(self):
+        """before write-01, the later one quietly took the first's place"""
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", [a, copy.deepcopy(a)])
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        out = freeze.write([b], folder)
+        self.assertEqual(out["written"], [])
+        self.assertEqual(out["bad"], [("medieval.json", a["id"],
+                                       ["staged twice in medieval.json"])])
+        self.assertEqual(out["refused"], [(b["id"], [self.LEFT])])
+
+    def test_a_staged_entry_the_checker_refuses_is_not_carried_along(self):
+        """before write-01, it was written back beside a good one, and the
+        command said `written 1, refused 0`"""
+        good = staged_entry("merchant.house", "medieval", "poor", 2)
+        bad = self.bad_entry()
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", [good, bad])
+        before = self.bytes(folder, "medieval.json")
+        c = staged_entry("castle.courtyard", "medieval", "modest", 2)
+        out = freeze.write([c], folder)
+        self.assertEqual(out["written"], [])
+        self.assertEqual(out["refused"], [(c["id"], [self.LEFT])])
+        (name, bid, lines), = out["bad"]
+        self.assertEqual((name, bid), ("medieval.json", bad["id"]))
+        chamber = repr("Keepers' chamber")
+        self.assertEqual(lines, [
+            f"built {bad['id']} wing sleeping.inn part sleeping.inn storey 0 "
+            "room " + chamber + ": room 'no.such.room' is not in the room "
+            "library",
+            f"built {bad['id']}: sleeps {{'singles': 4, 'couples': 1}} is not "
+            "the placed bedrooms' {'singles': 4, 'couples': 0}"])
+        self.assertEqual(self.bytes(folder, "medieval.json"), before)
+
+    def test_a_bad_staged_entry_is_reported_though_nothing_new_is_its_band(
+            self):
+        bad = self.bad_entry()
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", [bad])
+        c = staged_entry("clinic.spine", "modern", "modest", 2)
+        out = freeze.write([c], folder)
+        self.assertEqual([i for i, _ in out["written"]], [c["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual([bid for _n, bid, _l in out["bad"]], [bad["id"]])
+        self.assertEqual(sorted(os.listdir(folder)),
+                         ["medieval.json", "modern.json"])
+        self.assertEqual(self.load("medieval.json", folder)["built"], [bad])
+
+    def test_overwrite_replaces_a_staged_entry_the_checker_refuses(self):
+        bad = self.bad_entry()
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", [bad])
+        good = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        out = freeze.write([good], folder, overwrite=True)
+        self.assertEqual([i for i, _ in out["written"]], [good["id"]])
+        self.assertEqual(out["refused"], [])
+        self.assertEqual(out["bad"], [])
+        self.assertEqual(self.load("medieval.json", folder)["built"], [good])
+
+    def test_a_comment_entry_stands_as_it_did(self):
+        """an entry whose id opens with an underscore is the loader's own
+        comment: kept, as before, and never checked"""
+        note = {"id": "_note", "text": "a hand edit"}
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        folder = self.fresh()
+        self.staged(folder, "medieval.json", [note, a])
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        out = freeze.write([b], folder)
+        self.assertEqual(out["bad"], [])
+        self.assertEqual([i for i, _ in out["written"]], [b["id"]])
+        self.assertEqual(self.load("medieval.json", folder)["built"],
+                         [note, b, a])
+
+    def test_the_staged_file_is_written_with_lf_line_endings(self):
+        """on Windows the file was written CRLF, and a file staged by hand
+        stayed CRLF through a merge"""
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        freeze.write([a], self.folder)
+        raw = self.bytes(self.folder, "medieval.json")
+        self.assertNotIn(b"\r", raw)
+        with open(os.path.join(self.folder, "medieval.json"), "w",
+                  encoding="utf-8", newline="") as f:
+            f.write(raw.decode("utf-8").replace("\n", "\r\n"))
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        out = freeze.write([b], self.folder)
+        self.assertEqual(out["bad"], [])
+        self.assertNotIn(b"\r", self.bytes(self.folder, "medieval.json"))
+        self.assertEqual([e["id"] for e in self.load("medieval.json")["built"]],
+                         sorted([a["id"], b["id"]]))
 
 
 class TestTrace(unittest.TestCase):
@@ -567,6 +729,54 @@ class TestCli(unittest.TestCase):
                          "--band", "medieval", "--settlement", "town"])
         swept.assert_called_once()
         self.assertEqual(swept.call_args.kwargs["settlements"], ["town"])
+
+    def stage(self, argv, entry, **kw):
+        """The command with ``--write`` over one canned clean result."""
+        folder = tempfile.mkdtemp(prefix="worldgen-freeze-cli-")
+        self.addCleanup(shutil.rmtree, folder, True)
+        rc, text = self.cli(argv + ["--write", folder],
+                            [canned(True, entry=entry, **kw)])
+        return folder, rc, text
+
+    def test_a_clean_staging_passes_the_command(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        folder, rc, text = self.stage(
+            ["--recipe", "merchant.house", "--band", "medieval",
+             "--wealth", "poor", "--seed", "2"], a, wealth="poor", seed=2)
+        self.assertEqual(rc, 0)
+        self.assertEqual(sorted(os.listdir(folder)), ["medieval.json"])
+        self.assertEqual(text.splitlines()[-1],
+                         "entries: 1 written, 0 refused, 0 not merged, "
+                         "0 without an entry")
+
+    def test_a_staging_folder_that_cannot_be_merged_fails_the_command(self):
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        folder, rc, text = self.stage(
+            ["--recipe", "merchant.house", "--band", "medieval",
+             "--wealth", "poor", "--seed", "2"], a, wealth="poor", seed=2)
+        self.assertEqual(rc, 0)
+        with open(os.path.join(folder, "medieval.json"), "w",
+                  encoding="utf-8") as f:
+            f.write("{not json")
+        b = staged_entry("inn.courtyard", "medieval", "modest", 2)
+        with mock.patch.object(freeze, "sweep", return_value=iter([
+                canned(True, entry=b, wealth="modest", seed=2)])), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = wgmain.main(["library", "freeze", "--recipe", "inn.courtyard",
+                              "--band", "medieval", "--wealth", "modest",
+                              "--seed", "2", "--write", folder])
+        self.assertEqual(rc, 1)
+        with open(os.path.join(folder, "medieval.json"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "{not json")
+        self.assertEqual(out.getvalue().splitlines()[-5:], [
+            "entries: 0 written, 1 refused, 1 not merged, 0 without an entry",
+            "not merged  medieval.json",
+            "  cannot read: Expecting property name enclosed in double quotes: "
+            "line 1 column 2 (char 1)",
+            f"refused {b['id']}  inn.courtyard [medieval]  modest  village  "
+            "seed 2",
+            "  medieval.json is left as it stands: something staged in it "
+            "cannot be merged"])
 
 
 if __name__ == "__main__":

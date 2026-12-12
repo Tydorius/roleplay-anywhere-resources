@@ -513,31 +513,77 @@ def report(result, out=print):
     out(line, flush=True)
 
 
+def _read_staged(path, name, bad):
+    """One staged file's list of entries — None when it cannot be read, with
+    a line that says why appended to ``bad``."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            staged = json.load(fh)
+    except (OSError, ValueError) as exc:
+        bad.append((name, None, [f"cannot read: {exc}"]))
+        return None
+    built = staged.get("built", []) if isinstance(staged, dict) else staged
+    if not isinstance(staged, dict) or not isinstance(built, list):
+        bad.append((name, None, ['a staged file is a JSON object whose "built" '
+                                 f"holds a list of entries, not {built!r}"]))
+        return None
+    return built
+
+
 def write(entries, folder, overwrite=False):
     """Stage ``entries`` under ``folder`` (made when it does not stand), one
     file per band: ``<band>.json`` holds ``{"built": [...]}`` sorted by id,
-    and a file already standing in the folder is merged, its entries kept.
-    Each entry is checked first, on a
+    with LF line endings on every platform. A file already standing in the
+    folder is merged, its entries kept — and checked first, as a new entry
+    is. A file that cannot be read, an entry of it that is no object with a
+    string id or is staged twice, is reported under ``bad``; so is a kept
+    entry the checker refuses. Nothing is written to a band with anything
+    ``bad``: its file is left as it stands, so a bad entry is never carried
+    along and never dropped, and this run's entries for that band are
+    refused. Each new entry is checked on a
     library carrying that one entry alone: an error refuses it and the
     checker's lines say why, a warning does not — the entry is written and
     its warning carried back. An id already staged with other content is
     refused unless ``overwrite`` replaces it. Returns what happened:
-    ``{"written": [(id, warnings)], "refused": [(id, lines)]}``."""
+    ``{"written": [(id, warnings)], "refused": [(id, lines)], "bad":
+    [(file, id or None, lines)]}``."""
     from worldgen import fixed_rooms
     from worldgen import library as library_mod
     lib = library_mod.load()
     rooms = fixed_rooms.load()
-    kept = {}
+    kept, bad, frozen = {}, [], set()
     if os.path.isdir(folder):
         for name in sorted(os.listdir(folder)):
             band, dot, ext = name.rpartition(".")
             if not (dot and ext == "json"):
                 continue
-            with open(os.path.join(folder, name), encoding="utf-8") as fh:
-                staged = json.load(fh)
-            for e in staged.get("built", []):
-                kept.setdefault(band, {})[e["id"]] = e
-    written, refused, touched = [], [], set()
+            staged = _read_staged(os.path.join(folder, name), name, bad)
+            if staged is None:
+                frozen.add(band)
+                continue
+            for e in staged:
+                bid = e.get("id") if isinstance(e, dict) else None
+                if not isinstance(bid, str) or not bid:
+                    bad.append((name, None, ["an entry is no object with a "
+                                             f"string id, not {e!r}"]))
+                    frozen.add(band)
+                elif bid in kept.setdefault(band, {}):
+                    bad.append((name, bid, [f"staged twice in {name}"]))
+                    frozen.add(band)
+                else:
+                    kept.setdefault(band, {})[bid] = e
+
+    def checked(e):
+        """The checker's lines for one entry alone, as the library will hold
+        it: its errors, its warnings."""
+        band, bid = e["band"], e["id"]
+        lib.built, lib.built_files = {bid: e}, {bid: band + ".json"}
+        errors, warnings = [], []
+        library_mod.check_built(lib, errors.append, warnings.append,
+                                rooms=rooms)
+        return errors, warnings
+
+    written, refused, fresh, touched = [], [], [], set()
     for e in entries:
         band, bid = e["band"], e["id"]
         prior = kept.get(band, {}).get(bid)
@@ -546,12 +592,28 @@ def write(entries, folder, overwrite=False):
                                   f"{band}.json with other content "
                                   f"(--overwrite replaces it)"]))
             continue
-        lib.built, lib.built_files = {bid: e}, {bid: band + ".json"}
-        errors, warnings = [], []
-        library_mod.check_built(lib, errors.append, warnings.append,
-                                rooms=rooms)
+        errors, warnings = checked(e)
         if errors:
             refused.append((bid, errors))
+            continue
+        fresh.append((e, warnings))
+    # what stands in a file and stays is checked, as what this run brings: an
+    # entry the checker refuses is reported and its band left as it is. An id
+    # that opens with an underscore is the loader's own comment, never checked
+    replaced = {e["id"] for e, _warnings in fresh}
+    for band, table in sorted(kept.items()):
+        for bid, e in table.items():
+            if bid in replaced or bid.startswith("_"):
+                continue
+            errors, _warnings = checked(e)
+            if errors:
+                bad.append((band + ".json", bid, errors))
+                frozen.add(band)
+    for e, warnings in fresh:
+        band, bid = e["band"], e["id"]
+        if band in frozen:
+            refused.append((bid, [f"{band}.json is left as it stands: "
+                                  f"something staged in it cannot be merged"]))
             continue
         written.append((bid, warnings))
         kept.setdefault(band, {})[bid] = e
@@ -560,11 +622,11 @@ def write(entries, folder, overwrite=False):
         os.makedirs(folder, exist_ok=True)
     for band in sorted(touched):
         with open(os.path.join(folder, band + ".json"), "w",
-                  encoding="utf-8") as fh:
+                  encoding="utf-8", newline="\n") as fh:
             json.dump({"built": [kept[band][i] for i in sorted(kept[band])]},
                       fh, indent=1)
             fh.write("\n")
-    return {"written": written, "refused": refused}
+    return {"written": written, "refused": refused, "bad": bad}
 
 
 def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
@@ -577,9 +639,10 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
     does not have, or no recipe serving the bands asked for. ``out`` keeps
     each configuration's build under it. ``write_dir`` stages each clean
     configuration's entry under that folder (``write``), and the exit turns 1
-    when an entry was refused; a configuration without an entry alone is no
-    failure. ``settlements`` names the sizes to build in — a village alone
-    unless asked for."""
+    when an entry was refused or something staged in the folder cannot be
+    merged; a configuration without an entry alone is no failure.
+    ``settlements`` names the sizes to build in — a village alone unless
+    asked for."""
     from worldgen import library as library_mod
     lib = library_mod.load()
     wanted = set(recipes) if recipes is not None else None
@@ -652,10 +715,12 @@ def cli(recipes=None, bands=None, wealth=None, seeds=None, out=None,
 
 def _stage(results, write_dir, overwrite):
     """The ``--write`` tail of the CLI: stage the entries the sweep produced
-    (``write``) and print what came of it — the tally line, each refusal with
+    (``write``) and print what came of it — the tally line, each file or
+    entry that stands in the folder and cannot be merged, each refusal with
     the checker's lines, each configuration that built clean without an entry,
     and each warning a written entry carries. Returns whether any entry was
-    refused, which turns the command's exit code."""
+    refused or anything staged could not be merged, which turns the command's
+    exit code."""
     if write_dir is None:
         return False
     by_id = {r["entry"]["id"]: r for r in results if r.get("entry")}
@@ -663,8 +728,12 @@ def _stage(results, write_dir, overwrite):
                     write_dir, overwrite=overwrite)
     blocked = [r for r in results if r["ok"] and not r.get("entry")]
     print(f"entries: {len(outcome['written'])} written, "
-          f"{len(outcome['refused'])} refused, {len(blocked)} without an entry",
-          flush=True)
+          f"{len(outcome['refused'])} refused, {len(outcome['bad'])} not "
+          f"merged, {len(blocked)} without an entry", flush=True)
+    for name, bid, lines in outcome["bad"]:
+        print(f"not merged  {name}" + (f"  {bid}" if bid else ""), flush=True)
+        for line in lines:
+            print(f"  {line}", flush=True)
     for bid, lines in outcome["refused"]:
         r = by_id[bid]
         print(f"refused {bid}  {r['recipe']} [{r['band']}]  {r['wealth']}  "
@@ -678,7 +747,7 @@ def _stage(results, write_dir, overwrite):
     for bid, warnings in outcome["written"]:
         for line in warnings:
             print(f"warning {bid}: {line}", flush=True)
-    return bool(outcome["refused"])
+    return bool(outcome["refused"] or outcome["bad"])
 
 
 def _detail(result):
