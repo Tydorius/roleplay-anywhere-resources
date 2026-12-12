@@ -227,7 +227,12 @@ def main(argv=None):
             lb = library_mod.load(args.path or library_mod.LIB_DIR)
             rooms = rooms_mod.load(os.path.join(args.path, "rooms")
                                    if args.path else None)
-            errors, warnings = [], []
+            # the loader's own findings first, as `library check` has them: a
+            # file that cannot be read, an entry that is no object, a
+            # duplicate id — none of them reaches lb.built
+            errors = (list(getattr(lb, "load_errors", []))
+                      + list(getattr(lb, "dupes", [])))
+            warnings = []
             library_mod.check_built(lb, errors.append, warnings.append, rooms=rooms)
             for e in errors:
                 print("ERROR " + e)
