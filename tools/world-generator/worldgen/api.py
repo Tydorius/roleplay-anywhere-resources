@@ -154,14 +154,16 @@ def frame(mode, idea="", answers=None, population=None, clarify=None,
 
 def relayout(plan_path, seed=1, extensions=(), out_dir=None, progress=None,
              cancel=None, emit=None, room_assembler=True, floors=True,
-             basements=True):
+             basements=True, built=True):
     """Lay out a saved plan (plan.json) again and rebuild the scenario. No
     model calls happen: a different seed re-places the same world. A plan
     that records its extensions keeps exactly what it recorded; one that
     records none gets the floors default (``floors=False``, the CLI's
     ``--no-floors``, keeps any plan single-storey). ``basements=False`` (the
     CLI's ``--no-basements``) folds a plan's cellars back onto the ground
-    floor whatever the plan recorded. Returns the summary
+    floor whatever the plan recorded. ``built=False`` (the CLI's
+    ``--no-built``) assembles every recipe compound live even where the
+    building library holds a built entry for it. Returns the summary
     dict; raises Cancelled when ``cancel()`` turns true."""
     extensions = _check_extensions(extensions)
     if out_dir is None:
@@ -175,6 +177,7 @@ def relayout(plan_path, seed=1, extensions=(), out_dir=None, progress=None,
         ("room_assembler", bool(room_assembler)),
         ("floors", bool(floors)),
         ("basements", bool(basements)),
+        ("built", bool(built)),
         ("out_dir", out_dir),
     ])
     with open(plan_path, "r", encoding="utf-8") as f:
@@ -183,7 +186,7 @@ def relayout(plan_path, seed=1, extensions=(), out_dir=None, progress=None,
                              extra_exts=tuple(extensions or ()),
                              progress=progress, cancel=cancel, emit=emit,
                              room_assembler=room_assembler, floors=floors,
-                             basements=basements)
+                             basements=basements, built=built)
 
 
 def estimate(idea_or_plan):
@@ -283,7 +286,7 @@ def _container_counts(spec, plan_data):
 
 def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
                       progress=None, cancel=None, emit=None, room_assembler=True,
-                      floors=True, basements=True, trace=None):
+                      floors=True, basements=True, trace=None, built=True):
     """Layout, checks, spec, then the vendored builder, validator and
     renderer. ``gen`` carries the generate-run context (client, stats,
     minutes, idea) for the summary; relayout passes None.
@@ -295,7 +298,9 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
     plan says (the ``--no-floors`` switch). Cellars follow the same rule:
     the plan's own ``"basements"`` record rules, and ``basements=False``
     (the ``--no-basements`` switch) folds every cellar back onto the ground
-    floor whatever the plan says.
+    floor whatever the plan says. ``built=False`` (``--no-built``) stamps
+    no built entry: every recipe compound assembles live, whatever the
+    plan's own ``"built"`` record says.
 
     ``trace``, a list, comes back holding the winning attempt's ``(world,
     assembler context)`` from the layout — what ``worldgen.run`` would hand
@@ -314,6 +319,8 @@ def _layout_and_build(plan_data, seed, out_dir, extra_exts=(), gen=None,
         plan_data["basements"] = False
     else:
         plan_data.setdefault("basements", True)
+    if not built:
+        plan_data["built"] = False
     _progress(progress, "layout", "placing roads, zones, buildings and people", gen)
     if cancel is not None and cancel():
         raise Cancelled("cancelled before layout")
@@ -440,6 +447,7 @@ def _summary_dict(world, spec, plan_data, seed, zip_path, out_dir, failed,
         "objects_placed": sum(len(t.get("placements", [])) for t in spec["objectTemplates"]),
         "containers": _container_counts(spec, plan_data),
         "unplaced": len(unplaced), "fallbacks": len(world.fallbacks),
+        "stamped": dict(getattr(world, "stamped", None) or {}),
         "dropped": dropped_model,
         "validator_errors": n_err, "validator_warnings": n_warn,
         "rooms_reachable": f"{rooms.get('reachable')}/{rooms.get('total')}",
@@ -563,6 +571,15 @@ def _summary_text(world, spec, seed, emit, plan_data=None, floors_on=True):
             lines.append(f"  ... and {len(unplaced) - 8} more")
     if world.fallbacks:
         lines.append(f"hint fallbacks: {len(world.fallbacks)}")
+    stamped = getattr(world, "stamped", None) or {}
+    misses = getattr(world, "stamp_misses", None) or {}
+    if stamped or misses:
+        lines.append(f"built buildings: {len(stamped)} stamped, "
+                     f"{len(misses)} assembled live")
+        for name, eid in stamped.items():
+            lines.append(f"  - {name}: stamped from {eid}")
+        for name, why in misses.items():
+            lines.append(f"  - {name}: assembled live ({why})")
     lines.append(f"doors clear: {world.metrics.get('doors_clear')}  "
                  f"walkways clear: {world.metrics.get('walkways_clear')}  "
                  f"region overlaps: {len(world.metrics.get('region_overlaps', []))}")

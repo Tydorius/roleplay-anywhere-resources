@@ -833,6 +833,29 @@ doors, and the sleeps sum.
 Geometry past rect math — reachability from the entrance, stair alignment on every storey,
 sealed storeys, the foundation rule — is checked later, before a stamp ships.
 
+### How a built entry is stamped (bl-03)
+
+`worldgen/stamp.py`. When a zone expands a library recipe compound (the room assembler on),
+the stamp looks for an entry with the same `recipe`, the world's `band`, the gate part's
+wealth tier and the zone's settlement size (a building outside every settlement counts as a
+hamlet); `retired` entries are skipped. The first one that fits wins: its `sleeps` cover the
+compound's residents, its entrance opens on the side the recipe turns the gate to, each of
+its wings maps onto a part built from the same wing recipe (in order), and a trial stamp of
+every wing and the cellar runs clean. The choice is made once per compound, so the footprint
+the zone packs is the entry's own.
+
+The stamped compound stands exactly as the entry froze it: every room's record (a stored
+room turned and mirrored as recorded, or the inline record), its door cells, the corridors,
+the stair cells of every storey and the cellar's, the courtyard room. The pieces are resolved
+again for the world through the assembler's own furnisher, so the objects differ from world
+to world. Room names follow the live plan's names where the freeze used the library's own.
+When nothing fits, the compound assembles live as before. `world.stamped` and
+`world.stamp_misses` record which compounds were stamped from which entry and why the rest
+were not, and the build summary prints both once the library holds built entries.
+`python -m worldgen layout --no-built` (or `"built": false` in the plan) assembles every
+compound live. A stamped build frozen again gives the same entry back; `tests/test_stamp.py`
+checks that for each of the seven fixtures.
+
 Before anything is frozen it must build clean: `python -m worldgen library freeze` builds every
 recipe from its gate part alone at each wealth tier and seed — one layout and one build per
 configuration, twenty seconds or so each — through the builder and the validator, and prints

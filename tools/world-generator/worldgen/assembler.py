@@ -261,6 +261,11 @@ class _Context:
                                   # shipped — a discarded side's closets are
                                   # not this building's story
         self.injected = set()    # template names already in the plan
+        self.stamped = {}        # bl-03: compound name -> the built entry id
+                                 # it was stamped from
+        self.stamp_misses = {}   # compound name -> why no entry stamped it
+        self.stamp_choice = {}   # (zone, compound, recipe) -> choose()'s
+                                 # answer, so every pass agrees
         self.block_designs = {}  # building name -> the wing design a block
                                  # recipe stands it for (rl-10), or None
         self.sleepers = {}       # design room name -> (singles, couples)

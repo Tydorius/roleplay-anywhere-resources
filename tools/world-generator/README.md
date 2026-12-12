@@ -365,7 +365,10 @@ ticked). A settings file's `extensions` list is the authority for a
 `--settings` run: floors runs only when the list (or `--ext floors`) says
 so, and `--no-floors` always wins. A plan.json that records its extensions
 keeps exactly what it recorded; one from before the default (no
-`extensions` key) re-rolls with floors on. Every other extension opts in
+`extensions` key) re-rolls with floors on. A library recipe compound with a
+fitting built (frozen) entry in `library/built` is stamped from it instead of
+assembled; `layout --no-built` assembles every one live (see
+`library/AUTHORING.md`, "How a built entry is stamped"). Every other extension opts in
 with `--ext <id>` (repeatable); the ones that need the matching mods from
 `../code-mod-loader` (this repository) installed in the game say so:
 

@@ -320,6 +320,11 @@ def _recipe_compound(zone, compound):
         library_plan.attach_recipe_basement(ctx.lib, designs, recipe["basement"],
                                             ctx.plan_data.get("basements", True))
     new.recipe_data = {"wings": wingmap, "extra": designs, "recipe": recipe}
+    # bl-03: a fitting built entry stamps the compound instead (chosen once,
+    # here, so the footprint the zone packs and the layout agree)
+    from . import stamp
+    entry, pmap, why = stamp.choose(ctx, zone, new, designs, wingmap, recipe)
+    new.recipe_data["built"] = (entry, pmap, why)
     return new, designs, wingmap, notes, recipe
 
 
@@ -559,6 +564,9 @@ def compound_footprint(zone, compound, templates):
     whose kind matches a building recipe is measured as the recipe's
     (rl-10); the expansion is deterministic, so every caller agrees."""
     compound, extra, _wings, _notes, _recipe = _recipe_compound(zone, compound)
+    entry = _built_entry(compound)
+    if entry is not None:
+        return tuple(entry["footprint"])
     plans = part_plans(zone, compound, templates, extra)
     if not plans:
         return (MIN_BAND * 3, MIN_BAND * 3)
@@ -1080,6 +1088,10 @@ def place_compound(zone, compound, rect, templates, rng, furnish, mouths=None):
         rdata = {"wings": wings, "extra": extra,
                  "family": _court_family(ctx, recipe)}
         out.court_family = rdata["family"]
+    entry = _built_entry(compound)
+    if entry is not None:
+        return _place_built(zone, compound, rect, templates, furnish, out,
+                            rdata, entry, compound.recipe_data["built"][1])
     plans = part_plans(zone, compound, templates, extra)
     if not plans:
         out.failures.append((f"compound {compound.name}", "no part buildings"))
@@ -1092,6 +1104,114 @@ def place_compound(zone, compound, rect, templates, rng, furnish, mouths=None):
                                      furnish, mouths, out, plans, rdata)
     return _place_enclosure(zone, compound, rect, templates, rng,
                             furnish, mouths, out, plans, rdata)
+
+
+def _built_entry(compound):
+    """The built entry chosen for an expanded recipe compound, or None."""
+    rd = getattr(compound, "recipe_data", None) or {}
+    built = rd.get("built")
+    return built[0] if built else None
+
+
+def _stamp_side(compound, part, gate):
+    """The side a stamped part's entrance faces: the side the live layout
+    turns it to (the gate outward, a perimeter part into the courtyard, a
+    spine part into the spine, an attached wing away from its host)."""
+    if compound.shape == "enclosure":
+        return _final_side(part, [gate])
+    if part is gate:
+        outward = _spine_outward(part, compound.axis)
+        if isinstance(outward, tuple):
+            outward = outward[{"start": 0, "center": 0, "end": 1}.get(
+                compound.hub_pos, 0) if part.slot_kind == "hub" else 0]
+        return outward
+    if part.slot_kind in ("spine", "spine_end", "hub"):
+        return _spine_side(part, compound.axis)
+    return part.side or "south"
+
+
+def _place_built(zone, compound, rect, templates, furnish, out, rdata, entry,
+                 pmap):
+    """bl-03: the compound stamped from its built entry — every part where
+    the entry has it, rooms, doors and stairs as frozen, pieces resolved for
+    this world — then the same door bookkeeping the live layout does (the
+    auto-connect cells between touching parts and corridors, the gate's
+    courtyard door) and the entry's courtyard room."""
+    from .layout_zone import BuildingOut
+    from . import assembler, fixed_rooms, stamp
+    ctx = assembler.active()
+    by_id = {r["id"]: r for r in fixed_rooms.active(ctx.rooms)}
+    O = (rect.x, rect.y)
+    extra = rdata["extra"]
+    wings = rdata["wings"]
+    gate = stamp.gate_part(entry, pmap, compound)
+    out.gates = [gate]
+    out.gate_side = _stamp_side(compound, gate, gate)
+    materials = [d.wall for d in extra.values()]
+    out.wall_material = max(set(materials), key=materials.count) \
+        if materials else "stone"
+    for i, c in enumerate(entry.get("corridors") or []):
+        x, y, w, h = c["rect"]
+        co = CorridorOut(f"{compound.name} Spine" + (f" {i + 1}" if i else ""),
+                         Rect(O[0] + x, O[1] + y, w, h), c.get("wall") or out.wall_material)
+        co.doors = {(O[0] + d[0], O[1] + d[1]) for d in c.get("doors") or []}
+        out.corridors.append(co)
+    if compound.shape == "enclosure":
+        # the open ground as the live enclosure measures it (its bands are
+        # the parts' widest turns, not the rects they stand in), when that
+        # geometry gives the entry's own footprint; else read off the wings
+        out.courtyard = stamp.courtyard_rect(entry, O)
+        # measuring assembles the parts live; a stamped building's story is
+        # the entry's, so whatever that measuring noted is not kept
+        saved = (dict(ctx.fallbacks), dict(ctx.spot_built),
+                 dict(ctx.storey_notes))
+        try:
+            plans = part_plans(zone, compound, templates, extra)
+        finally:
+            ctx.fallbacks, ctx.spot_built, ctx.storey_notes = saved
+        if plans and all(p.building in plans for p in compound.parts):
+            geo = _plan_geometry(zone, compound, templates, plans)
+            if tuple(geo["outer"]) == tuple(entry["footprint"]):
+                out.courtyard = Rect(O[0] + geo["west"], O[1] + geo["south"],
+                                     geo["court_w"], geo["court_h"])
+    epart = entry["entrance"]["part"]
+    for part in compound.parts:
+        ew = pmap[part.building]
+        side = _stamp_side(compound, part, gate)
+        design = extra[part.building]
+        is_gate = ew["part"] == epart
+        bl = stamp.wing_layout(ctx, design, ew, O, side,
+                               entrance=entry["entrance"] if is_gate else None,
+                               by_id=by_id, wing=wings.get(part.building),
+                               templates=templates)
+        b = BuildingOut(None, bl.rect, None)
+        b.layout = bl
+        b.lot = bl.rect
+        b.compound = compound.name
+        if is_gate and entry.get("basement"):
+            bl.stamped_cellar = stamp.cellar(ctx, bl.design, entry["basement"], O,
+                                             by_id, bl.stamp_names)
+        if compound.shape == "enclosure" and part is gate:
+            _add_courtyard_door(b, OPPOSITE_SIDE[side])
+        out.parts.append(b)
+    rects = [(b.layout, b.layout.rect) for b in out.parts]
+    for i, (bl_a, ra) in enumerate(rects):
+        for (bl_b, rb) in rects[i + 1:]:
+            for cell in shared_wall_cells(ra, rb):
+                if ra.contains_cell(cell):
+                    _door_into_room(bl_a, cell)
+                if rb.contains_cell(cell):
+                    _door_into_room(bl_b, cell)
+        for corridor in out.corridors:
+            for cell in shared_wall_cells(ra, corridor.rect):
+                if ra.contains_cell(cell):
+                    _door_into_room(bl_a, cell)
+    for b in out.parts:
+        furnish(b)
+    if compound.shape == "enclosure":
+        out.court = stamp.outdoor(entry, O, by_id)
+    ctx.stamped[compound.name] = entry["id"]
+    return out
 
 
 def _ring_pin(r, side):

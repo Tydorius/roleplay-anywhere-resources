@@ -71,6 +71,8 @@ class World:
         self.reserved = set()
         self.failures = []
         self.fallbacks = []
+        self.stamped = {}         # bl-03: compound -> built entry id stamped
+        self.stamp_misses = {}    # compound -> why it assembled live
         self.notes = []           # run notes (rooms the assembler built on the spot)
         self.side_exits = []
         self.default_ground = ("grass", "grass")   # the plan's dominant wild ground
@@ -822,6 +824,18 @@ def _cellars_to_ground(plan):
             d.basement = None
 
 
+def _stamp_notes(world, ctx):
+    """bl-03: which recipe compounds the world stamped from a built entry
+    (``world.stamped``, compound name -> entry id) and why the others with
+    a library recipe assembled live (``world.stamp_misses``)."""
+    if world is None or ctx is None:
+        return
+    names = {c.name for c in getattr(world, "compounds", None) or []}
+    world.stamped = {n: e for n, e in sorted(ctx.stamped.items()) if n in names}
+    world.stamp_misses = {n: r for n, r in sorted(ctx.stamp_misses.items())
+                          if n in names and n not in world.stamped}
+
+
 def run(plan_data, seed=1, extensions=(), room_assembler=True, trace=None):
     import copy
     from .extensions import BY_ID, expand
@@ -869,6 +883,7 @@ def run(plan_data, seed=1, extensions=(), room_assembler=True, trace=None):
                 # context that was (compare with ``is``)
                 trace.append((built, assembler.active()))
             if room_assembler:
+                _stamp_notes(built, assembler.active())
                 assembler.deactivate()
             if built is not None:
                 debuglog.write(f"attempt {n_attempts} done "
