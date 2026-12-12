@@ -245,6 +245,53 @@ test('every patch matches exactly once on the 1.5 bundle', { skip: !fs.existsSyn
   }
 });
 
+// Anywhere RPG 1.6: its snapshot where it exists on this machine (it isn't in the repo), or
+// ARPG_BUNDLE_16.
+const BUNDLE_16 = process.env.ARPG_BUNDLE_16 ??
+  'E:/Misc Projects/Anywhere RPG builds/1.6-build27296014/resources/app/dist/assets/index-Bkxmnjr6.js';
+
+test('every patch matches exactly once on the 1.6 bundle', { skip: !fs.existsSync(BUNDLE_16) && 'no 1.6 bundle here' }, () => {
+  const src = fs.readFileSync(BUNDLE_16, 'utf8');
+  assert.equal(gameVersion(src), '1.6');
+  for (const p of PATCHES) assert.equal([...src.matchAll(p.find)].length, 1, p.name);
+  const out = patchBundle(src);
+  assert.ok(out.startsWith('/*arpg-modloader*/'));
+  // 1.6's prompt builder takes a third argument: the hook wraps the call and the argument is kept
+  const prompt = out.match(/=\(globalThis\.__arpg&&globalThis\.__arpg\.prompt\?globalThis\.__arpg\.prompt\(([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\),\2,\3\):\1\(\2,\3,\4\)\)/);
+  assert.ok(prompt, 'the prompt hook keeps 1.6\'s third argument in both calls');
+  assert.equal([...out.matchAll(/globalThis\.__arpg\.prompt\?/g)].length, 1, 'once');
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-')), 'bundle.mjs');
+  try {
+    fs.writeFileSync(tmp, out);
+    execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+  } finally {
+    fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+  }
+});
+
+test('the prompt hook carries a third builder argument through, and none when there is none', () => {
+  const gm = PATCHES.find(p => p.name === 'gm-prompt');
+  const two = 'const{head:i,sections:a,tail:d}=PIe(e,t),r=[]';
+  const three = 'const{head:i,sections:a,tail:d}=PIe(e,t,n),r=[]';
+  const run = (src, hook) => {
+    const out = src.replace(gm.find, gm.replace);
+    gm.find.lastIndex = 0;
+    const seen = [];
+    const ctx = {
+      PIe: (...args) => { seen.push(args); return { head: ['h'], sections: ['s'], tail: ['t'] }; },
+      e: 'world', t: 'limits', n: 'extra',
+      globalThis: hook ? { __arpg: { prompt: (b, w, l) => ({ ...b, sections: [...b.sections, `${w}/${l}`] }) } } : {},
+    };
+    const fn = new Function(...Object.keys(ctx), `${out.replace(/,r=\[\]$/, '')};return{head:i,sections:a,tail:d}`);
+    return { res: fn(...Object.values(ctx)), seen };
+  };
+  assert.deepEqual(run(two, true).seen, [['world', 'limits']]);
+  assert.deepEqual(run(three, true).seen, [['world', 'limits', 'extra']]);
+  assert.deepEqual(run(three, true).res.sections, ['s', 'world/limits']);
+  assert.deepEqual(run(three, false).seen, [['world', 'limits', 'extra']]);
+  assert.deepEqual(run(three, false).res.sections, ['s']);
+});
+
 test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers', { skip: !fs.existsSync(BUNDLE_15) && 'no 1.5 bundle here' }, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-game-'));
   try {
@@ -274,7 +321,7 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
     const out = run('install');
     assert.match(out, /code-mod loader 2\.5\.0/);
     assert.match(out, /Anywhere RPG 1\.5\)/);
-    assert.doesNotMatch(out, /warning: this loader/, '1.5 is the version this loader is built for');
+    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.6, not 1\.5/);
     assert.match(out, /stale backup.*index-Bl4RUoVm/);
     const page = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
     assert.match(page, /arpg-mods\/loader\.js[\s\S]*arpg-mods\/lights\.js[\s\S]*index-YCqgO0Eu/);
@@ -321,7 +368,7 @@ test('install then uninstall on a copy of 1.0, with 0.18 leftovers', { skip: !fs
 
     const out = run('install');
     assert.match(out, /Anywhere RPG 1\.0\)/);
-    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.5, not 1\.0/);
+    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.6, not 1\.0/);
     assert.match(out, /skipped: portals/);
     assert.match(out, /stale backup.*index-DSU_zx7g/);
     assert.match(out, /stale pack layer.*index-DSU_zx7g/);

@@ -34,7 +34,7 @@ const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
 const LOADER_VERSION = '2.5.0';
-const TESTED = '1.5';
+const TESTED = '1.6';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
 // Retired on main because Anywhere RPG 1.0 does them natively; they stay on the 0.18 branch.
@@ -179,10 +179,13 @@ export const PATCHES = [
     // Where the GM prompt's head/sections/tail are built, from the world and the context limits
     // in force. Mods may add sections. The game rebuilds the prompt with lower limits while it is
     // over the character budget, so this runs once per attempt.
-    find: /const\{head:([\w$]+),sections:([\w$]+),tail:([\w$]+)\}=([\w$]+)\(([\w$]+),([\w$]+)\)/g,
-    replace: (_m, head, sections, tail, build, world, limits) =>
-      `const{head:${head},sections:${sections},tail:${tail}}=` +
-      `(globalThis.__arpg&&globalThis.__arpg.prompt?globalThis.__arpg.prompt(${build}(${world},${limits}),${world},${limits}):${build}(${world},${limits}))`,
+    // 1.6 passes the builder a third argument (n, default null); it is carried through untouched.
+    find: /const\{head:([\w$]+),sections:([\w$]+),tail:([\w$]+)\}=([\w$]+)\(([\w$]+),([\w$]+)(?:,([\w$]+))?\)/g,
+    replace: (_m, head, sections, tail, build, world, limits, extra) => {
+      const call = `${build}(${world},${limits}${extra ? ',' + extra : ''})`;
+      return `const{head:${head},sections:${sections},tail:${tail}}=` +
+        `(globalThis.__arpg&&globalThis.__arpg.prompt?globalThis.__arpg.prompt(${call},${world},${limits}):${call})`;
+    },
   },
   {
     name: 'liquid-canvas',
