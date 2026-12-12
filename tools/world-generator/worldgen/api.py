@@ -52,7 +52,8 @@ def _check_extensions(extensions):
 def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
              progress=None, cancel=None, providers_path=None, client=None,
              emit=None, frame=None, questionnaire=None, cast=True, library=True,
-             item_library=True, room_assembler=True, floors=True, basements=True):
+             item_library=True, room_assembler=True, floors=True, basements=True,
+             built=True):
     """Run the model phases on ``idea`` and build the scenario in ``out_dir``.
 
     ``provider`` names an entry in providers.json; tests may pass a
@@ -83,6 +84,7 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
         ("room_assembler", bool(room_assembler)),
         ("floors", bool(floors)),
         ("basements", bool(basements)),
+        ("built", bool(built)),
         ("out_dir", out_dir),
     ])
     if client is None:
@@ -91,7 +93,7 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
         client = llm.Client(provider, log_dir=os.path.join(out_dir, "llm"), **kwargs)
     _write_settings(out_dir, idea, seed, extensions, library, frame, questionnaire,
                     getattr(client, "model", None), emit, item_library=item_library,
-                    room_assembler=room_assembler, basements=basements)
+                    room_assembler=room_assembler, basements=basements, built=built)
     t0 = time.time()
     logged = _logged_progress(progress)
     plan, stats = phases.run_phases(idea, client, extensions=extensions, library=library,
@@ -101,6 +103,7 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
     logged.close()
     plan["extensions"] = sorted(set(plan.get("extensions", [])) | set(extensions))
     plan["basements"] = bool(basements)
+    plan["built"] = bool(built)
     phases.write_plan(plan, os.path.join(out_dir, "plan.json"))
     minutes = round((time.time() - t0) / 60.0, 1)
     _phase_report(client, stats, minutes, emit)
@@ -108,11 +111,13 @@ def generate(idea, provider=None, extensions=(), seed=1, out_dir="out/world",
                              extra_exts=extensions,
                              gen=(client, stats, minutes, idea),
                              progress=progress, cancel=cancel, emit=emit,
-                             room_assembler=room_assembler, basements=basements)
+                             room_assembler=room_assembler, basements=basements,
+                             built=built)
 
 
 def _write_settings(out_dir, idea, seed, extensions, library, frame, questionnaire, model,
-                    emit=None, item_library=True, room_assembler=True, basements=True):
+                    emit=None, item_library=True, room_assembler=True, basements=True,
+                    built=True):
     """settings.json in the run folder, before the first model call, so even a
     run that fails leaves the choices behind for someone to look at. Never
     fails the run."""
@@ -122,7 +127,8 @@ def _write_settings(out_dir, idea, seed, extensions, library, frame, questionnai
         data = settings.from_run(idea, seed, extensions, library, frame=frame,
                                  questionnaire=questionnaire, item_library=item_library,
                                  room_assembler=room_assembler, basements=basements,
-                                 model=model if isinstance(model, str) else None)
+                                 model=model if isinstance(model, str) else None,
+                                 built=built)
         settings.write(os.path.join(out_dir, settings.FILE_NAME), data)
     except (OSError, ValueError) as e:
         if emit:

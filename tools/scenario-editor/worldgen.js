@@ -72,6 +72,7 @@ async function newWorldDialog() {
       library: $("wgLibrary").checked,
       item_library: $("wgItemLibrary").checked,
       room_assembler: $("wgLibrary").checked && $("wgRoomAssembler").checked,
+      built: $("wgBuilt").checked,
       frame: wgFrame,
       questionnaire: {mode, answers: wgAnswers(dlg), population: wgPopulation(dlg),
                       notes: $("wgNotes").value.trim()},
@@ -161,6 +162,9 @@ function wgFormHtml(drafts) {
     ${field("Room assembler",
             `<label class="check"><input type="checkbox" id="wgRoomAssembler" checked> Lay out rooms from the library</label>`,
             "Rooms come from the room library's own room layouts; untick it for the older room cutter.")}
+    ${field("Built buildings",
+            `<label class="check"><input type="checkbox" id="wgBuilt" checked> Use built buildings</label>`,
+            "Where the library holds a finished (built) inn, castle or other library building that fits, it is placed as built, its furniture picked fresh; untick to assemble every one from its wings. Needs the room assembler.")}
     <div class="wg-exts">
       <span class="wg-exts-title">Extensions</span>
       <span class="note">Floors is on by default (Anywhere RPG 1.0's own floors, no mod); untick it for a single-storey world. The rest start off: without them the world imports and plays in the unmodded game.</span>
@@ -395,7 +399,8 @@ function wgDraftState(dlg) {
              extensions: [...dlg.querySelectorAll("[data-ext]:checked")].map(cb => cb.dataset.ext),
              library: $("wgLibrary").checked,
              item_library: $("wgItemLibrary").checked,
-             room_assembler: $("wgRoomAssembler").checked};
+             room_assembler: $("wgRoomAssembler").checked,
+             built: $("wgBuilt").checked};
   if (wgFrame) s.summary = $("wgSummary").value;
   if (wgClarifyQuestions) s.clarifyAnswers = wgClarifyAnswers(dlg);
   return s;
@@ -435,6 +440,7 @@ async function wgResumeDraft(dlg, id) {
   if (d.library != null) $("wgLibrary").checked = !!d.library;
   if (d.item_library != null) $("wgItemLibrary").checked = !!d.item_library;
   if (d.room_assembler != null) $("wgRoomAssembler").checked = !!d.room_assembler;
+  if (d.built != null) $("wgBuilt").checked = !!d.built;
   wgSyncAssembler();
   dlg.querySelectorAll(".wg-q[data-q]").forEach(box => {
     const q = wgQuestionById(box.dataset.q), a = (d.answers || {})[box.dataset.q];
@@ -538,6 +544,8 @@ async function wgImportSettings(dlg, file) {
 function wgSyncAssembler() {
   const box = $("wgRoomAssembler");
   if (box) box.disabled = !$("wgLibrary").checked;
+  const built = $("wgBuilt");
+  if (built) built.disabled = !$("wgLibrary").checked || !(box && box.checked);
 }
 
 function wgBindForm(dlg) {
@@ -545,6 +553,7 @@ function wgBindForm(dlg) {
   wgRenderQuestions(dlg, "quick");
   wgUpdateGo();
   $("wgLibrary").onchange = wgSyncAssembler;
+  $("wgRoomAssembler").onchange = wgSyncAssembler;
   wgSyncAssembler();
   $("wgExport").onclick = () => wgExportSettings(dlg).catch(e => toast(e.message));
   $("wgImport").onclick = () => $("wgImportFile").click();

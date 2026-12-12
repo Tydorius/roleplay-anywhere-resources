@@ -312,7 +312,8 @@ def _to_workspace(out_dir, summary, plan_path):
 
 
 def start_generate(idea, provider, extensions=(), seed=1, frame=None, questionnaire=None,
-                   draft=None, library=True, item_library=True, room_assembler=True):
+                   draft=None, library=True, item_library=True, room_assembler=True,
+                   built=True):
     """Start a full generation (model phases + layout + build) for ``idea``,
     with an approved World Frame and its questionnaire kept on the plan.
     ``draft`` names the saved dialog draft, which records the run.
@@ -321,7 +322,8 @@ def start_generate(idea, provider, extensions=(), seed=1, frame=None, questionna
     the containers from the item library (the default); False is the model
     inventing every item. ``room_assembler`` lays the rooms out from the
     library's own room layouts (the default); False is the older room
-    cutter."""
+    cutter. ``built`` stamps a library building from its built (frozen)
+    entry where one fits (the default); False assembles every one live."""
     idea = str(idea or "").strip()
     questionnaire = _checked_questionnaire(questionnaire)
     if not idea and (frame is None and questionnaire is None):
@@ -353,6 +355,7 @@ def start_generate(idea, provider, extensions=(), seed=1, frame=None, questionna
                 idea, provider=entry["name"], extensions=exts, seed=seed, out_dir=str(out_dir),
                 frame=frame, questionnaire=questionnaire, library=bool(library),
                 item_library=bool(item_library), room_assembler=bool(room_assembler),
+                built=bool(built),
                 floors="floors" in exts,   # the form's tick is the choice, not the default
                 progress=lambda e: update(phase=e.get("phase"), label=e.get("label"),
                                           calls=e.get("calls", 0), tokens=e.get("tokens", 0)),
@@ -467,7 +470,8 @@ def _merge_draft(draft_id, fields):
 
 # what the page may save; the frame and the run are the server's to write
 _DRAFT_FORM_KEYS = ("mode", "idea", "answers", "notes", "population", "provider", "seed",
-                    "extensions", "library", "item_library", "room_assembler", "summary",
+                    "extensions", "library", "item_library", "room_assembler", "built",
+                    "summary",
                     "clarifyAnswers")
 
 
@@ -537,6 +541,7 @@ def export_settings(form):
         extensions=form.get("extensions") or [], library=form.get("library", True),
         item_library=form.get("item_library", True),
         room_assembler=form.get("room_assembler", True),
+        built=form.get("built", True),
         frame=frame if isinstance(frame, dict) else None,
         clarify=form.get("clarifyAnswers"), model=model)
 
@@ -550,7 +555,8 @@ def import_settings(data):
     while (_drafts_dir() / f"{draft_id}.json").exists():
         draft_id, i = f"d-{stamp}-import-{i}", i + 1
     fields = {k: s[k] for k in ("mode", "idea", "answers", "notes", "population", "seed",
-                                "extensions", "library", "item_library", "room_assembler")}
+                                "extensions", "library", "item_library", "room_assembler",
+                                "built")}
     if s.get("frame"):
         fields.update(frame=s["frame"], framedMode=s["mode"], summary=s["frame"]["summary"])
     if s.get("clarify"):

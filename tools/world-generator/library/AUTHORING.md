@@ -852,8 +852,9 @@ to world. Room names follow the live plan's names where the freeze used the libr
 When nothing fits, the compound assembles live as before. `world.stamped` and
 `world.stamp_misses` record which compounds were stamped from which entry and why the rest
 were not, and the build summary prints both once the library holds built entries.
-`python -m worldgen layout --no-built` (or `"built": false` in the plan) assembles every
-compound live. A stamped build frozen again gives the same entry back; `tests/test_stamp.py`
+`--no-built` on `generate` or `layout`, `"built": false` in a settings file or the plan, or
+unticking "Use built buildings" in the Scenario Editor's New world dialog assembles every
+compound live; a generated plan records the choice, so a re-roll keeps it. A stamped build frozen again gives the same entry back; `tests/test_stamp.py`
 checks that for each of the seven fixtures.
 
 Before anything is frozen it must build clean: `python -m worldgen library freeze` builds every
