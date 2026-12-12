@@ -163,8 +163,10 @@ class TestEntry(unittest.TestCase):
             with self.subTest(config=f"{rid} {band} {wealth} {seed}"):
                 r = self.gates[(rid, band, wealth, seed)]
                 self.assertTrue(r["ok"], r["errors"])
-                path = os.path.join(BUILT_FIXTURES,
-                                    f"entry-{rid}.{band}.{wealth}.{seed}.json")
+                self.assertEqual(r["settlement"], "village")
+                path = os.path.join(
+                    BUILT_FIXTURES,
+                    f"entry-{rid}.{band}.{wealth}.{r['settlement']}.{seed}.json")
                 with open(path, encoding="utf-8") as f:
                     want = json.load(f)
                 diff = first_difference(want, r["entry"])
@@ -194,11 +196,12 @@ class TestEntry(unittest.TestCase):
 
 
 class TestEntryRefusals(unittest.TestCase):
-    """Two builds the entry cannot carry yet, each refused whole and named
-    (bl-02b-3): a bulkhead-only cellar, whose plane is sized to the part's lot
-    and may start elsewhere than the part, and a part the recipe's wings do not
-    name, which has no wing id to carry. One real layout of the inn, made once
-    for the class; each test puts the world back as it found it."""
+    """Builds the entry cannot carry, each refused whole and named (bl-02b-3,
+    bl-02b-4): a bulkhead-only cellar, whose plane is sized to the part's lot
+    and may start elsewhere than the part; a part the recipe's wings do not
+    name, which has no wing id to carry; and a zone that names no settlement.
+    One real layout of the inn, made once for the class; each test puts the
+    world back as it found it."""
 
     @classmethod
     def setUpClass(cls):
@@ -245,15 +248,70 @@ class TestEntryRefusals(unittest.TestCase):
                                    "so it has no wing id"])
         self.assertIsNotNone(self.entry()[0])
 
+    def test_a_zone_that_names_no_settlement_yields_no_entry(self):
+        """the settlement is read from the zone the build stands in"""
+        kinds = self.world.zone_kinds
+        saved = kinds.get("Crossroads")
+        try:
+            kinds["Crossroads"] = "ruins"
+            entry, reasons = self.entry()
+        finally:
+            kinds["Crossroads"] = saved
+        self.assertIsNone(entry)
+        self.assertEqual(reasons, ["zone 'Crossroads' names no settlement, so the "
+                                   "entry cannot say which height its wings were "
+                                   "built for"])
+        self.assertIsNotNone(self.entry()[0])
+
+
+class TestSettlement(unittest.TestCase):
+    """An entry names the settlement it was built in (bl-02b-4): the height
+    rules cap a wing by the size of the settlement it stands in, so the same
+    recipe is a different building in a town — and before, both builds took
+    one id. One real build of the merchant house in a town, made once for the
+    class."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.town = freeze.gate("merchant.house", "medieval", "poor", 1,
+                               settlement="town")
+
+    def test_a_town_build_names_its_town(self):
+        r = self.town
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["settlement"], "town")
+        self.assertEqual(r["entry"]["settlement"], "town")
+        self.assertEqual(r["entry"]["id"], "merchant.house.medieval.poor.town.s1")
+
+    def test_the_living_wing_rises_a_storey_in_a_town(self):
+        """the same recipe, wealth and seed: one storey in the village entry,
+        two in the town's"""
+        village = staged_entry("merchant.house", "medieval", "poor", 1)
+        town = self.town["entry"]
+
+        def storeys(entry):
+            return {w["part"]: len(w["storeys"]) for w in entry["wings"]}
+        self.assertEqual(storeys(village),
+                         {"merchant.house gate": 1, "merchant.living": 1})
+        self.assertEqual(storeys(town),
+                         {"merchant.house gate": 1, "merchant.living": 2})
+
+    def test_a_size_that_is_none_is_refused_before_anything_is_built(self):
+        with self.assertRaises(ValueError) as caught:
+            freeze.freeze_plan(shipped().buildings["merchant.house"], "medieval",
+                               "poor", settlement="farm")
+        self.assertEqual(str(caught.exception), "no settlement size 'farm' "
+                                                 "(sizes: city, town, village, hamlet)")
+
 
 def staged_entry(recipe, band, wealth, seed):
     """One of the fixtures bl-02b-1 froze, renamed to another tag: an entry
     in memory the checker passes, with no build behind it."""
     with open(os.path.join(BUILT_FIXTURES,
-                           f"entry-{recipe}.{band}.{wealth}.1.json"),
+                           f"entry-{recipe}.{band}.{wealth}.village.1.json"),
               encoding="utf-8") as f:
         e = json.load(f)
-    e["id"], e["seed"] = f"{recipe}.{band}.{wealth}.s{seed}", seed
+    e["id"], e["seed"] = f"{recipe}.{band}.{wealth}.{e['settlement']}.s{seed}", seed
     return e
 
 
@@ -364,7 +422,8 @@ class TestTrace(unittest.TestCase):
 def canned(ok, **kw):
     """One gate result as the command reads it — no layout run behind it."""
     r = {"recipe": "inn.courtyard", "band": "medieval", "wealth": "poor",
-         "seed": 1, "ok": ok, "footprint": [40, 30], "validator_errors": 0,
+         "settlement": "village", "seed": 1, "ok": ok, "footprint": [40, 30],
+         "validator_errors": 0,
          "zip": "Freezevale.scenario.zip" if ok else None,
          "errors": [] if ok else [
              "ERROR room 'Loft (upper floor)' cannot be reached on foot"],
@@ -432,13 +491,13 @@ class TestCli(unittest.TestCase):
         self.assertEqual(rc, 1)
         lines = text.splitlines()
         self.assertEqual(lines[0], "freeze: 2 configurations — 1 recipe and "
-                                   "band pairs x 2 tiers x 1 seeds")
+                                   "band pairs x 2 tiers x 1 settlement x 1 seeds")
         self.assertIn("FAIL  40x30  room 'Loft (upper floor)' cannot be "
                       "reached on foot", lines[1])
         self.assertTrue(lines[1].startswith("inn.courtyard"), lines[1])
         self.assertNotIn("cannot be reached", lines[2])
         self.assertTrue(lines[2].startswith("inn.courtyard"), lines[2])
-        self.assertIn("modest    seed 1  ok  40x30", lines[2])
+        self.assertIn("modest    village   seed 1  ok  40x30", lines[2])
         self.assertEqual(lines[3:], ["inn.courtyard [medieval]: 1 of 2 build clean",
                                      "freeze: 1 of 2 build clean"])
 
@@ -478,6 +537,36 @@ class TestCli(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("freeze: nothing to check: none of the selected recipes "
                       "serves scifi", text)
+
+    def test_the_settlements_asked_for_are_swept(self):
+        rc, text = self.cli(
+            ["--recipe", "inn.courtyard", "--band", "medieval",
+             "--wealth", "modest", "--seed", "1",
+             "--settlement", "hamlet", "--settlement", "town"],
+            [canned(True, wealth="modest", settlement="hamlet"),
+             canned(True, wealth="modest", settlement="town")])
+        self.assertEqual(rc, 0)
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "freeze: 2 configurations — 1 recipe and "
+                                   "band pairs x 1 tiers x 2 settlements x 1 seeds")
+        self.assertIn("modest    hamlet    seed 1  ok  40x30", lines[1])
+        self.assertIn("modest    town      seed 1  ok  40x30", lines[2])
+        self.assertEqual(lines[3], "inn.courtyard [medieval]: 2 of 2 build clean")
+
+    def test_a_settlement_that_is_no_size_judges_nothing(self):
+        rc, text = self.cli(["--recipe", "inn.courtyard", "--settlement", "farm"])
+        self.assertEqual(rc, 2)
+        self.assertIn("freeze: no settlement 'farm' (sizes: city, town, village, "
+                      "hamlet)", text)
+
+    def test_the_settlements_asked_for_reach_the_sweep(self):
+        out = io.StringIO()
+        with mock.patch.object(freeze, "sweep", return_value=iter([])) as swept, \
+                contextlib.redirect_stdout(out):
+            wgmain.main(["library", "freeze", "--recipe", "inn.courtyard",
+                         "--band", "medieval", "--settlement", "town"])
+        swept.assert_called_once()
+        self.assertEqual(swept.call_args.kwargs["settlements"], ["town"])
 
 
 if __name__ == "__main__":

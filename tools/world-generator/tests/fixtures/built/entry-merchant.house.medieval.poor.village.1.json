@@ -1,8 +1,9 @@
 {
- "id": "merchant.house.medieval.poor.s1",
+ "id": "merchant.house.medieval.poor.village.s1",
  "recipe": "merchant.house",
  "band": "medieval",
  "wealth": "poor",
+ "settlement": "village",
  "seed": 1,
  "source": "freeze",
  "shape": "l",

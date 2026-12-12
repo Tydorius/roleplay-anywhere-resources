@@ -163,6 +163,10 @@ def main(argv=None):
                      help="freeze: narrow to one wealth tier (repeatable)")
     lib.add_argument("--seed", type=int, action="append",
                      help="freeze: narrow to one seed (repeatable)")
+    lib.add_argument("--settlement", action="append",
+                     help="freeze: build in a settlement of this size — hamlet, "
+                          "village, town or city (repeatable; a village unless "
+                          "asked)")
     lib.add_argument("--out", default=None,
                      help="freeze: keep each build under this folder")
     lib.add_argument("--write", default=None, metavar="DIR",
@@ -241,7 +245,8 @@ def main(argv=None):
             return freeze_mod.cli(args.recipe, args.band, args.wealth,
                                   args.seed, args.out, args.verbose,
                                   write_dir=args.write,
-                                  overwrite=args.overwrite)
+                                  overwrite=args.overwrite,
+                                  settlements=args.settlement)
         from worldgen import library as library_mod
         lb = library_mod.load(args.path or library_mod.LIB_DIR)
         errors, warnings, infos = library_mod.check(lb)

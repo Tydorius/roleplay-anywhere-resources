@@ -1,8 +1,9 @@
 {
- "id": "clinic.spine.modern.modest.s1",
+ "id": "clinic.spine.modern.modest.village.s1",
  "recipe": "clinic.spine",
  "band": "modern",
  "wealth": "modest",
+ "settlement": "village",
  "seed": 1,
  "source": "freeze",
  "shape": "spine",

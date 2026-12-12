@@ -1,8 +1,9 @@
 {
- "id": "agri.station.scifi.modest.s1",
+ "id": "agri.station.scifi.modest.village.s1",
  "recipe": "agri.station",
  "band": "scifi",
  "wealth": "modest",
+ "settlement": "village",
  "seed": 1,
  "source": "freeze",
  "shape": "spine",
