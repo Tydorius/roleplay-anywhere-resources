@@ -50,6 +50,10 @@ def _generate_args(args):
                 "basements": (bool(s.get("basements"))
                               if getattr(args, "basements", None) is None
                               else bool(getattr(args, "basements", None))),
+                # built buildings: the file's choice unless --no-built
+                "built": (bool(s.get("built", True))
+                          if getattr(args, "built", None) is None
+                          else bool(getattr(args, "built", None))),
                 "frame": s.get("frame"),
                 "questionnaire": settings_mod.questionnaire(s)}
     if not args.idea:
@@ -63,7 +67,8 @@ def _generate_args(args):
             # on by default; only --no-room-assembler turns it off
             "room_assembler": getattr(args, "room_assembler", None) is not False,
             # cellars too: on by default, --no-basements folds them up
-            "basements": getattr(args, "basements", None) is not False}
+            "basements": getattr(args, "basements", None) is not False,
+            "built": getattr(args, "built", None) is not False}
 
 
 def main(argv=None):
@@ -84,7 +89,7 @@ def main(argv=None):
                      default=None,
                      help="keep every room on the ground floor: cellars fold "
                           "back into the buildings above them (on by default)")
-    lay.add_argument("--no-built", dest="built", action="store_false", default=True,
+    lay.add_argument("--no-built", dest="built", action="store_false", default=None,
                      help="assemble every recipe building live, even where the "
                           "building library holds a built (frozen) entry for "
                           "it (built entries are stamped by default)")
@@ -125,6 +130,12 @@ def main(argv=None):
                      help="turn the floors extension off (it is on by default; "
                           "with --settings the file's list rules unless this "
                           "is given)")
+    gen.add_argument("--no-built", dest="built", action="store_false", default=None,
+                     help="assemble every recipe building live, even where the "
+                          "building library holds a built (frozen) entry for "
+                          "it (built entries are stamped by default; with "
+                          "--settings the file's choice rules unless this is "
+                          "given)")
     gen.add_argument("--no-basements", dest="basements", action="store_false",
                      default=None,
                      help="keep every room on the ground floor: cellars fold "
@@ -300,7 +311,7 @@ def main(argv=None):
                                                     is not False),
                                    floors=not args.no_floors,
                                    basements=getattr(args, "basements", None) is not False,
-                                   built=getattr(args, "built", True))
+                                   built=getattr(args, "built", None) is not False)
         else:
             summary = api.generate(provider=args.provider, out_dir=args.out,
                                    progress=_print_event, providers_path=args.providers,

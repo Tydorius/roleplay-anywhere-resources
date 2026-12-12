@@ -7,9 +7,12 @@ build passes the freeze gate (validator clean, nothing dropped), and freezing
 the stamped build gives the entry back unchanged. Then the misses: a world
 with no fitting entry, or with built buildings switched off, assembles live
 and says why."""
+import argparse
 import copy
 import json
 import os
+import shutil
+import tempfile
 import unittest
 from unittest import mock
 
@@ -206,6 +209,55 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(stamp.settlement_of(Z), "village")
         Z.kind = "wilderness"
         self.assertEqual(stamp.settlement_of(Z), "hamlet")
+
+
+class TestSwitch(unittest.TestCase):
+    """bl-03b: a settings file records the built-buildings choice; the CLI's
+    --no-built overrides it on generate and layout alike."""
+
+    def test_make_and_check_carry_the_choice(self):
+        from worldgen import settings
+        self.assertIs(settings.make(mode="quick", idea="x")["built"], True)
+        self.assertIs(settings.make(mode="quick", idea="x", built=False)["built"], False)
+        old = {"kind": settings.KIND, "version": 1, "idea": "x"}
+        self.assertIs(settings.check(old)["built"], True,
+                      "an older settings file stamps built buildings")
+
+    def test_the_file_rules_unless_the_flag_is_given(self):
+        from worldgen import settings
+        from worldgen.__main__ import _generate_args
+        tmp = tempfile.mkdtemp(prefix="worldgen-built-settings-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = os.path.join(tmp, "settings.json")
+        settings.write(path, settings.make(mode="quick", idea="a world", built=False))
+
+        def ns(**kw):
+            base = {"settings": path, "idea": None, "seed": None, "ext": [],
+                    "library": None, "item_library": None, "room_assembler": None,
+                    "no_floors": False, "basements": None, "built": None}
+            base.update(kw)
+            return argparse.Namespace(**base)
+
+        self.assertIs(_generate_args(ns())["built"], False)
+        settings.write(path, settings.make(mode="quick", idea="a world"))
+        self.assertIs(_generate_args(ns())["built"], True)
+        self.assertIs(_generate_args(ns(built=False))["built"], False)
+        self.assertIs(_generate_args(ns(settings=None, idea="a world"))["built"], True)
+        self.assertIs(_generate_args(ns(settings=None, idea="a world",
+                                        built=False))["built"], False)
+
+    def test_layout_flag_reaches_relayout(self):
+        from worldgen import __main__ as cli
+        seen = {}
+
+        def relayout(*a, **k):
+            seen.update(k)
+            raise cli.api.Cancelled("stop")
+        with mock.patch.object(cli.api, "relayout", relayout):
+            cli.main(["layout", "--plan", "p.json", "--out", "o", "--no-built"])
+            self.assertIs(seen["built"], False)
+            cli.main(["layout", "--plan", "p.json", "--out", "o"])
+            self.assertIs(seen["built"], True)
 
 
 if __name__ == "__main__":

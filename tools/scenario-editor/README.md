@@ -178,6 +178,11 @@ The dialog's steps:
 
 ![The New world dialog: the room library, item library and room assembler options, all on by default](media/scenario_editor_new-world-library.png)
 
+Below those, **Use built buildings** (on by default, and only with the room assembler) places a
+library building such as an inn or a castle from its finished, built entry when the library has
+one that fits, its furniture picked fresh for the world; untick it to assemble every one from its
+wings. The library ships no built entries yet, so for now the tick changes nothing.
+
 With those defaults, a generated village's rooms, wings and courtyards all come from the
 library — the inn's courtyard close-up shows the front range and taproom, the stables, the
 guest range and the brewery wing around its yard:
