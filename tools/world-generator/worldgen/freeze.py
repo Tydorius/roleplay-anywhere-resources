@@ -255,7 +255,46 @@ def _storey_entry(rooms, pairs, frame, off, uses, by_id, problems, where,
                 continue
             out_doors.append({"a": r.base_name, "b": None,
                               "cells": [_shift(c, frame, off)]})
+    _doors_on_records(out_rooms, out_doors,
+                      _shift(entrance, frame, off) if entrance else None)
     return {"rooms": out_rooms, "doors": out_doors}
+
+
+def _doors_on_records(rooms, doors, entrance=None):
+    """bl-04: an inline record lists, among its ``doors`` offsets, every cell
+    the storey opens on its room's ring — each pair's cell on its own room,
+    each outward door, and ``entrance`` (a cell of the footprint) on the
+    entrance room. The build opens some doors the record never offered: the
+    compound's doors onto a courtyard or a neighbouring part, a filler's
+    seam. The record as built has a door there, so the entry says so, and
+    the checker's rule — a door on an inline room stands on one of its
+    record's offsets — holds for every frozen entry. A ring corner has no
+    offset and is left alone. The record is copied, never changed in
+    place: the world's own room keeps its record."""
+    from worldgen.library import _ring_offset
+    by_name = {x["name"]: x for x in rooms if isinstance(x.get("inline"), dict)}
+    if not by_name:
+        return
+    placed = []
+    for d in doors:
+        names = (d["a"],) if d["b"] is None else (d["a"], d["b"])
+        placed += list(zip(names, d["cells"]))
+    if entrance is not None:
+        placed += [(n, entrance) for n in by_name]
+    for name, cell in placed:
+        x = by_name.get(name)
+        if x is None:
+            continue
+        rec = x["inline"]
+        w, h = rec["size"]
+        side, k = _ring_offset((x["at"][0], x["at"][1], w, h), cell)
+        if side is None:
+            continue
+        have = (rec.get("doors") or {}).get(side) or []
+        if k in have:
+            continue
+        rec["doors"] = {sd: list(v) for sd, v in (rec.get("doors") or {}).items()}
+        rec["doors"][side] = sorted(set(have) | {k})
 
 
 def entry(world, recipe, band, wealth, seed, lib):
@@ -573,11 +612,12 @@ def write(entries, folder, overwrite=False):
                 else:
                     kept.setdefault(band, {})[bid] = e
 
-    def checked(e):
+    def checked(e, fname=None):
         """The checker's lines for one entry alone, as the library will hold
-        it: its errors, its warnings."""
+        it — in ``fname``, the staged file it stands in, or its own band's
+        file: its errors, its warnings."""
         band, bid = e["band"], e["id"]
-        lib.built, lib.built_files = {bid: e}, {bid: band + ".json"}
+        lib.built, lib.built_files = {bid: e}, {bid: fname or band + ".json"}
         errors, warnings = [], []
         library_mod.check_built(lib, errors.append, warnings.append,
                                 rooms=rooms)
@@ -605,7 +645,7 @@ def write(entries, folder, overwrite=False):
         for bid, e in table.items():
             if bid in replaced or bid.startswith("_"):
                 continue
-            errors, _warnings = checked(e)
+            errors, _warnings = checked(e, band + ".json")
             if errors:
                 bad.append((band + ".json", bid, errors))
                 frozen.add(band)
@@ -624,7 +664,7 @@ def write(entries, folder, overwrite=False):
         with open(os.path.join(folder, band + ".json"), "w",
                   encoding="utf-8", newline="\n") as fh:
             json.dump({"built": [kept[band][i] for i in sorted(kept[band])]},
-                      fh, indent=1)
+                      fh, indent=2)
             fh.write("\n")
     return {"written": written, "refused": refused, "bad": bad}
 

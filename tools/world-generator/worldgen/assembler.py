@@ -146,6 +146,10 @@ class _Storey:
         self.lines = lines          # [FurniturePlan] the storey's furniture
         self.notes = notes          # [(who, what)] the run's notes, kept until
                                     # every storey stands before they are told
+        self.stair_cells = set()    # the cells a stair may take on this storey
+                                    # (the corridor's floor, or the one room's
+                                    # free cells) — bl-04 lines the stairs up
+                                    # over them
 
 
 class _Assembly:
@@ -2597,16 +2601,27 @@ def _one_room_storey(ctx, design, spec, rect, anchor, tier, cond, storey):
     down = anchor
     up = None
     if storey < design.storeys:
-        far = [c for c in cands
-               if max(abs(c[0] - down[0]), abs(c[1] - down[1])) >= 2]
-        if not far:
+        up = _up_stair(cands, down)
+        if up is None:
             raise _Fallback(f"storey {storey}: no second cell in the room "
                             f"for its up stair")
-        up = min(far, key=lambda c: (abs(max(abs(c[0] - down[0]),
-                                             abs(c[1] - down[1])) - 3),
-                                     c[1], c[0]))
-    return _Storey(storey, sdesign, placed, sasm.pairs, down, up,
-                   sasm.layouts, sasm.lines, sasm.notes)
+    st = _Storey(storey, sdesign, placed, sasm.pairs, down, up,
+                 sasm.layouts, sasm.lines, sasm.notes)
+    st.stair_cells = set(cands)
+    return st
+
+
+def _up_stair(cells, down):
+    """The up stair of a storey whose stair from below lands on ``down``:
+    the cell of ``cells`` about three cells along — never beside it (two
+    stairs side by side would share a landing) — or None."""
+    far = [c for c in cells
+           if max(abs(c[0] - down[0]), abs(c[1] - down[1])) >= 2]
+    if not far:
+        return None
+    return min(far, key=lambda c: (abs(max(abs(c[0] - down[0]),
+                                         abs(c[1] - down[1])) - 3),
+                                   c[1], c[0]))
 
 
 def _corridor_storey(ctx, design, rooms, rect, anchor, tier, cond, storey):
@@ -2828,16 +2843,65 @@ def _lay_split(ctx, design, rooms, rect, anchor, tier, cond, storey,
         else _nearest(sorted(floor_cells), anchor)
     up = None
     if storey < design.storeys:
-        far = [c for c in floor_cells
-               if max(abs(c[0] - down[0]), abs(c[1] - down[1])) >= 2]
-        if not far:
+        up = _up_stair(floor_cells, down)
+        if up is None:
             raise _Fallback(f"storey {storey}: no second cell in the corridor "
                             f"for its up stair")
-        up = min(far, key=lambda c: (abs(max(abs(c[0] - down[0]),
-                                             abs(c[1] - down[1])) - 3),
-                                     c[1], c[0]))
-    return _Storey(storey, sdesign, placed, sasm.pairs, down, up,
-                   sasm.layouts, sasm.lines, sasm.notes)
+    st = _Storey(storey, sdesign, placed, sasm.pairs, down, up,
+                 sasm.layouts, sasm.lines, sasm.notes)
+    st.stair_cells = floor_cells
+    return st
+
+
+def _align_stair(asm, box, made, st, anchor):
+    """bl-04: storey ``st``'s corridor could not be laid over the stair from
+    below (``anchor``, the storey's frame) — a band clamped to keep its
+    rooms' walls, or a gallery flush against the outline's edge — so its
+    stair landed on the nearest corridor cell, beside the stair it pairs
+    with. Move the pair instead: the cell nearest ``anchor`` that the storey
+    can take a stair on and the storey below can too — on the ground, a free
+    stair cell of any ground room (``_stair_candidates``: off its doors, its
+    walkways and its pieces, so the ground's furniture stands as it is); on
+    a storey, a cell of its own stair cells at least two cells from its own
+    stair down. The ground's reserved stair cell moves with it; ``st``'s up
+    stair is picked again from its new down. Raises _Fallback when no cell
+    serves both."""
+    if made:
+        below = made[-1]
+        cells = {c for c in below.stair_cells
+                 if max(abs(c[0] - below.down[0]),
+                        abs(c[1] - below.down[1])) >= 2}
+    else:
+        cells = set()
+        for p in asm.rooms:
+            cells |= {(x - box.x, y - box.y) for (x, y) in _stair_candidates(p)}
+    common = sorted(cells & st.stair_cells)
+    if not common:
+        raise _Fallback(f"storey {st.storey}: no cell takes a stair on both "
+                        f"it and the storey below")
+    cell = _nearest(common, anchor)
+    if made:
+        made[-1].up = cell
+    else:
+        old = asm.stair_cell
+        new = (cell[0] + box.x, cell[1] + box.y)
+        for p in asm.rooms:
+            layout = asm.layouts.get(p.name)
+            if layout is None:
+                continue
+            if p.rect.interior().contains_cell(old):
+                layout.reserved.discard(old)
+        owner = next((p for p in asm.rooms
+                      if p.rect.interior().contains_cell(new)), None)
+        if owner is not None and owner.name in asm.layouts:
+            asm.layouts[owner.name].reserved.add(new)
+        asm.stair_cell = new
+    st.down = cell
+    if st.up is not None:
+        st.up = _up_stair(st.stair_cells, cell)
+        if st.up is None:
+            raise _Fallback(f"storey {st.storey}: no second cell for its up "
+                            f"stair once the stairs line up")
 
 
 def _room_label(placed, cell):
@@ -2849,15 +2913,22 @@ def _room_label(placed, cell):
 def _build_uppers(ctx, design, asm, tier, cond):
     """Every upper storey's partition, chained on the stair cells: the
     ground stair anchors storey 2's corridor, and each storey's up stair
-    anchors the next. Any failure raises _Fallback — the whole building
-    goes back rather than ship a storey the ground cannot vouch for, and
-    the notes a failed attempt left die with it."""
+    anchors the next. A storey whose corridor could not be laid over that
+    stair has the pair moved instead (``_align_stair``), so a stair's down
+    cell always stands over the up cell it pairs with. Any failure raises
+    _Fallback — the whole building goes back rather than ship a storey the
+    ground cannot vouch for, and the notes a failed attempt left die with
+    it. The storeys' cells are the ground's own, shifted so the ground's
+    bounding box starts at the origin — the frame ``upper_layout`` lays
+    each storey's plane in."""
     box = _bbox(asm.rooms)
-    anchor = asm.stair_cell
+    anchor = (asm.stair_cell[0] - box.x, asm.stair_cell[1] - box.y)
     made = []
     for i, spec in enumerate(design.upper):
         st = partition_storey(ctx, design, spec.rooms,
                               Rect(0, 0, box.w, box.h), anchor, tier, cond, i + 2)
+        if st.down != anchor:
+            _align_stair(asm, box, made, st, anchor)
         made.append(st)
         anchor = st.up
     asm.uppers.extend(made)

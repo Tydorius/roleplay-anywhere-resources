@@ -700,7 +700,9 @@ flat suite.
 ## Built buildings: `built/<band>.json`
 
 A built entry is a whole building frozen as data (design 14) — one file per band holding
-`{"built": [...]}`. The entry carries what a real build has: most rooms are not stored rooms
+`{"built": [...]}`; an entry stands in its own band's file, `built/<band>.json`, and an entry
+whose `band` names another file is an error (a hand-copied entry in the wrong file would
+never be read for its band). The entry carries what a real build has: most rooms are not stored rooms
 at all (the assembler composed or stretched them), so a room may hold its record inline;
 doors sit inside the storey they open, outward doors included; each wing stands on its own
 part of the footprint. Every cell is in the building's own frame (origin top-left,
@@ -762,7 +764,10 @@ offline authoring tool.
 - **A room is a reference or a record — exactly one.** `room` names a fixed room from
   `rooms/<family>.json` (an active one — a retired room is an error); `inline` carries the
   record itself: `family` from the vocabulary, `size` `[w, h]` of 1–40 cells, `doors` (the
-  record's own door offsets along each side), `sleeps`, and `pieces` — each with a `role`
+  record's own door offsets along each side — every door the storey opens on the room's ring,
+  off its corners, stands on one of them: a pair's cell on its own room, an outward door, the
+  entrance; the freeze adds the offset of any door the build opened where the stored record
+  offered none, such as a compound's door onto its courtyard), `sleeps`, and `pieces` — each with a `role`
   of the vocabulary, a `size`, an `at` on the room's floor and a `group` of the groups
   table. The rest of a
   stored room's fields (`id`, `style`, `wealth`, …) may ride along; the checker reads only
@@ -786,7 +791,9 @@ offline authoring tool.
   carries what was built. **`stairs`** per storey: the ground storey `up` alone, the top
   `down` alone, a middle both, a one-storey wing neither. A storey holds at least one room.
   A stair's cell stands on a room's floor of its own storey, inside its own wing's rect, on
-  no cell a door opens.
+  no cell a door opens. **A stair's two ends stand on one cell:** each storey's `down` is the
+  cell of the storey below's `up` (the assembler lines them up; an entry whose landing stands
+  beside the stair it pairs with is an error).
 - **Doors live inside the storey they open.** `a` and `b` name rooms of that storey;
   `b: null` is an outward door. A pair opens two cells — the first on `a`'s ring, the
   second on `b`'s, one step apart; an outward door opens one cell. A pair may not repeat
@@ -806,7 +813,10 @@ offline authoring tool.
   unlike a room's) that no door opens twice. The builder opens its junction with the gate itself.
   An entry of any other shape carries `[]`; a spine recipe's entry needs its corridor.
 - **`basement`** holds its own `footprint`, its rooms and doors in its own frame laid out
-  like a storey's, placed in the building's frame by `at`. `stairs.ground` is a cell of
+  like a storey's, placed in the building's frame by `at`. **It honours the foundation**
+  (design 8.4): every cell of its footprint, placed by `at`, lies under a wing's rect, a
+  corridor or one of the building's own outdoor rooms — never under open ground. It may be
+  smaller than the building and need not fill its shape. `stairs.ground` is a cell of
   the building's frame, `stairs.cellar` of the basement's. A `bulkhead` is a second,
   outside way in — `cell` in the building's frame, clear of every ground-storey wing room,
   and `cellar` in the basement's; it is required with `entry: "bulkhead"` and allowed
@@ -828,10 +838,11 @@ offline authoring tool.
 `check_built` in `worldgen/library.py` (run by `python -m worldgen library built`, and part
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
 parts and rects, room placements and records, rings and doors, the stairs rules (presence,
-and where a stair stands), the basement's frame and bulkhead, the corridor's rect, wall and
-doors, and the sleeps sum.
-Geometry past rect math — reachability from the entrance, stair alignment on every storey,
-sealed storeys, the foundation rule — is checked later, before a stamp ships.
+where a stair stands, and its two ends on one cell), an inline record's door offsets against
+the doors placed on its ring, the basement's frame, bulkhead and foundation, the corridor's
+rect, wall and doors, the sleeps sum, and the entry's band against its file.
+Reachability from the entrance and sealed storeys are left to the build gate (the freeze
+builds every entry through the builder and the validator before it stages it).
 
 ### How a built entry is stamped (bl-03)
 
@@ -869,7 +880,7 @@ merged, 0 when every one built clean (a configuration without an entry alone is 
 
 Every configuration that builds clean carries an entry. `--write DIR` stages those entries in
 a folder you name — one file per band, `<band>.json`, each `{"built": [...]}` sorted by id and
-written with LF line endings on every platform. A file that already stands there is merged, and
+written two-space indented with LF line endings on every platform. A file that already stands there is merged, and
 an id already staged is refused when its content differs unless `--overwrite` replaces it. What
 stands in that file is checked before it is carried along: a file that cannot be read, an entry
 that is no object with a string id or is staged twice, and an entry the checker refuses are each

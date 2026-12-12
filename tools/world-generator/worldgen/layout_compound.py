@@ -1341,38 +1341,41 @@ def _part_layout(zone, part, r, sides, templates, wings, extra, pins, rng):
     return layout_building(d, (r.x, r.y), rng, templates)
 
 
-def _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
-                 furnish, doors_extra=None, rdata=None):
-    """Every part's BuildingOut under its final orientation, furnished, with
-    the auto-connect door cells the builder will open between touching
-    parts and corridors recorded on the rooms behind them. A recipe's wings
-    (rl-10) build in wing mode against the rects they landed in, one door
-    pinned per cell the compound will meet them on."""
+def _lay_parts(zone, compound, placed, sides, templates, corridors, rng,
+               rdata=None, doors_extra=None, failures=None):
+    """[(part, BuildingOut)]: every placed part laid out on its rect, in the
+    compound's part order and from ``rng`` — the order and the draws the build
+    makes — with the auto-connect door cells between touching parts and
+    corridors recorded on the rooms behind them. Nothing is furnished yet.
+    A part whose layout rect moved under re-resolution is re-placed in
+    ``placed``; ``failures``, when given, collects what went wrong."""
     from .layout_zone import BuildingOut
 
     wings = (rdata or {}).get("wings") or {}
     extra = (rdata or {}).get("extra") or {}
-    pins = _wing_door_pins(placed, out.corridors) if wings else {}
-    rects = []
+    pins = _wing_door_pins(placed, corridors) if wings else {}
+    laid = []
     for part in compound.parts:
         r = placed.get(part.building)
         if r is None:
-            out.failures.append((f"compound {compound.name} part {part.building}",
+            if failures is not None:
+                failures.append((f"compound {compound.name} part {part.building}",
                                  "no slot placed it"))
             continue
         b = BuildingOut(None, r, None)
         b.layout = _part_layout(zone, part, r, sides, templates, wings, extra,
                                 pins, rng)
         b.lot = r
-        b.compound = compound.name
+        b.compound = getattr(compound, "name", None)
         if b.layout.rect != r:
-            out.failures.append((f"compound {compound.name} part {part.building}",
+            if failures is not None:
+                failures.append((f"compound {compound.name} part {part.building}",
                                  "its layout rect moved under re-resolution"))
             placed[part.building] = r = b.layout.rect
         for cell in (doors_extra or {}).get(part.building, []):
             _door_into_room(b.layout, cell)
-        out.parts.append(b)
-        rects.append((b.layout, r))
+        laid.append((part, b))
+    rects = [(b.layout, b.layout.rect) for (_p, b) in laid]
     for i, (bl_a, ra) in enumerate(rects):
         for (bl_b, rb) in rects[i + 1:]:
             for cell in shared_wall_cells(ra, rb):
@@ -1380,10 +1383,24 @@ def _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
                     _door_into_room(bl_a, cell)
                 if rb.contains_cell(cell):
                     _door_into_room(bl_b, cell)
-        for corridor in out.corridors:
+        for corridor in corridors:
             for cell in shared_wall_cells(ra, corridor.rect):
                 if ra.contains_cell(cell):
                     _door_into_room(bl_a, cell)
+    return laid
+
+
+def _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
+                 furnish, doors_extra=None, rdata=None):
+    """Every part's BuildingOut under its final orientation, furnished, with
+    the auto-connect door cells the builder will open between touching
+    parts and corridors recorded on the rooms behind them. A recipe's wings
+    (rl-10) build in wing mode against the rects they landed in, one door
+    pinned per cell the compound will meet them on."""
+    for (_part, b) in _lay_parts(zone, compound, placed, sides, templates,
+                                 out.corridors, rng, rdata, doors_extra,
+                                 out.failures):
+        out.parts.append(b)
     # a part whose own front door faces a corridor's wall asks the corridor
     # to open opposite it; a part whose door already is the middle cell of
     # the wall they share gains nothing (the builder opens that itself)
@@ -1503,9 +1520,16 @@ def _settle_gate(zone, compound, out, placed, sides, plans, templates, rng,
     centres the hub on the corridor, which puts the cell on the gate's middle
     row whether or not a room opens there. A gate whose junction already
     opens is left exactly where it is, so no build that passes today moves.
+
+    Each position is judged on the hub exactly as the build will make it
+    (bl-04, review F7 and C4): every part laid out in the compound's order
+    from a copy of the rng, so a hub listed after another part is not judged
+    on a layout drawn from a different point in the stream; then furnished in
+    that order the way the zone furnishes them, so the "piece nobody can walk
+    over" half sees the furniture that will stand there — the assembler's,
+    laid with the layout, or the furnisher's, laid after the door cells are
+    known — not an empty room.
     """
-    wings = (rdata or {}).get("wings") or {}
-    extra = (rdata or {}).get("extra") or {}
     hosted = {p.host for p in compound.parts if p.slot_kind == "attached"}
 
     def opens(bl, links):
@@ -1520,10 +1544,8 @@ def _settle_gate(zone, compound, out, placed, sides, plans, templates, rng,
         links = _junctions(r, out.corridors)
         if not links:
             continue
-        probe = random.Random()
-        probe.setstate(rng.getstate())
-        bl = _part_layout(zone, hub, r, sides, templates, wings, extra,
-                          _wing_door_pins(placed, out.corridors), probe)
+        bl = _hub_as_built(zone, compound, hub, placed, sides, templates,
+                           out.corridors, rng, rdata)
         if opens(bl, links):
             continue
         dx, dy = (1, 0) if compound.axis == "ns" else (0, 1)
@@ -1544,17 +1566,34 @@ def _settle_gate(zone, compound, out, placed, sides, plans, templates, rng,
                     continue
                 moved = dict(placed)
                 moved[hub.building] = slid
-                probe = random.Random()
-                probe.setstate(rng.getstate())
-                bl = _part_layout(zone, hub, slid, sides, templates, wings,
-                                  extra, _wing_door_pins(moved, out.corridors),
-                                  probe)
+                bl = _hub_as_built(zone, compound, hub, moved, sides,
+                                   templates, out.corridors, rng, rdata)
                 if opens(bl, links2):
                     placed[hub.building] = slid
                     done = True
                     break
             if done:
                 break
+
+
+def _hub_as_built(zone, compound, hub, placed, sides, templates, corridors,
+                  rng, rdata):
+    """The hub's BuildingLayout as _build_parts will make it with the parts
+    standing at ``placed``: every part laid out in order from a copy of
+    ``rng`` (the real one is never drawn from), the auto-connect doors
+    recorded, then the parts up to and including the hub furnished in order
+    from that same copy, the way the zone's furnisher does it."""
+    from .layout_zone import _furnish
+    probe = random.Random()
+    probe.setstate(rng.getstate())
+    laid = _lay_parts(zone, compound, dict(placed), sides, templates,
+                      corridors, probe, rdata)
+    for (part, b) in laid:
+        if _furnish(None, b, zone, templates, probe):
+            _furnish(None, b, zone, templates, probe)
+        if part is hub:
+            return b.layout
+    return None
 
 
 def _place_enclosure(zone, compound, rect, templates, rng, furnish,
@@ -1816,7 +1855,8 @@ def _floor_behind(bl, cell):
 def _solid_behind(templates, bl, cell):
     """Whether a piece nobody can walk over stands on the cell one step inside
     the building from ``cell`` — a non-corner ring cell of the layout's rect.
-    A room not furnished yet has nothing standing there."""
+    A room not furnished yet has nothing standing there (_settle_gate judges
+    furnished layouts, so that is only a hand-built layout's case)."""
     inner = door_inner_cell(bl.rect, cell)
     for room in bl.rooms:
         if room.furniture is None:
