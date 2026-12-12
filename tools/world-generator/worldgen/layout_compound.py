@@ -143,9 +143,11 @@ def _compound_kind(zone, compound):
 
 
 def _wing_cap(ctx, zone, kind):
-    """The storeys the height rules let this compound's wings rise to."""
+    """The storeys the height rules let this compound's wings rise to. A zone
+    that names no settlement stands outside every one, and takes that cap:
+    the height table has no row for "no settlement"."""
     from .phases import _storey_cap
-    return _storey_cap(ctx.band, kind, settlement_size(zone.kind))
+    return _storey_cap(ctx.band, kind, settlement_size(zone.kind) or "outside")
 
 
 def _wing_own_cap(ctx, zone, wing, cap):
