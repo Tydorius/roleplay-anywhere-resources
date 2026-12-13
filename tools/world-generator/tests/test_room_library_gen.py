@@ -648,5 +648,49 @@ class TestHandRooms(unittest.TestCase):
                          json.dumps(second, sort_keys=True))
 
 
+class TestDescriptions(unittest.TestCase):
+    """The generated descriptions name a piece from its group when the group
+    says what it is, and call a group central only when it is."""
+
+    @staticmethod
+    def room(pieces, size=(9, 9), family="bedroom", style="flush"):
+        return {"id": "t", "family": family, "sizeBand": "large",
+                "clearance": "roomy", "style": style, "size": list(size),
+                "sleeps": {"singles": 0, "couples": 0}, "pieces": pieces}
+
+    def test_plant_pieces_are_trees_and_flower_beds_not_rugs(self):
+        tree = {"role": "decor.floor", "size": [1, 1], "at": [0, 0],
+                "group": "plant.tree.single.court"}
+        bed = {"role": "decor.floor", "size": [1, 1], "at": [0, 0],
+               "group": "plant.bed.court"}
+        rug = {"role": "decor.floor", "size": [1, 1], "at": [0, 0],
+               "group": "decor.floor.single"}
+        room = self.room([], family="courtyard")
+        self.assertEqual(generate_rooms._piece_noun(room, tree), "tree")
+        self.assertEqual(generate_rooms._piece_noun(room, bed), "flower bed")
+        self.assertEqual(generate_rooms._piece_noun(self.room([]), rug),
+                         "floor rug")
+
+    def test_no_outdoor_room_mentions_a_rug(self):
+        for fam in ("courtyard", "garden", "yard"):
+            with open(os.path.join(GEN, "library", "rooms", f"{fam}.json"),
+                      encoding="utf-8") as fh:
+                for room in json.load(fh)["rooms"]:
+                    self.assertNotIn("floor rug", room["description"],
+                                     room["id"])
+
+    def test_a_group_one_cell_off_a_wall_is_near_it_not_in_the_middle(self):
+        def where(at, size=(9, 9)):
+            room = self.room([{"role": "coat", "size": [1, 1], "at": list(at),
+                               "group": "coat.single"}], size=size)
+            inst = FR.instances(room)[0]
+            return generate_rooms._placement(room, inst, None)
+        self.assertEqual(where((7, 4)), "near the east wall")
+        self.assertEqual(where((1, 1)), "near the northwest corner")
+        self.assertEqual(where((4, 4)), "in the middle of the room")
+        self.assertEqual(where((4, 6)), "in the south part of the room")
+        self.assertEqual(where((0, 4)), "against the west wall")
+
+
 if __name__ == "__main__":
     unittest.main()

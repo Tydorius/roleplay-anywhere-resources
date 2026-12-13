@@ -310,7 +310,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.large.hand",
-      "description": "A spacious garden, plant bed against the north wall, a plant bed against the west wall, a plant bed in the middle of the room, and a plant bed in the southeast corner."
+      "description": "A spacious garden, plant bed along the north edge, a plant bed along the west edge, a plant bed near the east edge, and a plant bed in the southeast corner."
     },
     {
       "id": "garden.large.a.roomy.flush",
@@ -636,7 +636,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.large.hand",
-      "description": "A spacious garden, plant bed against the west wall, a plant bed in the middle of the room, a plant bed against the west wall, and a plant bed in the middle of the room."
+      "description": "A spacious garden, plant bed along the west edge, a plant bed in the west part of the garden, a plant bed along the west edge, and a plant bed in the east part of the garden."
     },
     {
       "id": "garden.large.b.grand.flush",
@@ -888,7 +888,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.orchard.a",
-      "description": "A spacious garden, plant bed in the middle of the room, a plant bed in the middle of the room, a plant bed in the middle of the room, and a floor rug in the middle of the room."
+      "description": "A spacious garden, plant bed near the north edge, a plant bed near the east edge, a plant bed near the south edge, and a tree near the north edge."
     },
     {
       "id": "garden.large.b.roomy.flush",
@@ -1206,7 +1206,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.orchard.a",
-      "description": "A spacious garden, plant bed in the middle of the room, a plant bed in the middle of the room, a plant bed in the middle of the room, and a plant bed in the middle of the room."
+      "description": "A spacious garden, plant bed near the north edge, a plant bed near the north edge, a plant bed near the northeast corner, and a plant bed near the west edge."
     },
     {
       "id": "garden.medium.a.grand.flush",
@@ -1394,7 +1394,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.medium.hand",
-      "description": "A mid-sized garden, plant bed in the northwest corner, a plant bed in the southwest corner, a bench against the east wall, and a floor rug in the middle of the room."
+      "description": "A mid-sized garden, plant bed in the northwest corner, a plant bed in the southwest corner, a bench along the east edge, and a tree near the southeast corner."
     },
     {
       "id": "garden.medium.a.roomy.flush",
@@ -1594,7 +1594,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.medium.hand",
-      "description": "A mid-sized garden, plant bed against the west wall, a plant bed in the southwest corner, a floor rug in the northwest corner, and a floor rug against the north wall."
+      "description": "A mid-sized garden, plant bed along the west edge, a plant bed in the southwest corner, a tree in the northwest corner, and a tree along the north edge."
     },
     {
       "id": "garden.medium.a.tight.flush",
@@ -1798,7 +1798,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.medium.hand",
-      "description": "A mid-sized garden, plant bed against the west wall, a plant bed against the west wall, a floor rug in the middle of the room, and a bench against the south wall."
+      "description": "A mid-sized garden, plant bed along the west edge, a plant bed along the west edge, a tree near the north edge, and a bench along the south edge."
     },
     {
       "id": "garden.small.a.grand.flush",
@@ -1902,7 +1902,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.small.hand",
-      "description": "A small garden, plant bed in the southwest corner, a floor rug opposite."
+      "description": "A small garden, plant bed in the southwest corner, a tree opposite."
     },
     {
       "id": "garden.small.a.roomy.flush",
@@ -2015,7 +2015,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.small.hand",
-      "description": "A small garden, plant bed in the southeast corner, a lamp in the northwest corner, and a floor rug in the northeast corner."
+      "description": "A small garden, plant bed in the southeast corner, a lamp in the northwest corner, and a tree in the northeast corner."
     },
     {
       "id": "garden.small.a.tight.flush",
@@ -2126,7 +2126,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "garden.small.hand",
-      "description": "A small garden, plant bed in the northwest corner, a floor rug opposite, and a floor rug in the southeast corner."
+      "description": "A small garden, plant bed in the northwest corner, a tree opposite, and a tree in the southeast corner."
     }
   ]
 }

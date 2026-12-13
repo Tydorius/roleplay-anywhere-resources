@@ -253,7 +253,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.large.hand",
-      "description": "A spacious yard, sack in the northwest corner, a sack in the middle of the room, a trough in the middle of the room, and a trough against the west wall."
+      "description": "A spacious yard, sack in the northwest corner, a sack near the northeast corner, a stall in the north part of the yard, and a stall along the west edge."
     },
     {
       "id": "yard.large.a.roomy.flush",
@@ -526,7 +526,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.large.hand",
-      "description": "A spacious yard, sack in the middle of the room, a sack against the west wall, a trough in the middle of the room, and a trough in the middle of the room."
+      "description": "A spacious yard, sack in the northeast part of the yard, a sack along the west edge, a stall in the west part of the yard, and a trough in the east part of the yard."
     },
     {
       "id": "yard.medium.a.grand.flush",
@@ -676,7 +676,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.medium.hand",
-      "description": "A mid-sized yard, sack in the northwest corner, a sack against the north wall, a bench in the southwest corner, and a floor rug opposite."
+      "description": "A mid-sized yard, sack in the northwest corner, a sack along the north edge, a bench in the southwest corner, and a tree opposite."
     },
     {
       "id": "yard.medium.a.roomy.flush",
@@ -855,7 +855,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.medium.hand",
-      "description": "A mid-sized yard, sack in the middle of the room, a sack against the west wall, a sack in the southwest corner, and a floor rug against the north wall."
+      "description": "A mid-sized yard, sack near the east edge, a sack along the west edge, a sack in the southwest corner, and a tree along the north edge."
     },
     {
       "id": "yard.medium.a.tight.flush",
@@ -1012,7 +1012,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.medium.hand",
-      "description": "A mid-sized yard, sack in the middle of the room, a sack in the middle of the room, a bench in the middle of the room, and a floor rug against the south wall."
+      "description": "A mid-sized yard, sack near the northeast corner, a sack near the west edge, a bench in the middle of the yard, and a tree along the south edge."
     },
     {
       "id": "yard.medium.b.grand.flush",
@@ -1184,7 +1184,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.paddock.a",
-      "description": "A mid-sized yard, trough in the northwest corner, a sack in the northeast corner, a pen hurdle opposite, and a hay stack in the southeast corner."
+      "description": "A mid-sized yard, stall in the northwest corner, a sack in the northeast corner, a fold opposite, and a hay stack in the southeast corner."
     },
     {
       "id": "yard.medium.b.roomy.flush",
@@ -1339,7 +1339,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.paddock.a",
-      "description": "A mid-sized yard, pen hurdle against the north wall, a hay stack against the north wall, and a trough opposite."
+      "description": "A mid-sized yard, fold along the north edge, a hay stack along the north edge, and a stall opposite."
     },
     {
       "id": "yard.medium.b.tight.flush",
@@ -1495,7 +1495,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.paddock.a",
-      "description": "A mid-sized yard, trough against the north wall, a hay stack in the middle of the room, and a pen hurdle in the middle of the room."
+      "description": "A mid-sized yard, stall along the north edge, a hay stack in the middle of the yard, and a fold near the southeast corner."
     },
     {
       "id": "yard.small.a.grand.flush",
@@ -1797,7 +1797,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.small.hand",
-      "description": "A small yard, sack against the north wall, a trough in the southwest corner."
+      "description": "A small yard, sack along the north edge, a trough in the southwest corner."
     },
     {
       "id": "yard.small.b.grand.flush",
@@ -1954,7 +1954,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.apiary.a",
-      "description": "A small yard, trough in the northwest corner, a trough in the northeast corner, and a trough in the southeast corner."
+      "description": "A small yard, skep in the northwest corner, a hive stand in the northeast corner, and a skep in the southeast corner."
     },
     {
       "id": "yard.small.b.roomy.flush",
@@ -2108,7 +2108,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.apiary.a",
-      "description": "A small yard, trough in the northwest corner, a trough in the southeast corner, and a trough in the southwest corner."
+      "description": "A small yard, skep in the northwest corner, a hive stand in the southeast corner, and a skep in the southwest corner."
     },
     {
       "id": "yard.small.b.tight.flush",
@@ -2257,7 +2257,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "yard.apiary.a",
-      "description": "A small yard, trough in the northeast corner, a trough in the southwest corner, and a trough in the southeast corner."
+      "description": "A small yard, skep in the northeast corner, a skep in the southwest corner, and a hive stand in the southeast corner."
     }
   ]
 }

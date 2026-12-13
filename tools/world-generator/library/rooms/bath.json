@@ -351,7 +351,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A spacious bath room, bathtub against the north wall, a washbasin against the west wall, a floor rug in the open middle, a stove in the southwest corner, and open floor in the middle.",
+      "description": "A spacious bath room, bathtub against the north wall, a washbasin against the west wall, a floor rug near the east wall, a stove in the southwest corner, and open floor in the middle.",
       "source": "hand"
     },
     {
@@ -669,7 +669,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench against the west wall, a chest in the open middle, a stove in the southwest corner, and open floor in the middle.",
+      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench against the west wall, a chest near the southeast corner, a stove in the southwest corner, and open floor in the middle.",
       "source": "hand"
     },
     {
@@ -940,7 +940,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A mid-sized bath room, bathtub in the northeast corner, a chest in the northwest corner, a stove against the west wall, and a floor rug in the middle of the room.",
+      "description": "A mid-sized bath room, bathtub in the northeast corner, a chest in the northwest corner, a stove against the west wall, and a floor rug near the southwest corner.",
       "source": "hand"
     },
     {

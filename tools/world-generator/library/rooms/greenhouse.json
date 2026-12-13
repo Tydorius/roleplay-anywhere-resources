@@ -297,7 +297,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.a",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the middle of the room, and a plant bed in the middle of the room."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the north part of the room, and a plant bed near the east wall."
     },
     {
       "id": "greenhouse.large.a.grand.open",
@@ -1180,7 +1180,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.a",
-      "description": "A spacious, narrow greenhouse, plant bed in the open middle, a plant bed in the open middle, a plant bed in the open middle, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious, narrow greenhouse, plant bed near the west wall, a plant bed in the north part of the room, a plant bed near the east wall, a plant bed near the west wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.a.tight.flush",
@@ -1438,7 +1438,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.a",
-      "description": "A spacious greenhouse, plant bed in the northwest corner, a plant bed against the north wall, a plant bed in the northeast corner, and a plant bed in the middle of the room."
+      "description": "A spacious greenhouse, plant bed in the northwest corner, a plant bed against the north wall, a plant bed in the northeast corner, and a plant bed near the north wall."
     },
     {
       "id": "greenhouse.large.a.tight.open",
@@ -1922,7 +1922,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.b",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed against the west wall, a plant bed in the middle of the room, and a plant bed in the middle of the room."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed against the west wall, a plant bed in the west part of the room, and a plant bed in the middle of the room."
     },
     {
       "id": "greenhouse.large.b.grand.open",
@@ -2203,7 +2203,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.b",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the open middle, a plant bed in the open middle, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed near the northwest corner, a plant bed near the north wall, a plant bed in the open middle, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.b.roomy.flush",
@@ -2724,7 +2724,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.b",
-      "description": "A spacious greenhouse, plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, a plant bed against the west wall, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed in the open middle, a plant bed against the west wall, a plant bed in the south part of the room, a plant bed against the west wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.b.tight.flush",
@@ -3159,7 +3159,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.b",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the open middle, a plant bed against the east wall, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed near the west wall, a plant bed against the east wall, a plant bed near the east wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.c.grand.flush",
@@ -3440,7 +3440,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.c",
-      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed against the north wall, a plant bed against the north wall, and a plant bed in the middle of the room."
+      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed against the north wall, a plant bed against the north wall, and a plant bed in the west part of the room."
     },
     {
       "id": "greenhouse.large.c.grand.open",
@@ -3668,7 +3668,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.a",
-      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the north part of the room, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.c.roomy.flush",
@@ -3924,7 +3924,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.c",
-      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed in the middle of the room, a plant bed in the middle of the room, and a plant bed against the east wall."
+      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed in the middle of the room, a plant bed in the east part of the room, and a plant bed against the east wall."
     },
     {
       "id": "greenhouse.large.c.roomy.open",
@@ -4142,7 +4142,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.a",
-      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the open middle, a plant bed in the open middle, a plant bed against the west wall, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the open middle, a plant bed in the east part of the room, a plant bed against the west wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.c.tight.open",
@@ -4352,7 +4352,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.vat_farm.b",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the open middle, a plant bed in the open middle, a plant bed opposite, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed near the north wall, a plant bed near the south wall, a plant bed opposite, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.d.grand.flush",
@@ -4797,7 +4797,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.b",
-      "description": "A spacious greenhouse, plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed in the north part of the room, a plant bed against the west wall, a plant bed in the open middle, a plant bed near the east wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.d.roomy.flush",
@@ -5660,7 +5660,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.c",
-      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the open middle, a plant bed against the east wall, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the north wall, a plant bed in the open middle, a plant bed against the east wall, a plant bed in the south part of the room, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.e.roomy.flush",
@@ -6465,7 +6465,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.small.a",
-      "description": "A spacious, narrow greenhouse, plant bed in the northwest corner, a plant bed against the east wall, a plant bed in the open middle, a work tool in the open middle, and open floor in the middle."
+      "description": "A spacious, narrow greenhouse, plant bed in the northwest corner, a plant bed against the east wall, a plant bed near the west wall, a work tool in the open middle, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.f.roomy.flush",
@@ -6831,7 +6831,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.small.a",
-      "description": "A spacious greenhouse, plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, a chair in the northeast corner, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed near the east wall, a plant bed against the west wall, a plant bed near the east wall, a chair in the northeast corner, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.g.grand.flush",
@@ -7203,7 +7203,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.small.c",
-      "description": "A spacious, narrow greenhouse, plant bed in the northwest corner, a plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious, narrow greenhouse, plant bed in the northwest corner, a plant bed in the north part of the room, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.g.roomy.flush",
@@ -7556,7 +7556,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.small.c",
-      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the open middle, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the west wall, a plant bed in the north part of the room, a plant bed against the west wall, a plant bed in the open middle, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.h.grand.flush",
@@ -8352,7 +8352,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.vat_farm.b",
-      "description": "A spacious greenhouse, plant bed against the east wall, a plant bed opposite, a plant bed in the open middle, a plant bed in the open middle, and open floor in the middle."
+      "description": "A spacious greenhouse, plant bed against the east wall, a plant bed opposite, a plant bed near the east wall, a plant bed near the west wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.large.i.grand.flush",
@@ -8755,7 +8755,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.vat_farm.b",
-      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed against the north wall, a plant bed against the west wall, and a plant bed in the middle of the room."
+      "description": "A spacious, narrow greenhouse, plant bed against the north wall, a plant bed against the north wall, a plant bed against the west wall, and a plant bed near the south wall."
     },
     {
       "id": "greenhouse.large.j.grand.flush",
@@ -9395,7 +9395,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.small.b",
-      "description": "A mid-sized greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the southeast corner, and a chest in the middle of the room."
+      "description": "A mid-sized greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the southeast corner, and a chest near the west wall."
     },
     {
       "id": "greenhouse.medium.a.roomy.open",
@@ -9530,7 +9530,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.vat_farm.a",
-      "description": "A mid-sized greenhouse, plant bed in the open middle, a plant bed in the southwest corner, an utility stand against the east wall, a work tool against the east wall, and open floor in the middle."
+      "description": "A mid-sized greenhouse, plant bed near the northwest corner, a plant bed in the southwest corner, an utility stand against the east wall, a work tool against the east wall, and open floor in the middle."
     },
     {
       "id": "greenhouse.medium.a.tight.flush",
@@ -9733,7 +9733,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.large.b",
-      "description": "A mid-sized greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the middle of the room, and a plant bed in the middle of the room."
+      "description": "A mid-sized greenhouse, plant bed against the north wall, a plant bed in the northeast corner, a plant bed in the west part of the room, and a plant bed in the middle of the room."
     },
     {
       "id": "greenhouse.medium.a.tight.open",
@@ -10455,7 +10455,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "greenhouse.medium.a",
-      "description": "A mid-sized greenhouse, plant bed in the middle of the room, a plant bed in the middle of the room, a plant bed against the west wall, and a plant bed against the south wall."
+      "description": "A mid-sized greenhouse, plant bed near the northwest corner, a plant bed in the middle of the room, a plant bed against the west wall, and a plant bed against the south wall."
     },
     {
       "id": "greenhouse.medium.d.tight.flush",

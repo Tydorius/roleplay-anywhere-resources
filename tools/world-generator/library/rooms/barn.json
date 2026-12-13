@@ -1411,7 +1411,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a machine in the open middle, a sack in the open middle, and open floor in the middle."
+      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a machine in the open middle, a sack near the south wall, and open floor in the middle."
     },
     {
       "id": "barn.large.b.tight.flush",

@@ -2092,7 +2092,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A spacious washroom, privy against the north wall, a bathtub against the west wall, a washbasin against the east wall, a chest in the open middle, and open floor in the middle.",
+      "description": "A spacious washroom, privy against the north wall, a bathtub against the west wall, a washbasin against the east wall, a chest near the west wall, and open floor in the middle.",
       "source": "hand"
     },
     {
@@ -3105,7 +3105,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.small.b",
-      "description": "A mid-sized washroom, washbasin in the northwest corner, a privy against the north wall, a bathtub in the northeast corner, and a waste bucket in the middle of the room."
+      "description": "A mid-sized washroom, washbasin in the northwest corner, a privy against the north wall, a bathtub in the northeast corner, and a waste bucket near the south wall."
     },
     {
       "id": "washroom.medium.c.roomy.open",
@@ -4105,7 +4105,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.small.c",
-      "description": "A mid-sized, narrow washroom, washbasin in the northwest corner, a privy in the northeast corner, a bathtub in the southeast corner, and a chest in the middle of the room.",
+      "description": "A mid-sized, narrow washroom, washbasin in the northwest corner, a privy in the northeast corner, a bathtub in the southeast corner, and a chest near the west wall.",
       "source": "hand"
     },
     {

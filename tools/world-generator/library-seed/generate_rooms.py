@@ -114,6 +114,26 @@ NOUNS = (
     ("grow", "plant bed"),
     ("decor", "decoration"),
 )
+# a group that says what its piece is names it, before the role does:
+# (role prefix, group id prefix, noun), the first match winning
+GROUP_NOUNS = (
+    ("decor.floor", "plant.tree", "tree"),
+    ("decor.floor", "plant.bed", "flower bed"),
+    ("decor.floor", "plant", "plant"),
+    ("animal", "hive.stand", "hive stand"),
+    ("animal", "skep", "skep"),
+    ("animal", "hay.rack", "hay rack"),
+    ("animal", "pen.fold", "fold"),
+    ("animal", "animal.stall", "stall"),
+    ("animal", "hut.shelter", "shelter"),
+    ("storage.hay", "hut.shelter", "shelter"),
+    ("heat", "heat.seat.yard", "fire pit"),
+)
+# a family's own word for a role (a hen house's 2x2 animal piece is a coop)
+FAMILY_ROLE_NOUNS = {("henhouse", "animal"): "nest box",
+                     ("pigsty", "animal"): "trough"}
+# families whose waste is a muck heap, not a bucket
+ANIMAL_FAMILIES = ("barn", "pigsty", "henhouse", "yard", "dairy")
 FAMILY_NOUNS = {"bedroom": "bedroom", "bedroom.master": "master bedroom",
                 "washroom": "washroom", "privy": "privy", "bath": "bath room",
                 "closet": "closet", "courtyard": "courtyard",
@@ -145,6 +165,29 @@ def _noun(role):
     return role.replace(".", " ")
 
 
+def _piece_noun(room, piece):
+    """A placed piece's name: its group's binding when the group says what
+    the piece is (a tree or a flower bed, not "a floor rug"; a hive stand,
+    not "a trough"), then the family's own word for the role, then the
+    role's name."""
+    role = piece.get("role") or ""
+    gid = piece.get("group") or ""
+    w, h = piece.get("size") or (1, 1)
+    for role_prefix, group_prefix, noun in GROUP_NOUNS:
+        if (role == role_prefix or role.startswith(role_prefix + ".")) \
+                and gid.startswith(group_prefix):
+            return noun
+    if room.get("family") == "henhouse" and role == "animal" and w * h >= 4:
+        return "coop"
+    noun = FAMILY_ROLE_NOUNS.get((room.get("family"), role))
+    if noun:
+        return noun
+    if role == "waste" and (w * h >= 4 or FR.is_outdoor_family(room.get("family"))
+                            or room.get("family") in ANIMAL_FAMILIES):
+        return "muck heap"
+    return _noun(role)
+
+
 def _article(noun):
     return "an" if noun[0] in "aeiou" else "a"
 
@@ -163,18 +206,30 @@ def _instance_noun(room, inst):
         rank = (p["size"][0] * p["size"][1], 1 if _family_role(room, p["role"])
                 else 0)
         if best is None or rank > best[0]:
-            best = (rank, p["role"])
-    return _noun(best[1]) if best else None
+            best = (rank, p)
+    return _piece_noun(room, best[1]) if best else None
+
+
+def _place_word(room):
+    """What the room is called in a placement: "room" indoors, the family's
+    own word outdoors ("the middle of the courtyard")."""
+    if FR.is_outdoor_family(room.get("family")):
+        return FAMILY_NOUNS.get(room["family"], room["family"])
+    return "room"
 
 
 def _placement(room, inst, first_wall):
     """Where an instance stands: a corner, a wall (opposite the first
-    wall-bound group when it is the facing wall), or the open middle."""
+    wall-bound group when it is the facing wall), near a wall or corner when
+    it stands one cell off it, in the middle only when it really is central,
+    and otherwise in the part of the room it stands in. An outdoor room has
+    edges, not walls."""
     x, y, w, h = inst["box"]
     W, H = room["size"]
-    on = {"north": y == 0, "south": y + h == H,
-          "west": x == 0, "east": x + w == W}
-    walls = [s for s in FR.SIDES if on[s]]
+    outdoor = FR.is_outdoor_family(room.get("family"))
+    edge = "edge" if outdoor else "wall"
+    dist = {"north": y, "south": H - (y + h), "west": x, "east": W - (x + w)}
+    walls = [s for s in FR.SIDES if dist[s] == 0]
     if {"north", "south"} & set(walls) and {"east", "west"} & set(walls):
         ns = "north" if "north" in walls else "south"
         ew = "west" if "west" in walls else "east"
@@ -183,9 +238,25 @@ def _placement(room, inst, first_wall):
         side = walls[0]
         if first_wall and FR.OPPOSITE[side] == first_wall:
             return "opposite"
-        return f"against the {side} wall"
-    return "in the open middle" if room["style"] == "open" \
-        else "in the middle of the room"
+        return f"along the {side} {edge}" if outdoor \
+            else f"against the {side} wall"
+    near = [s for s in FR.SIDES if dist[s] == 1]
+    ns = [s for s in near if s in ("north", "south")]
+    ew = [s for s in near if s in ("west", "east")]
+    if len(ns) == 1 and len(ew) == 1:
+        return f"near the {ns[0]}{ew[0]} corner"
+    if len(near) == 1:
+        return f"near the {near[0]} {edge}"
+    # the part of the room the group's centre falls in, by thirds; the
+    # middle third on both axes is the middle
+    cx, cy = x + w / 2, y + h / 2
+    col = "west" if cx < W / 3 else "east" if cx > 2 * W / 3 else ""
+    row = "north" if cy < H / 3 else "south" if cy > 2 * H / 3 else ""
+    where = _place_word(room)
+    if not col and not row:
+        return "in the open middle" if room["style"] == "open" \
+            else f"in the middle of the {where}"
+    return f"in the {row}{col} part of the {where}"
 
 
 def describe(room):
