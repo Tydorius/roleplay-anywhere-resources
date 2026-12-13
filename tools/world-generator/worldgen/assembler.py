@@ -847,7 +847,34 @@ def _room_pool(ctx, design, spec, family, tier, rng):
                      f"({missed or 'no stored room fits'})"))
             return composed, None
         reason = reason or why
-    return [], reason or f"no {family} recipe composed a {share} room"
+    reason = reason or f"no {family} recipe composed a {share} room"
+    # a sleeping room nobody sleeps in still has its bed: asked for no
+    # sleepers and finding nothing (the recipes count their bed by the
+    # sleepers, so they compose none for zero), it asks again for the
+    # family's least bed — only on that miss, and never inside a storey
+    # slot's ask ladder, whose smaller asks already end at a closet
+    least = _EMPTY_BEDS.get(family)
+    if least is not None and (singles, couples) == (0, 0) \
+            and not ctx.slot_asking:
+        saved = ctx.sleepers.get(spec.name)
+        ctx.sleepers[spec.name] = least
+        try:
+            rooms, _why = _room_pool(ctx, design, spec, family, tier, rng)
+        finally:
+            if saved is None:
+                ctx.sleepers.pop(spec.name, None)
+            else:
+                ctx.sleepers[spec.name] = saved
+        if rooms:
+            return rooms, None
+    return [], reason
+
+
+# the least bed a sleeping family's room holds when no one is assigned to it:
+# (singles, couples). An elite master bedroom with no residents (a harness
+# world, an unpeopled house) otherwise finds no small grand room at all
+# and falls the whole building back (report 015, follow-up item 1).
+_EMPTY_BEDS = {"bedroom.master": (0, 1), "bedroom": (1, 0)}
 
 
 def clearance_of(ctx, design, family):

@@ -22,7 +22,7 @@ from unittest import mock
 
 import worldgen
 from worldgen import __main__ as wgmain
-from worldgen import api, freeze, library as L
+from worldgen import api, assembler, freeze, library as L
 
 FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "fixtures")
@@ -154,9 +154,14 @@ class TestEntry(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.gates = {config: freeze.gate(*config)
-                     for config in
-                     cls.SEVEN + [c[:4] for c in cls.ABANDONED]}
+        cls.gates = {config: freeze.gate(*config) for config in cls.SEVEN}
+        # these three elite builds abandoned a part until a master bedroom
+        # with no one assigned learnt to ask for its least bed (report 015
+        # follow-up item 1); with that retry off they abandon it again, which
+        # keeps the refusal of an unassembled part under test
+        with mock.patch.dict(assembler._EMPTY_BEDS, clear=True):
+            cls.gates.update({c[:4]: freeze.gate(*c[:4])
+                              for c in cls.ABANDONED})
 
     def test_the_seven_real_entries_are_reproduced(self):
         for rid, band, wealth, seed in self.SEVEN:
