@@ -1251,50 +1251,64 @@ def _build_world(plan, plan_data, seed, exts, weight_scale=None):
                     world.solid_walls |= {
                         (x, y) for x in range(strip.pos[0], strip.pos[0] + strip.size[0])
                         for y in range(strip.pos[1], strip.pos[1] + strip.size[1])}
-                court = getattr(comp, "court", None)
-                court_rect = None
-                if court is not None:
-                    # the furnished courtyard: the library room's ground as an
-                    # unwalled region under the compound, its pieces as
-                    # objects picked from the registry the assemblies use —
-                    # the wall strips' own pattern (intentional solids the
-                    # checks know)
-                    from . import assembler, library_rooms
-                    ctx = assembler.active()
-                    if ctx is not None:
-                        room, (cx, cy) = court["room"], court["at"]
-                        fname = f"{comp.name} Courtyard"
-                        court_rect = Rect(cx, cy, room["size"][0], room["size"][1])
-                        world.regions.append(RegionOut(
-                            fname, court_rect,
-                            "yard", parent=comp.name,
-                            ground="stone", ground_texture="cobblestone",
-                            ambience={"day": "nature_outdoors", "night": "crickets"},
-                            description=room.get("description")
-                            or f"The courtyard of {comp.name}."))
-                        purpose = library_rooms.purpose_for_family(
-                            ctx.lib, room.get("family")) or "courtyard"
+                court_rects = []
+                from . import assembler, layout_compound, library_rooms
+                ctx = assembler.active()
+                for ci, court in enumerate(getattr(comp, "courts", None) or []
+                                           if ctx is not None else []):
+                    # a furnished outdoor room: the library room's ground as
+                    # an unwalled region under the compound, under the
+                    # recipe item's own name, its pieces as objects picked
+                    # from the registry the assemblies use at the build's
+                    # wealth tier — the wall strips' own pattern
+                    # (intentional solids the checks know)
+                    room, (cx, cy) = court["room"], court["at"]
+                    fname = layout_compound.court_region_name(comp, ci)
+                    court_rect = Rect(cx, cy, room["size"][0], room["size"][1])
+                    court_rects.append(court_rect)
+                    family = room.get("family") or "courtyard"
+                    cg, ctex = {"courtyard": ("stone", "cobblestone"),
+                                "yard": ("dirt", "dirt")}.get(family, (g, tex))
+                    label = court.get("name") or "Courtyard"
+                    world.regions.append(RegionOut(
+                        fname, court_rect,
+                        "yard", parent=comp.name,
+                        ground=cg, ground_texture=ctex,
+                        ambience={"day": "nature_outdoors", "night": "crickets"},
+                        description=room.get("description")
+                        or f"The {label.lower()} of {comp.name}."))
+                    # the pieces bind under the record's family's purpose,
+                    # the way the assembler binds a room's (a paddock's
+                    # pieces are a yard's)
+                    purpose = library_rooms.purpose_for_family(
+                        ctx.lib, family) or "courtyard"
+                    tier = court.get("tier")
+                    if tier not in ctx.lib.tiers:
                         tier = (room.get("wealth") or ["modest"])[-1]
-                        for i, piece in enumerate(room.get("pieces") or []):
-                            rng = random.Random(
-                                f"{ctx.world_seed}|courtyard|{comp.name}|"
-                                f"{i}|{piece.get('role')}")
-                            tmpl, rot, _reason = assembler._pick_exact(
-                                ctx, purpose, piece, tier, "kept", rng)
-                            if tmpl is None:
-                                continue    # a gap in the objects: the court
-                                            # keeps its ground without this piece
-                            px, py = piece.get("at") or [0, 0]
-                            pos = (cx + px, cy + py)
-                            world.objects.append(ObjectOut(tmpl["name"], pos,
-                                                           fname, rot=rot))
-                            tw, th = tmpl["size"][0], tmpl["size"][1]
-                            world.solid_walls |= {
-                                (x, y) for x in range(pos[0], pos[0] + tw)
-                                for y in range(pos[1], pos[1] + th)}
-                        assembler._inject_templates(world.templates)
+                    for i, piece in enumerate(room.get("pieces") or []):
+                        rng = random.Random(
+                            f"{ctx.world_seed}|courtyard|{comp.name}|"
+                            + (f"{ci}|" if ci else "")
+                            + f"{i}|{piece.get('role')}")
+                        tmpl, rot, _reason = assembler._pick_exact(
+                            ctx, purpose, piece, tier, "kept", rng)
+                        if tmpl is None:
+                            continue    # a gap in the objects: the court
+                                        # keeps its ground without this piece
+                        px, py = piece.get("at") or [0, 0]
+                        pos = (cx + px, cy + py)
+                        world.objects.append(ObjectOut(tmpl["name"], pos,
+                                                       fname, rot=rot))
+                        # the cells the piece covers at its turned size
+                        # (a turned 2x1 trough stands on 1x2)
+                        from .layout_room import turned
+                        tw, th = turned(tuple(tmpl["size"][:2]), rot or 0)
+                        world.solid_walls |= {
+                            (x, y) for x in range(pos[0], pos[0] + tw)
+                            for y in range(pos[1], pos[1] + th)}
+                    assembler._inject_templates(world.templates)
                 for j, pr in enumerate(comp.paths):
-                    if court_rect is not None and court_rect.intersects(pr):
+                    if any(cr.intersects(pr) for cr in court_rects):
                         # the path's ground through the furnished court is the
                         # court's own flagstone now
                         continue

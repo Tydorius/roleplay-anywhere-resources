@@ -1790,9 +1790,10 @@
     {
       "name": "Inn yard",
       "at": [
-        27,
+        18,
         14
       ],
+      "purpose": "courtyard",
       "room": "courtyard.large.a.roomy.flush",
       "turn": 0,
       "mirror": false

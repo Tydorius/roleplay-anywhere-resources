@@ -428,11 +428,19 @@ def entry(world, recipe, band, wealth, seed, lib):
             sl = rec.get("sleeps") or {}
             sleeps["singles"] += sl.get("singles") or 0
             sleeps["couples"] += sl.get("couples") or 0
+    # every outdoor room the build placed, each under the recipe item's own
+    # name and purpose (report 015 cause 3), in the recipe's order
     outdoor = []
-    court = compound.court or {}
-    if court.get("room"):
-        item = {"name": (recipe.get("outdoor") or [{}])[0].get("name") or "Yard",
+    for i, court in enumerate(getattr(compound, "courts", None) or []):
+        if not court.get("room"):
+            continue
+        rec_items = recipe.get("outdoor") or []
+        name = court.get("name") or \
+            (rec_items[i].get("name") if i < len(rec_items) else None) or "Yard"
+        item = {"name": name,
                 "at": [court["at"][0] - O.x, court["at"][1] - O.y]}
+        if court.get("purpose"):
+            item["purpose"] = court["purpose"]
         o = _orientation(court["room"], by_id)
         item.update(o if o else {"inline": _inline(court["room"])})
         outdoor.append(item)

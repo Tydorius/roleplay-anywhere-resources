@@ -1369,7 +1369,10 @@ def _place_buildings(zone, rect, out, rng, templates, mouths=()):
                 dx, dy = SIDE_DX_DY[b.layout.entrance_side]
                 targets.append((b.layout.entrance_door[0] + dx,
                                 b.layout.entrance_door[1] + dy))
-            comp.paths = layout_compound.courtyard_paths(comp, targets)
+            # a recipe enclosure's routes between its wing entrances are
+            # already drawn (_fill_courtyard); the inside parts' join them
+            comp.paths = list(comp.paths) + \
+                layout_compound.courtyard_paths(comp, targets)
         for pr in comp.paths:
             out.reserved |= pr.cells()
         # nothing of the zone dresses inside the walls: the block keeps its

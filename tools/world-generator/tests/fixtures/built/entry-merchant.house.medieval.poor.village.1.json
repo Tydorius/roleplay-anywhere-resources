@@ -1173,7 +1173,8 @@
         12,
         15
       ],
-      "room": "courtyard.large.a.roomy.flush",
+      "purpose": "yard",
+      "room": "yard.large.a.roomy.flush",
       "turn": 0,
       "mirror": false
     }

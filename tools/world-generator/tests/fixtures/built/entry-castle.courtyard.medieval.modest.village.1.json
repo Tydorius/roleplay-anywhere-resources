@@ -1951,9 +1951,10 @@
     {
       "name": "Castle yard",
       "at": [
-        23,
+        19,
         11
       ],
+      "purpose": "courtyard",
       "room": "courtyard.large.a.roomy.flush",
       "turn": 0,
       "mirror": false

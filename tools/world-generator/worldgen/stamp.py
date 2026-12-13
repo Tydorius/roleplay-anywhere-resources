@@ -494,15 +494,26 @@ def _copy(p):
 
 # ------------------------------------------------------------------ the compound
 
-def outdoor(entry, origin, by_id):
-    """``{"room", "at"}`` for the entry's first outdoor room, in world
-    cells, or None."""
-    items = entry.get("outdoor") or []
-    if not items:
-        return None
-    x = items[0]
-    rec = _record(x, by_id)
-    return {"room": rec, "at": (origin[0] + x["at"][0], origin[1] + x["at"][1])}
+def outdoor(entry, origin, by_id, programme=None, tier=None):
+    """``[{"room", "at", "name", "purpose", "family", "tier"}]``: every
+    outdoor room of the entry, in world cells and in the entry's order. Each
+    keeps the name it was frozen under; an older entry's item without one
+    (or without a purpose) takes the recipe's item at the same place in
+    ``programme``, else its family's. ``tier`` is the build's wealth tier."""
+    out = []
+    for i, x in enumerate(entry.get("outdoor") or []):
+        rec = _record(x, by_id)
+        if rec is None:
+            continue
+        mine = (programme or [])[i] if i < len(programme or []) else {}
+        family = rec.get("family") or mine.get("family") or "courtyard"
+        out.append({"room": rec,
+                    "at": (origin[0] + x["at"][0], origin[1] + x["at"][1]),
+                    "name": x.get("name") or mine.get("name") or "Courtyard",
+                    "purpose": x.get("purpose") or mine.get("purpose")
+                    or family,
+                    "family": family, "tier": tier})
+    return out
 
 
 def courtyard_rect(entry, origin):
