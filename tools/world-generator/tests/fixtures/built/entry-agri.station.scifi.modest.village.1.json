@@ -1206,8 +1206,8 @@
     {
       "name": "Grow terrace",
       "at": [
-        10,
-        2
+        41,
+        18
       ],
       "purpose": "garden",
       "room": "garden.small.a.roomy.flush",
