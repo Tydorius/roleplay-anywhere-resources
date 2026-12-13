@@ -128,6 +128,7 @@ GROUP_NOUNS = (
     ("animal", "hut.shelter", "shelter"),
     ("storage.hay", "hut.shelter", "shelter"),
     ("heat", "heat.seat.yard", "fire pit"),
+    ("machine", "threshing", "threshing machine"),
 )
 # a family's own word for a role (a hen house's 2x2 animal piece is a coop)
 FAMILY_ROLE_NOUNS = {("henhouse", "animal"): "nest box",
