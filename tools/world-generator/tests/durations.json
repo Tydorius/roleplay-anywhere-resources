@@ -22,6 +22,7 @@
  "test_built_library": 1.8,
  "test_cast": 1.0,
  "test_cluster": 0.5,
+ "test_compound_doors": 620.0,
  "test_compound_feasibility": 0.5,
  "test_debuglog": 4.3,
  "test_density": 37.5,

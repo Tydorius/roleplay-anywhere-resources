@@ -5,8 +5,9 @@ large complex can be a long walk through other people's rooms from the street.
 This adds side doors after the buildings stand and before the zone's props go
 down, so the ground outside each one stays clear. A room may be at most
 EXIT_REACH cells from a door to open ground, and a complex of several parts gets
-at least two ways out. A walled enclosure keeps its walls, and a void zone has no
-ground to step onto."""
+at least two ways out. A walled enclosure keeps its walls, a complex entered
+through an airlock keeps it as its only way out, and a void zone has no ground
+to step onto."""
 from collections import deque
 
 from .model import is_sleep_name, shared_wall_cells
@@ -174,6 +175,12 @@ def _open_complex(out, name, parts, corridors, templates, ground, need):
         out.side_exits.append((name, room.base_name, cell))
 
 
+def has_airlock(parts):
+    """Whether any of the parts has a room whose purpose is an airlock."""
+    return any((getattr(r, "purpose", "") or "").strip().lower() == "airlock"
+               for b in parts for r in (b.layout.design.rooms or ()))
+
+
 def add_exits(out, templates):
     """Give every big building and complex in the zone its ways out."""
     if out.zone.exterior == "void":
@@ -184,6 +191,10 @@ def add_exits(out, templates):
     in_compound = set()
     for comp in out.compounds:
         in_compound |= {id(b) for b in comp.parts}
+        if has_airlock(comp.parts):
+            # report 015: a complex entered through an airlock is sealed
+            # everywhere else — a side door would let the outside in past it
+            continue
         if comp.compound.shape in ("spine", "cluster", "row") and comp.parts:
             _open_complex(out, comp.name, comp.parts, comp.corridors, templates, ground,
                           COMPLEX_EXITS if len(comp.parts) > 1 else 1)
