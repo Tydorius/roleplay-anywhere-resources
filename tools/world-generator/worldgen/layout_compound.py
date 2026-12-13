@@ -311,6 +311,11 @@ def _recipe_compound(zone, compound):
         if shape == "spine" else compound.axis,
         hub_pos="start" if shape == "spine" else compound.hub_pos)
     new.from_recipe = recipe["id"]   # the later passes leave it as it stands
+    if shape == "spine" and new.spine_width:
+        # report 015: the corridor's junction with each side part is the
+        # middle of the part's entrance wall (see assembler.junction_entry)
+        ctx.junction_entry.update(p.building for p in parts
+                                  if p.slot_kind == "spine")
 
     cap = _wing_cap(ctx, zone, kind)
     gate_design = by_name.get(assigns[0][1].building) if assigns and assigns[0][1] else None
@@ -1241,7 +1246,7 @@ def _place_built(zone, compound, rect, templates, furnish, out, rdata, entry,
             bl.stamped_cellar = stamp.cellar(ctx, bl.design, entry["basement"], O,
                                              by_id, bl.stamp_names)
         if compound.shape == "enclosure" and part is gate:
-            _add_courtyard_door(b, OPPOSITE_SIDE[side])
+            _add_courtyard_door(b, OPPOSITE_SIDE[side], templates)
         out.parts.append(b)
     rects = [(b.layout, b.layout.rect) for b in out.parts]
     for i, (bl_a, ra) in enumerate(rects):
@@ -1764,7 +1769,7 @@ def _place_enclosure(zone, compound, rect, templates, rng, furnish,
                                  "its layout rect moved under re-resolution"))
             r = b.layout.rect
         if part in gates:
-            _add_courtyard_door(b, OPPOSITE_SIDE[side])
+            _add_courtyard_door(b, OPPOSITE_SIDE[side], templates)
         out.parts.append(b)
 
     # every door the builder's auto-connect will open between touching
@@ -2113,22 +2118,86 @@ def _door_into_room(bl, cell):
             return
 
 
-def _add_courtyard_door(b, side):
-    """The gate part's second door: the middle cell of its courtyard-facing
-    wall, given to the building region and the room behind it, so the
-    room's furniture keeps the walkway clear."""
+def _door_room(bl, cell):
+    """The room a door on ``cell`` — a ring cell of the layout's rect —
+    would serve: the one room whose wall holds the cell off its corners,
+    with the cell just inside it on that room's floor. None when the cell is
+    a room's corner, the inside cell is another room's wall, or no room
+    stands there."""
+    if not _ring_cell(bl.rect, cell):
+        return None
+    inner = door_inner_cell(bl.rect, cell)
+    owner = None
+    for room in bl.rooms:
+        if not room.rect.contains_cell(cell):
+            continue
+        if not _ring_cell(room.rect, cell) or owner is not None:
+            return None
+        owner = room
+    if owner is None or not owner.rect.interior().contains_cell(inner):
+        return None
+    return owner if _floor_behind(bl, cell) else None
+
+
+def _courtyard_door_cell(bl, side, templates=None):
+    """The cell of the gate's courtyard door on its ``side`` wall (report
+    015): the wall's middle cell when a room can open it — what every build
+    that already worked keeps — else the cell nearest the middle of the
+    entrance room's stretch of that wall (the hall the front door opens
+    into), else of any room's, never a room's corner, never a cell with a
+    piece standing just inside it. The middle cell when nothing qualifies."""
     from .layout_building import _entrance_cell
-    cell = _entrance_cell(b.layout.rect, side)
+    r = bl.rect
+    mid = _entrance_cell(r, side)
+
+    def usable(cell):
+        room = _door_room(bl, cell)
+        if room is None:
+            return None
+        if templates is not None and _solid_behind(templates, bl, cell):
+            return None
+        return room
+
+    if usable(mid) is not None:
+        return mid
+    if side in ("north", "south"):
+        y = r.y1 if side == "north" else r.y
+        cells = [(x, y) for x in range(r.x + 1, r.x1)]
+    else:
+        x = r.x1 if side == "east" else r.x
+        cells = [(x, y) for y in range(r.y + 1, r.y1)]
+    front = getattr(bl, "entrance_door", None)
+    best = None
+    for cell in cells:
+        room = usable(cell)
+        if room is None:
+            continue
+        rr = room.rect
+        centre = (rr.x + rr.x1) / 2 if side in ("north", "south") \
+            else (rr.y + rr.y1) / 2
+        at = cell[0] if side in ("north", "south") else cell[1]
+        key = (not (front is not None and _ring_cell(rr, front)
+                    or front in room.doors),
+               abs(at - centre), cell)
+        if best is None or key < best[0]:
+            best = (key, cell)
+    return best[1] if best is not None else mid
+
+
+def _add_courtyard_door(b, side, templates=None):
+    """The gate part's second door, on its courtyard-facing wall (see
+    _courtyard_door_cell), given to the building region and the room behind
+    it, so the room's furniture keeps the walkway clear. It is the layout's
+    first extra door: gate_courtyard_cell reads it from there."""
+    cell = _courtyard_door_cell(b.layout, side, templates)
     extra = list(getattr(b.layout, "extra_doors", []))
-    if cell not in extra:
-        extra.append(cell)
+    if cell in extra:
+        extra.remove(cell)
+    extra.insert(0, cell)
     b.layout.extra_doors = extra
-    for room in b.layout.rooms:
-        x, y = cell
-        if room.rect.contains_cell(cell) and \
-                (x in (room.rect.x, room.rect.x1) or y in (room.rect.y, room.rect.y1)):
-            room.doors.add(cell)
-            break
+    room = _door_room(b.layout, cell)
+    if room is not None:
+        room.doors.add(cell)
 
 
 def gate_courtyard_cell(compound_out):

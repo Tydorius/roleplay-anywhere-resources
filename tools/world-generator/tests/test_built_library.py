@@ -484,11 +484,14 @@ class TestRealEntries(unittest.TestCase):
         """the only thing that joins a spine's parts: its rect, its wall and
         the cells the layout opened, as the build's spec has them"""
         clinic = real("clinic.spine.modern.modest.village.1")["corridors"]
-        self.assertEqual(clinic, [{"rect": [17, 7, 26, 3], "wall": "timber",
-                                   "doors": [[25, 7], [25, 9], [38, 7]]}])
+        # report 015: every side part's front door is the middle of the
+        # wall it shares with the corridor — the cell the builder opens
+        # itself — so the corridor asks for no door of its own
+        self.assertEqual(clinic, [{"rect": [17, 14, 16, 3], "wall": "timber",
+                                   "doors": []}])
         agri = real("agri.station.scifi.modest.village.1")["corridors"]
-        self.assertEqual(agri, [{"rect": [23, 19, 32, 3], "wall": "timber",
-                                 "doors": [[34, 19], [49, 19]]}])
+        self.assertEqual(agri, [{"rect": [23, 14, 40, 3], "wall": "timber",
+                                 "doors": []}])
 
     def test_the_other_five_carry_no_corridor(self):
         for name in REAL_NAMES:
@@ -572,7 +575,10 @@ class TestRealEntries(unittest.TestCase):
 
     def test_a_ring_corner_door_cell(self):
         """rooms tile a building, so a room's ring corner is often the middle
-        of a wall — the inn's Taproom opens a door on one."""
+        of a wall — the inn's Taproom used to open its courtyard door on one.
+        Report 015: a door now stands on a room's wall off its corners, so
+        no door cell of the frozen inn is the Taproom's corner, and the
+        entry still checks clean."""
         entry = real(INN)
         tap = entry["wings"][0]["storeys"][0]["rooms"][0]
         x, y = tap["at"]
@@ -581,7 +587,7 @@ class TestRealEntries(unittest.TestCase):
                    (x - 1, y + h), (x + w, y + h)}
         cells = {tuple(c) for w2 in entry["wings"] for st in w2["storeys"]
                  for d in st.get("doors") or [] for c in d["cells"]}
-        self.assertTrue(cells & corners, (cells, corners))
+        self.assertFalse(cells & corners, (cells, corners))
         self.assertEqual(checked(real(INN)), ([], []))
 
     def test_a_bulkhead_beside_the_stair_entry(self):
@@ -1017,7 +1023,7 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(self.CLINIC,
                         lambda b: self.corridor(b, rect=[0, 0, 60, 3]))
         self.assertIn(f"{self.CPRE} corridor 0: rect "
-                      "[0, 0, 60, 3] is not inside the footprint [43, 17]", e)
+                      "[0, 0, 60, 3] is not inside the footprint [33, 31]", e)
 
     def test_a_corridor_over_a_wing(self):
         e = self.broken(self.CLINIC,
@@ -1028,7 +1034,7 @@ class TestRealEntryRules(unittest.TestCase):
     def test_two_corridors_overlapping(self):
         def m(b):
             second = copy.deepcopy(b["corridors"][0])
-            second.update(rect=[17, 8, 26, 2], doors=[])   # one column over the first
+            second.update(rect=[17, 15, 16, 2], doors=[])  # one row over the first
             b["corridors"].append(second)
         e = self.broken(self.CLINIC, m)
         self.assertIn(f"{self.CPRE}: the rects of corridors "
@@ -1046,9 +1052,9 @@ class TestRealEntryRules(unittest.TestCase):
 
     def test_a_corridor_door_opened_twice(self):
         e = self.broken(self.CLINIC,
-                        lambda b: self.corridor(b, doors=[[25, 7], [25, 7]]))
+                        lambda b: self.corridor(b, doors=[[25, 14], [25, 14]]))
         self.assertEqual(e, [f"{self.CPRE} corridor 0: door "
-                             "[25, 7] is opened twice"])
+                             "[25, 14] is opened twice"])
 
     def test_a_corridor_without_its_wall(self):
         for wall in (None, "", "  "):

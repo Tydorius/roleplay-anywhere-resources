@@ -197,7 +197,8 @@ class TestEntry(unittest.TestCase):
                  for d in st["doors"]]
         cells = [c for d in doors for c in d["cells"]]
         self.assertNotIn(e["entrance"]["cell"], cells)
-        self.assertIn({"a": "Taproom", "b": None, "cells": [[30, 6]]}, doors)
+        # report 015: the courtyard door off the Taproom's corner
+        self.assertIn({"a": "Taproom", "b": None, "cells": [[24, 6]]}, doors)
 
 
 class TestEntryRefusals(unittest.TestCase):
