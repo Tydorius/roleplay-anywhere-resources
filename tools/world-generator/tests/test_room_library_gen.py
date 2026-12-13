@@ -575,10 +575,17 @@ class TestHandRooms(unittest.TestCase):
             json.dump({"rooms": rooms}, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
 
+    @staticmethod
+    def first_generated(rooms):
+        """The index of the family's first shipped generated room (a hand
+        room is kept verbatim, so it cannot stand in for one)."""
+        return next(i for i, r in enumerate(rooms)
+                    if r.get("source") != "hand" and not r.get("retired"))
+
     def hand_copy(self, rooms):
-        """The family's first shipped room as a hand room under a free letter
-        of its own band, clearance and style."""
-        hand = json.loads(json.dumps(rooms[0]))
+        """The family's first shipped generated room as a hand room under a
+        free letter of its own band, clearance and style."""
+        hand = json.loads(json.dumps(rooms[self.first_generated(rooms)]))
         bits = hand["id"].split(".")
         bits[2] = "z"
         hand["id"] = ".".join(bits)
@@ -614,10 +621,11 @@ class TestHandRooms(unittest.TestCase):
 
     def test_a_surviving_room_keeps_its_edited_description(self):
         rooms = self.shipped("bedroom")
-        target = json.loads(json.dumps(rooms[0]))
+        first = self.first_generated(rooms)
+        target = json.loads(json.dumps(rooms[first]))
         target["edited"] = ["description"]
         target["description"] = "Described by hand."
-        rooms[0] = target
+        rooms[first] = target
         self.write("bedroom", rooms)
         out, _drops = generate_rooms.generate(["bedroom"],
                                               rooms_dir=self.rooms_dir)

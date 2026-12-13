@@ -82,7 +82,7 @@
             1
           ],
           "at": [
-            1,
+            0,
             0
           ],
           "back": "north"
@@ -95,10 +95,11 @@
           ],
           "at": [
             0,
-            0
+            1
           ]
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "id": "light.small.single",
