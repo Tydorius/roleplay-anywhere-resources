@@ -999,12 +999,13 @@
           "count": "couples"
         },
         {
-          "group": "bedside.single",
+          "group": "storage.small.single",
           "kind": "optional"
         },
         {
           "group": "storage.big.single.bedroom.master1",
-          "kind": "optional"
+          "kind": "required",
+          "minWealth": "modest"
         },
         {
           "group": "storage.small.single.bedroom.master",
@@ -1014,7 +1015,8 @@
           "group": "light.small.single.bedroom.master1",
           "kind": "optional"
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "layout": "bedroom.master.small.b",
@@ -1030,10 +1032,11 @@
         },
         {
           "group": "storage.big.single.bedroom.master1",
-          "kind": "optional"
+          "kind": "required",
+          "minWealth": "modest"
         },
         {
-          "group": "bedside.single",
+          "group": "storage.small.single",
           "kind": "optional"
         },
         {
@@ -1044,7 +1047,8 @@
           "group": "seat.single.bedroom.master",
           "kind": "optional"
         }
-      ]
+      ],
+      "source": "hand"
     }
   ]
 }
