@@ -40,11 +40,11 @@
             1
           ],
           "at": [
-            4,
-            0
+            7,
+            4
           ],
-          "group": "wash.bath.decor.floor.seat.opt",
-          "optional": false
+          "group": "decor.floor.single.washroom",
+          "optional": true
         },
         {
           "role": "wash.bath",
@@ -149,11 +149,12 @@
             1
           ],
           "at": [
-            7,
-            4
+            4,
+            0
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "north"
         },
         {
           "role": "storage.small",
@@ -271,7 +272,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A spacious washroom, privy against the north wall, a bathtub against the north wall, a washbasin against the west wall, a chair in the northeast corner, and open floor in the middle."
+      "description": "A spacious washroom, privy against the north wall, a bathtub against the north wall, a washbasin against the west wall, a stove against the north wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "washroom.large.a.tight.open",
@@ -584,8 +586,8 @@
             1
           ],
           "at": [
-            0,
-            5
+            4,
+            6
           ],
           "group": "decor.floor.single.washroom",
           "optional": true
@@ -597,11 +599,12 @@
             1
           ],
           "at": [
-            4,
-            6
+            0,
+            5
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "west"
         },
         {
           "role": "table.small",
@@ -705,7 +708,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A spacious washroom, bathtub in the northwest corner, a privy against the north wall, a washbasin in the northeast corner, and a chest in the middle of the room."
+      "description": "A spacious washroom, bathtub in the northwest corner, a privy against the north wall, a washbasin in the northeast corner, and a chest in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "washroom.large.b.roomy.flush",
@@ -1272,8 +1276,8 @@
             1
           ],
           "at": [
-            3,
-            0
+            1,
+            3
           ],
           "group": "storage.small.single.washroom1",
           "optional": true
@@ -1313,8 +1317,8 @@
             1
           ],
           "at": [
-            3,
-            3
+            2,
+            1
           ],
           "group": "heat.fuel.opt.washroom",
           "optional": true
@@ -1326,11 +1330,12 @@
             1
           ],
           "at": [
-            4,
-            3
+            3,
+            0
           ],
           "group": "heat.fuel.opt.washroom",
-          "optional": false
+          "optional": false,
+          "back": "north"
         },
         {
           "role": "wash.bath",
@@ -1431,7 +1436,9 @@
           7,
           8
         ],
-        "y": []
+        "y": [
+          1
+        ]
       },
       "filler": {
         "at": [
@@ -1446,7 +1453,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.b",
-      "description": "A spacious washroom, privy against the north wall, a bathtub against the east wall, a washbasin opposite, a chest against the north wall, and open floor in the middle."
+      "description": "A spacious washroom, privy against the north wall, a bathtub against the east wall, a washbasin opposite, a fuel bin against the north wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "washroom.large.f.grand.open",
@@ -1766,8 +1774,8 @@
             1
           ],
           "at": [
-            7,
-            3
+            4,
+            6
           ],
           "group": "light.small.single.washroom",
           "optional": false
@@ -1792,11 +1800,12 @@
             1
           ],
           "at": [
-            4,
-            6
+            7,
+            3
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "east"
         },
         {
           "role": "storage.big",
@@ -1866,7 +1875,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A spacious washroom, bathtub in the northwest corner, a privy against the north wall, a washbasin in the northeast corner, and a chest in the middle of the room."
+      "description": "A spacious washroom, bathtub in the northwest corner, a privy against the north wall, a washbasin in the northeast corner, and a chest in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "washroom.large.g.roomy.open",
@@ -1976,11 +1986,12 @@
             1
           ],
           "at": [
-            4,
+            7,
             6
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "east"
         },
         {
           "role": "decor.floor",
@@ -1989,7 +2000,7 @@
             1
           ],
           "at": [
-            7,
+            4,
             6
           ],
           "group": "decor.floor.single.washroom",
@@ -2081,7 +2092,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A spacious washroom, privy against the north wall, a bathtub against the west wall, a washbasin against the east wall, a chest in the open middle, and open floor in the middle."
+      "description": "A spacious washroom, privy against the north wall, a bathtub against the west wall, a washbasin against the east wall, a chest in the open middle, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "washroom.medium.a.grand.flush",
@@ -3516,8 +3528,8 @@
             1
           ],
           "at": [
-            0,
-            3
+            3,
+            4
           ],
           "group": "decor.floor.single.washroom",
           "optional": true
@@ -3542,11 +3554,12 @@
             1
           ],
           "at": [
-            3,
-            4
+            0,
+            3
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "west"
         },
         {
           "role": "wash.bath",
@@ -3639,7 +3652,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "washroom.medium.c",
-      "description": "A mid-sized washroom, washbasin against the north wall, a privy against the north wall, a bathtub in the southeast corner, a lamp against the west wall, and open floor in the middle."
+      "description": "A mid-sized washroom, washbasin against the north wall, a privy against the north wall, a bathtub in the southeast corner, a lamp against the west wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "washroom.medium.d.roomy.open",

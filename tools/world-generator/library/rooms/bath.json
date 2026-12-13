@@ -245,11 +245,12 @@
             1
           ],
           "at": [
-            8,
-            2
+            0,
+            5
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "south"
         },
         {
           "role": "decor.floor",
@@ -258,8 +259,8 @@
             1
           ],
           "at": [
-            0,
-            5
+            8,
+            2
           ],
           "group": "decor.floor.single.washroom",
           "optional": true
@@ -350,7 +351,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A spacious bath room, bathtub against the north wall, a washbasin against the west wall, a stove in the open middle, a floor rug in the southwest corner, and open floor in the middle."
+      "description": "A spacious bath room, bathtub against the north wall, a washbasin against the west wall, a floor rug in the open middle, a stove in the southwest corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bath.large.b.grand.flush",
@@ -600,11 +602,12 @@
             1
           ],
           "at": [
-            3,
-            5
+            0,
+            6
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "south"
         },
         {
           "role": "storage.small",
@@ -613,8 +616,8 @@
             1
           ],
           "at": [
-            0,
-            6
+            3,
+            5
           ],
           "group": "storage.small.single.washroom",
           "optional": false
@@ -666,7 +669,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench against the west wall, a stove in the open middle, a chest in the southwest corner, and open floor in the middle."
+      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench against the west wall, a chest in the open middle, a stove in the southwest corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.b.grand.flush",
