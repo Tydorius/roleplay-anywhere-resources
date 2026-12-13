@@ -1202,5 +1202,17 @@
       "doors": []
     }
   ],
-  "outdoor": []
+  "outdoor": [
+    {
+      "name": "Grow terrace",
+      "at": [
+        41,
+        18
+      ],
+      "purpose": "garden",
+      "room": "garden.small.a.roomy.flush",
+      "turn": 0,
+      "mirror": false
+    }
+  ]
 }

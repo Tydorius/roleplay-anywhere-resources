@@ -863,7 +863,10 @@ def _outside_room(world, b):
         court = comp.courtyard
         # the furnished courtyard has a region of its own; a bare one is
         # open ground of the compound's own region
-        name = f"{comp.name} Courtyard" if comp.court is not None else comp.name
+        from ..layout_compound import court_region_name
+        names = [court_region_name(comp, i)
+                 for i in range(len(getattr(comp, "courts", None) or []))]
+        name = names[0] if names else comp.name
         blocked = set()
         for part in comp.parts:
             blocked |= {c for c in part.layout.rect.cells()
@@ -871,7 +874,8 @@ def _outside_room(world, b):
         for corridor in comp.corridors:
             blocked |= {c for c in corridor.rect.cells()
                         if court.contains_cell(c)}
-        blocked |= _solid_in_region(world, name, within=court.cells())
+        for n in names or [name]:
+            blocked |= _solid_in_region(world, n, within=court.cells())
         from ..layout_compound import gate_courtyard_cell
         gate = gate_courtyard_cell(comp)
         starts = {gate} if gate is not None else set()

@@ -1255,7 +1255,7 @@ class TestWrongShapes(unittest.TestCase):
                     except Exception as exc:
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
-        self.assertEqual(n, 696, "348 strings, each replaced twice")
+        self.assertEqual(n, 698, "349 strings, each replaced twice")
 
     def test_a_use_that_is_not_a_string(self):
         for bad in ([], {}):
@@ -1379,7 +1379,7 @@ class TestWrongShapes(unittest.TestCase):
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
         # bl-04: the re-frozen inn carries one more door offset (its Loft's)
-        self.assertEqual(n, 10674, "1,779 nodes, each replaced six times")
+        self.assertEqual(n, 10680, "1,780 nodes, each replaced six times")
 
     def test_a_list_that_is_no_list(self):
         """before checker-03, a number or a boolean in one of these places

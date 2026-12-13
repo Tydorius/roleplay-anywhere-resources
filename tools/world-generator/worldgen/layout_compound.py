@@ -80,10 +80,24 @@ class CompoundOut:
         self.gate_side = ""          # outward side of the first gate part
         self.gates = []              # [CompoundPart] with doors on both faces
         self.wall_material = "stone"
-        self.court = None            # {"room", "at"}: the library room placed
-                                     # in the open ground (assembler on only)
-        self.court_family = "courtyard"   # the family that room comes from
+        self.courts = []             # [{"room", "at", "name", "purpose",
+                                     # "tier"}]: the library rooms placed in
+                                     # the open ground, one per outdoor item
+                                     # of the recipe (assembler on only)
+        self.court_family = "courtyard"   # the first item's family
+        self.programme = None        # [{"name", "purpose", "family"}]: the
+                                     # recipe's outdoor items, or None
+        self.tier = "modest"         # the build's wealth tier
         self.failures = []
+
+    @property
+    def court(self):
+        """The first placed outdoor room (``{"room", "at", ...}``), or None."""
+        return self.courts[0] if self.courts else None
+
+    @court.setter
+    def court(self, value):
+        self.courts = [] if value is None else [value]
 
 
 # ------------------------------------------------------------------ planning
@@ -342,15 +356,10 @@ def expand_recipe(zone, compound):
     return compound, notes
 
 
-def _court_family(ctx, recipe):
-    """The family the recipe's own outdoor room furnishes the open ground
-    with (the courtyard family when the recipe keeps quiet or names one the
-    library has nothing for)."""
-    fam = None
-    for o in (recipe or {}).get("outdoor") or []:
-        if isinstance(o, dict) and o.get("between", "all") == "all":
-            fam = ctx.lib.family_of(o.get("purpose"))
-            break
+def _family_or_courtyard(ctx, purpose):
+    """The family a purpose furnishes from, or the courtyard family when the
+    purpose names none or one the library has no room or recipe for."""
+    fam = ctx.lib.family_of(purpose)
     if fam is None:
         return "courtyard"
     stored = [r for r in ctx.rooms
@@ -358,6 +367,44 @@ def _court_family(ctx, recipe):
     composed = [r for r in ctx.groups["recipes"].values()
                 if r.get("family") == fam and not r.get("retired")]
     return fam if stored or composed else "courtyard"
+
+
+def outdoor_programme(ctx, recipe):
+    """[{"name", "purpose", "family"}]: every outdoor item the recipe lists,
+    in its order, whatever its ``between`` scope (report 015 cause 3: the
+    open ground of a compound is shared by its wings, so "wings" and "all"
+    items both stand in it). An item without a purpose is a courtyard; one
+    without a name takes its purpose's."""
+    out = []
+    for o in (recipe or {}).get("outdoor") or []:
+        if not isinstance(o, dict):
+            continue
+        purpose = o.get("purpose") if isinstance(o.get("purpose"), str) \
+            else "courtyard"
+        name = o.get("name") if isinstance(o.get("name"), str) and o.get("name") \
+            else purpose.replace("_", " ").capitalize()
+        out.append({"name": name, "purpose": purpose,
+                    "family": _family_or_courtyard(ctx, purpose)})
+    return out
+
+
+def _court_family(ctx, recipe):
+    """The family the recipe's first outdoor item furnishes the open ground
+    with (the courtyard family when the recipe keeps quiet or names one the
+    library has nothing for)."""
+    items = outdoor_programme(ctx, recipe)
+    return items[0]["family"] if items else "courtyard"
+
+
+def build_tier(ctx, compound, designs):
+    """The build's wealth tier: the gate wing's, the way the stamp chooses
+    its entry (modest when it names none the library knows)."""
+    gate = next((p for p in compound.parts if p.gate), None) \
+        or next((p for p in compound.parts if p.slot_kind == "hub"), None) \
+        or (compound.parts[0] if compound.parts else None)
+    d = (designs or {}).get(gate.building) if gate is not None else None
+    w = getattr(d, "wealth", None)
+    return w if w in ctx.lib.tiers else "modest"
 
 
 def part_plans(zone, compound, templates, extra=None):
@@ -1093,6 +1140,8 @@ def place_compound(zone, compound, rect, templates, rng, furnish, mouths=None):
         rdata = {"wings": wings, "extra": extra,
                  "family": _court_family(ctx, recipe)}
         out.court_family = rdata["family"]
+        out.programme = outdoor_programme(ctx, recipe)
+        out.tier = build_tier(ctx, compound, extra)
     entry = _built_entry(compound)
     if entry is not None:
         return _place_built(zone, compound, rect, templates, furnish, out,
@@ -1213,8 +1262,15 @@ def _place_built(zone, compound, rect, templates, furnish, out, rdata, entry,
                     _door_into_room(bl_a, cell)
     for b in out.parts:
         furnish(b)
-    if compound.shape == "enclosure":
-        out.court = stamp.outdoor(entry, O, by_id)
+    # every outdoor room the entry froze, each under its own name, purpose
+    # and the build's tier (an older entry's unnamed items take the recipe's)
+    out.courts = stamp.outdoor(entry, O, by_id, out.programme, out.tier)
+    if compound.shape == "enclosure" and out.programme:
+        court_cells = set()
+        for c in out.courts:
+            court_cells |= Rect(c["at"][0], c["at"][1], c["room"]["size"][0],
+                                c["room"]["size"][1]).cells()
+        out.paths = wing_routes(out, avoid=court_cells)
     ctx.stamped[compound.name] = entry["id"]
     return out
 
@@ -1513,6 +1569,11 @@ def _place_spine_compound(zone, compound, rect, templates, rng, furnish,
                  rect, rdata)
     _build_parts(zone, compound, out, placed, sides, plans, templates, rng,
                  furnish, rdata=rdata)
+    if out.programme:
+        # a spine recipe's outdoor items (agri.station's grow terrace) stand
+        # on the block's open ground beside the parts: the whole block is
+        # the "courtyard" here, the parts and the corridor blocked off
+        _fill_courtyard(out)
     return out
 
 
@@ -1761,10 +1822,13 @@ def _largest_clear_rect(court, blocked):
     return best
 
 
-def _courtyard_room(ctx, name, fw, fh, family="courtyard"):
+def _courtyard_room(ctx, name, fw, fh, family="courtyard", tier=None,
+                    avoid=()):
     """A `family` room that fits fw x fh: the largest stored active room
-    that fits (turned when that helps), else one composed on the spot to
-    the band holding the rectangle's area. None when neither gives one."""
+    that fits (turned when that helps) — among those whose wealth list holds
+    ``tier`` when any does, and ids not in ``avoid`` before the rest — else
+    one composed on the spot to the band holding the rectangle's area. None
+    when neither gives one."""
     from . import fixed_rooms, room_composer
 
     def fits(r):
@@ -1781,8 +1845,13 @@ def _courtyard_room(ctx, name, fw, fh, family="courtyard"):
         t = fits(r)
         if t is not None:
             stored.append(t)
+    if tier is not None:
+        mine = [r for r in stored if tier in (r.get("wealth") or [])]
+        if mine:
+            stored = mine
     if stored:
-        return max(stored, key=lambda r: (r["size"][0] * r["size"][1], r["id"]))
+        return max(stored, key=lambda r: (r["id"] not in avoid,
+                                          r["size"][0] * r["size"][1], r["id"]))
     band = fixed_rooms.band_for(family, fw, fh)
     if band is None:
         return None
@@ -1802,15 +1871,125 @@ def _courtyard_room(ctx, name, fw, fh, family="courtyard"):
     return None
 
 
+def court_region_name(comp, i=0):
+    """The region name of the compound's ``i``-th outdoor room: the recipe
+    item's own name under the compound's ("<compound> Inn yard"), else
+    "<compound> Courtyard" for a compound without a recipe."""
+    courts = getattr(comp, "courts", None) or []
+    name = courts[i].get("name") if i < len(courts) else None
+    if comp.programme is None or not name:
+        name = "Courtyard" if i == 0 else f"Courtyard {i + 1}"
+    return f"{comp.name} {name}"
+
+
+def wing_entrance_cells(out):
+    """(start, [target]): the courtyard cell outside the gate's courtyard
+    door, and the courtyard cell in front of every other part's entrance —
+    the cells a route through the open ground must join. (None, []) when
+    the compound has no gate door."""
+    start = gate_courtyard_cell(out)
+    if start is None or out.courtyard is None:
+        return None, []
+    gate = out.gates[0].building if out.gates else None
+    targets = []
+    for b in out.parts:
+        if b.layout.design.name == gate:
+            continue
+        door = getattr(b.layout, "entrance_door", None)
+        if door is None:
+            continue
+        dx, dy = SIDE_DX_DY[b.layout.entrance_side]
+        cell = (door[0] + dx, door[1] + dy)
+        if out.courtyard.contains_cell(cell) and cell != start:
+            targets.append(cell)
+    return start, targets
+
+
+def _route_blocked(out):
+    blocked = set()
+    for b in out.parts:
+        blocked |= b.layout.rect.cells()
+    for c in out.corridors:
+        blocked |= c.rect.cells()
+    return blocked
+
+
+def wing_routes(out, avoid=()):
+    """[Rect]: 1-wide path legs joining the gate's courtyard door to every
+    other wing's entrance across the open ground — one L per wing, the bend
+    taken on whichever side crosses no part, wall or ``avoid`` cell (the
+    horizontal leg first on a tie) — as disjoint rects of the routes'
+    cells, so no two path regions overlap."""
+    start, targets = wing_entrance_cells(out)
+    if start is None or not targets:
+        return []
+    court = out.courtyard
+    blocked = _route_blocked(out) | set(avoid)
+    route = set()
+    for cell in targets:
+        best = None
+        for first in ("x", "y"):
+            (x0, y0), (x1, y1) = start, cell
+            if first == "x":
+                pieces = [Rect(min(x0, x1), y0, abs(x1 - x0) + 1, 1),
+                          Rect(x1, min(y0, y1), 1, abs(y1 - y0) + 1)]
+            else:
+                pieces = [Rect(x0, min(y0, y1), 1, abs(y1 - y0) + 1),
+                          Rect(min(x0, x1), y1, abs(x1 - x0) + 1, 1)]
+            cells = set().union(*(r.cells() for r in pieces))
+            bad = sum(1 for c in cells
+                      if c in blocked or not court.contains_cell(c))
+            if best is None or bad < best[0]:
+                best = (bad, pieces)
+        if best[0]:
+            continue        # no clear L: the walk ring still joins them
+        for r in best[1]:
+            route |= r.cells()
+    return _disjoint_rects(route)
+
+
+def _disjoint_rects(cells):
+    """[Rect] covering ``cells`` exactly, none overlapping another: each
+    row's runs, a run merged down into the one below it when the two span
+    the same columns. Sorted, so the same cells always give the same rects."""
+    runs = []
+    for y in sorted({c[1] for c in cells}):
+        xs = sorted(c[0] for c in cells if c[1] == y)
+        start = prev = xs[0]
+        for x in xs[1:] + [None]:
+            if x is not None and x == prev + 1:
+                prev = x
+                continue
+            runs.append((start, prev, y))
+            if x is not None:
+                start = prev = x
+    open_, out = {}, []
+    for (x0, x1, y) in runs:
+        key = (x0, x1)
+        if key in open_ and open_[key][1] == y - 1:
+            open_[key] = (open_[key][0], y)
+        else:
+            if key in open_:
+                out.append((x0, x1) + open_[key])
+            open_[key] = (y, y)
+    for (x0, x1), (y0, y1) in open_.items():
+        out.append((x0, x1, y0, y1))
+    return [Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+            for (x0, x1, y0, y1) in sorted(out, key=lambda r: (r[2], r[0]))]
+
+
 def _fill_courtyard(out):
-    """Furnish the enclosure's open ground from the room library, when the
-    room assembler is on: a courtyard-family room lands centred in the
-    largest clear rectangle of courtyard, kept a walk ring away from every
-    part and wall (their doors and entrance approaches stay clear), its
-    pieces joining the path blocker the way the parts' cells do. The
-    composition draws from its own seeded rng, so the enclosure's own
-    randomness is untouched either way."""
-    from . import assembler
+    """Furnish the compound's open ground from the room library, when the
+    room assembler is on: one library room per outdoor item of the recipe
+    (its family, name and purpose; the build's wealth tier), else one
+    courtyard room for a compound without a recipe. Each lands centred in
+    its share of the largest clear rectangle of open ground, kept a walk
+    ring away from every part, wall and earlier item (their doors and
+    entrance approaches stay clear) and off the routes that join the wing
+    entrances, which a recipe enclosure draws as its paths. The composition
+    draws from its own seeded rng, so the enclosure's own randomness is
+    untouched either way."""
+    from . import assembler, library_rooms
 
     ctx = assembler.active()
     if ctx is None or out.courtyard is None:
@@ -1832,16 +2011,54 @@ def _fill_courtyard(out):
         for nb in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if court.contains_cell(nb):
                 ring.add(nb)
-    free = _largest_clear_rect(court, blocked | ring)
-    if free is None:
-        return
-    fx, fy, fw, fh = free
-    room = _courtyard_room(ctx, out.name, fw, fh, out.court_family)
-    if room is None:
-        return
-    rw, rh = room["size"]
-    at = (fx + (fw - rw) // 2, fy + (fh - rh) // 2)
-    out.court = {"room": room, "at": at}
+    # a compound without a recipe keeps its one courtyard at the largest
+    # room of any tier; a recipe that lists no outdoor item one at its tier
+    tier = None if out.programme is None else out.tier
+    items = out.programme or [
+        {"name": "Courtyard",
+         "purpose": library_rooms.purpose_for_family(
+             ctx.lib, out.court_family) or "courtyard",
+         "family": out.court_family}]
+    routes = set()
+    if out.programme and out.compound.shape == "enclosure":
+        # a clear route between the wing entrances: the paths are drawn
+        # first and the outdoor rooms stay off them
+        out.paths = wing_routes(out)
+        for r in out.paths:
+            routes |= r.cells()
+    courts, used = [], []
+    for i, item in enumerate(items):
+        free = _largest_clear_rect(court, blocked | ring | routes)
+        if free is None:
+            break
+        fx, fy, fw, fh = free
+        left = len(items) - i
+        if left > 1:
+            # share the rectangle along its long side, a walk between
+            if fw >= fh:
+                fw = max(1, (fw - (left - 1)) // left)
+            else:
+                fh = max(1, (fh - (left - 1)) // left)
+        room = _courtyard_room(ctx, f"{out.name}|{i}" if i else out.name,
+                               fw, fh, item["family"], tier, avoid=used)
+        if room is None and left > 1:
+            # the share was too small: the whole clear rectangle instead
+            fx, fy, fw, fh = free
+            room = _courtyard_room(ctx, f"{out.name}|{i}" if i else out.name,
+                                   fw, fh, item["family"], tier, avoid=used)
+        if room is None:
+            continue
+        rw, rh = room["size"]
+        at = (fx + (fw - rw) // 2, fy + (fh - rh) // 2)
+        courts.append({"room": room, "at": at, "name": item["name"],
+                       "purpose": item["purpose"], "family": item["family"],
+                       "tier": tier})
+        used.append(room["id"])
+        for x in range(at[0] - 1, at[0] + rw + 1):
+            for y in range(at[1] - 1, at[1] + rh + 1):
+                if court.contains_cell((x, y)):
+                    blocked.add((x, y))
+    out.courts = courts
 
 
 def _floor_behind(bl, cell):
@@ -2014,10 +2231,10 @@ def courtyard_paths(compound_out, targets):
         blocked |= b.layout.rect.cells()
     for c in compound_out.corridors:
         blocked |= c.rect.cells()
-    if compound_out.court is not None:
+    for placed in compound_out.courts:
         # the furnished courtyard's pieces block path ground the way the
         # parts' cells do, so no path is drawn through a bench or a tree
-        room, (ox, oy) = compound_out.court["room"], compound_out.court["at"]
+        room, (ox, oy) = placed["room"], placed["at"]
         for p in room["pieces"]:
             px, py = p["at"]
             pw, ph = p["size"]

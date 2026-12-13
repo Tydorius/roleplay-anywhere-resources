@@ -806,7 +806,7 @@ class TestCourtyardInnBothEntries(unittest.TestCase):
     one away leaves the other working."""
 
     STAG = "The Gilded Stag"
-    COURTYARD = "The Gilded Stag Inn Courtyard"
+    COURTYARD = "The Gilded Stag Inn Inn yard"   # the recipe item's own name
 
     @classmethod
     def setUpClass(cls):
