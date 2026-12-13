@@ -15,25 +15,13 @@
             1
           ],
           "at": [
-            1,
-            0
-          ],
-          "back": "north"
-        },
-        {
-          "role": "wash.toilet",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
             0,
             0
           ],
-          "back": "north",
-          "optional": true
+          "back": "north"
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "id": "wash.basin.single.washroom",
@@ -741,11 +729,7 @@
       "groups": [
         {
           "group": "wash.toilet.wash.toilet.opt",
-          "kind": "anchor",
-          "count": [
-            1,
-            2
-          ]
+          "kind": "anchor"
         },
         {
           "group": "wash.basin.single.washroom",
@@ -780,7 +764,8 @@
           "group": "waste.single.washroom",
           "kind": "optional"
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "layout": "washroom.medium.b",
@@ -791,11 +776,7 @@
       "groups": [
         {
           "group": "wash.bath.single",
-          "kind": "repeatable",
-          "count": [
-            1,
-            4
-          ]
+          "kind": "required"
         },
         {
           "group": "wash.basin.single.washroom",
@@ -829,7 +810,8 @@
           "group": "seat.long.single.washroom",
           "kind": "optional"
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "layout": "washroom.medium.c",
@@ -946,11 +928,7 @@
       "groups": [
         {
           "group": "wash.toilet.single.washroom",
-          "kind": "anchor",
-          "count": [
-            1,
-            2
-          ]
+          "kind": "anchor"
         },
         {
           "group": "wash.basin.wash.basin.opt.washroom",
@@ -973,7 +951,8 @@
           "group": "storage.small.single.washroom1",
           "kind": "optional"
         }
-      ]
+      ],
+      "source": "hand"
     },
     {
       "layout": "washroom.tiny.a",

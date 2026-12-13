@@ -50,7 +50,7 @@
             2
           ],
           "at": [
-            2,
+            1,
             0
           ],
           "back": "north"
@@ -62,23 +62,10 @@
             1
           ],
           "at": [
-            1,
-            0
-          ],
-          "back": "north"
-        },
-        {
-          "role": "wash.bath",
-          "size": [
-            1,
-            2
-          ],
-          "at": [
             0,
             0
           ],
-          "back": "north",
-          "optional": true
+          "back": "north"
         }
       ],
       "source": "hand"

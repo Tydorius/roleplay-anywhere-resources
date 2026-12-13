@@ -386,20 +386,6 @@
           "back": "west"
         },
         {
-          "role": "wash.bath",
-          "size": [
-            1,
-            2
-          ],
-          "at": [
-            4,
-            0
-          ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": true,
-          "back": "north"
-        },
-        {
           "role": "wash.basin",
           "size": [
             1,
@@ -543,7 +529,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A spacious, narrow bath room, bathtub against the north wall, a washbasin opposite, a small table in the northwest corner, and a chest in the northeast corner."
+      "description": "A spacious, narrow bath room, bathtub against the north wall, a washbasin opposite, a small table in the northwest corner, and a chest in the northeast corner.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.a.roomy.open",
@@ -845,7 +832,7 @@
       },
       "pieces": [
         {
-          "role": "wash.basin",
+          "role": "storage.small",
           "size": [
             1,
             1
@@ -854,9 +841,7 @@
             0,
             0
           ],
-          "group": "wash.basin.single.washroom",
-          "optional": false,
-          "back": "west"
+          "group": "storage.small.single.washroom"
         },
         {
           "role": "wash.bath",
@@ -865,12 +850,11 @@
             2
           ],
           "at": [
-            2,
+            3,
             0
           ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": true,
-          "back": "north"
+          "back": "north",
+          "group": "wash.bath.wash.basin.wash.bath.opt"
         },
         {
           "role": "wash.basin",
@@ -879,26 +863,11 @@
             1
           ],
           "at": [
-            3,
-            0
-          ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": false,
-          "back": "north"
-        },
-        {
-          "role": "wash.bath",
-          "size": [
-            1,
-            2
-          ],
-          "at": [
             4,
             0
           ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": false,
-          "back": "north"
+          "back": "north",
+          "group": "wash.bath.wash.basin.wash.bath.opt"
         },
         {
           "role": "heat",
@@ -910,21 +879,21 @@
             0,
             2
           ],
-          "group": "heat.single.washroom",
-          "optional": false
+          "back": "west",
+          "group": "heat.single.washroom"
         },
         {
-          "role": "storage.small",
+          "role": "decor.floor",
           "size": [
             1,
             1
           ],
           "at": [
-            2,
+            1,
             3
           ],
-          "group": "storage.small.single.washroom",
-          "optional": false
+          "group": "decor.floor.single.washroom",
+          "optional": true
         },
         {
           "role": "seat.long",
@@ -936,22 +905,8 @@
             4,
             3
           ],
-          "group": "seat.long.single.washroom1",
-          "optional": false,
-          "back": "east"
-        },
-        {
-          "role": "decor.floor",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            0,
-            4
-          ],
-          "group": "decor.floor.single.washroom",
-          "optional": true
+          "back": "east",
+          "group": "seat.long.single.washroom1"
         }
       ],
       "doors": {
@@ -972,12 +927,7 @@
         ]
       },
       "stretch": {
-        "x": [
-          1,
-          2,
-          3,
-          4
-        ],
+        "x": [],
         "y": [
           2,
           3
@@ -986,7 +936,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A mid-sized bath room, washbasin in the northwest corner, a bathtub in the northeast corner, a stove against the west wall, and a chest in the middle of the room."
+      "description": "A mid-sized bath room, bathtub in the northeast corner, a chest in the northwest corner, a stove against the west wall, and a floor rug in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.b.tight.open",
@@ -1008,20 +959,6 @@
       },
       "pieces": [
         {
-          "role": "wash.bath",
-          "size": [
-            1,
-            2
-          ],
-          "at": [
-            1,
-            0
-          ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": true,
-          "back": "north"
-        },
-        {
           "role": "wash.basin",
           "size": [
             1,
@@ -1070,8 +1007,8 @@
             1
           ],
           "at": [
-            4,
-            3
+            1,
+            0
           ],
           "group": "decor.floor.single.washroom",
           "optional": true
@@ -1101,7 +1038,8 @@
             5
           ],
           "group": "heat.single.washroom",
-          "optional": false
+          "optional": false,
+          "back": "east"
         },
         {
           "role": "seat.long",
@@ -1160,9 +1098,7 @@
         "x": [
           3
         ],
-        "y": [
-          2
-        ]
+        "y": []
       },
       "filler": {
         "at": [
@@ -1177,7 +1113,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A mid-sized bath room, bathtub against the north wall, a washbasin against the west wall, a washbasin against the west wall, a floor rug against the east wall, and open floor in the middle."
+      "description": "A mid-sized bath room, bathtub against the north wall, a washbasin against the west wall, a washbasin against the west wall, a floor rug against the north wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.c.roomy.flush",
@@ -1211,20 +1148,6 @@
           ],
           "group": "decor.floor.single.washroom",
           "optional": true
-        },
-        {
-          "role": "wash.bath",
-          "size": [
-            1,
-            2
-          ],
-          "at": [
-            3,
-            0
-          ],
-          "group": "wash.bath.wash.basin.wash.bath.opt",
-          "optional": true,
-          "back": "north"
         },
         {
           "role": "wash.basin",
@@ -1356,7 +1279,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.large.a",
-      "description": "A mid-sized bath room, bathtub against the north wall, a washbasin opposite, a floor rug in the northwest corner, and a bench in the northeast corner."
+      "description": "A mid-sized bath room, bathtub against the north wall, a washbasin opposite, a floor rug in the northwest corner, and a bench in the northeast corner.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.c.tight.open",
