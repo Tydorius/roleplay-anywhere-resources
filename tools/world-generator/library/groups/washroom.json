@@ -1,29 +1,6 @@
 {
   "groups": [
     {
-      "id": "wash.toilet.wash.toilet.opt",
-      "family": "washroom",
-      "wall": "back",
-      "use": [
-        "south"
-      ],
-      "pieces": [
-        {
-          "role": "wash.toilet",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            0,
-            0
-          ],
-          "back": "north"
-        }
-      ],
-      "source": "hand"
-    },
-    {
       "id": "wash.basin.single.washroom",
       "family": "washroom",
       "wall": "back",
@@ -196,42 +173,6 @@
       ]
     },
     {
-      "id": "heat.fuel.opt.washroom",
-      "family": "washroom",
-      "wall": "corner",
-      "use": [
-        "south"
-      ],
-      "pieces": [
-        {
-          "role": "heat",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            0,
-            0
-          ],
-          "back": "north"
-        },
-        {
-          "role": "fuel",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            1,
-            0
-          ],
-          "optional": true,
-          "back": "north"
-        }
-      ],
-      "source": "hand"
-    },
-    {
       "id": "wash.toilet.single.washroom",
       "family": "washroom",
       "wall": "back",
@@ -317,29 +258,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "heat.single.washroom",
-      "family": "washroom",
-      "wall": "back",
-      "use": [
-        "south"
-      ],
-      "pieces": [
-        {
-          "role": "heat",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            0,
-            0
-          ],
-          "back": "north"
-        }
-      ],
-      "source": "hand"
     },
     {
       "id": "decor.floor.single.washroom",
@@ -651,6 +569,88 @@
           "optional": true
         }
       ]
+    },
+    {
+      "id": "wash.toilet.wash.toilet.opt",
+      "family": "washroom",
+      "wall": "back",
+      "use": [
+        "south"
+      ],
+      "pieces": [
+        {
+          "role": "wash.toilet",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        }
+      ],
+      "source": "hand"
+    },
+    {
+      "id": "heat.fuel.opt.washroom",
+      "family": "washroom",
+      "wall": "corner",
+      "use": [
+        "south"
+      ],
+      "pieces": [
+        {
+          "role": "heat",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "fuel",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            1,
+            0
+          ],
+          "optional": true,
+          "back": "north"
+        }
+      ],
+      "source": "hand"
+    },
+    {
+      "id": "heat.single.washroom",
+      "family": "washroom",
+      "wall": "back",
+      "use": [
+        "south"
+      ],
+      "pieces": [
+        {
+          "role": "heat",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        }
+      ],
+      "source": "hand"
     },
     {
       "id": "wash.bath.wash.bath.opt",

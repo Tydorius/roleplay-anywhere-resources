@@ -68,40 +68,6 @@
       ]
     },
     {
-      "id": "desk.seat",
-      "family": "bedroom",
-      "wall": "back",
-      "use": [
-        "south"
-      ],
-      "pieces": [
-        {
-          "role": "desk",
-          "size": [
-            2,
-            1
-          ],
-          "at": [
-            0,
-            0
-          ],
-          "back": "north"
-        },
-        {
-          "role": "seat",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            0,
-            1
-          ]
-        }
-      ],
-      "source": "hand"
-    },
-    {
       "id": "light.small.single",
       "family": "bedroom",
       "wall": "corner",
@@ -553,6 +519,40 @@
           "back": "north"
         }
       ]
+    },
+    {
+      "id": "desk.seat",
+      "family": "bedroom",
+      "wall": "back",
+      "use": [
+        "south"
+      ],
+      "pieces": [
+        {
+          "role": "desk",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "seat",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            0,
+            1
+          ]
+        }
+      ],
+      "source": "hand"
     },
     {
       "id": "sleep.pair.storage.small",
