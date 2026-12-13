@@ -78,6 +78,7 @@ PASSAGE_CANDIDATES = 2
 MAX_LEAVES = 16       # complete placements to collect before closing
 SEARCH_NODES = 90     # room placements to expand while looking for them
 LEAF_TRIES = 8
+JUNCTION_CANDIDATES = 16   # a spine part's wider search (report 015)
 # a building with upper storeys tries every leaf the search collected: its
 # ground outline is the outline the storeys partition, and the tightest
 # placements — the ones tried first — are also the ones most likely to
@@ -234,6 +235,13 @@ class _Context:
                 if name and cname:
                     parts[name] = cname
         self.compound_of = parts   # part building name -> its compound's
+        # report 015: the side parts of a walled spine butt its corridor
+        # along their entrance wall, and the builder opens the middle cell
+        # of that shared wall whatever the layout says. The compound's
+        # recipe expansion names them here; their plain assembly puts its
+        # entrance on that very cell, so the opening is the entrance room's
+        # own door, never the corner two rooms share
+        self.junction_entry = set()
         self.registry = library_rooms.Templates(
             self.lib, world_seed,
             taken={t["name"] for t in plan_data.get("templates", [])
@@ -1222,10 +1230,16 @@ def _assemble(ctx, design, wing=None):
                         f"{design.entrance_side} wall"
                         + (f" that fits a {wing.target[0]}x{wing.target[1]} "
                            f"target" if wing is not None else ""))
-    for e0 in turns[:12]:
+    # report 015: a spine part tries every entrance-room orientation for a
+    # placement whose entrance is the middle of its corridor wall first, and
+    # only then takes the free pick (see _Context.junction_entry)
+    passes = ((True, False) if wing is None
+              and design.name in getattr(ctx, "junction_entry", ())
+              else (False,))
+    for (junction, e0) in [(j, e) for j in passes for e in turns[:12]]:
         try:
             asm = _place_rooms(ctx, design, pools, children, root, e0,
-                               tier, cond, wing)
+                               tier, cond, wing, junction=junction)
             if design.upper:
                 _build_uppers(ctx, design, asm, tier, cond)
             for dup in dup_names:
@@ -1239,7 +1253,8 @@ def _assemble(ctx, design, wing=None):
                 list(asm.notes)
             return asm
         except _Fallback as e:
-            failures.append(str(e))
+            if not junction:     # the junction pass only ever prefers
+                failures.append(str(e))
     raise _Fallback(failures[0] if failures else "no assembly")
 
 
@@ -1262,7 +1277,7 @@ def _wing_bounds(wing, entry_rect, side):
 
 
 def _place_rooms(ctx, design, pools, children, root, entry_room, tier, cond,
-                 wing=None):
+                 wing=None, junction=False):
     """Place every room of the tree from a given entrance-room orientation,
     close the outline, and furnish: the finished _Assembly.
 
@@ -1309,35 +1324,43 @@ def _place_rooms(ctx, design, pools, children, root, entry_room, tier, cond,
         tick[0] += 1
         queue.append(((holes, area, tick[0]), placed, pairs, names, todo))
 
+    def search(limit, most=MAX_LEAVES):
+        """The complete placements the search collects, each room taking
+        its ``limit`` best candidates against its parent."""
+        nonlocal queue
+        queue = []
+        push([entry], [], [root], list(children[root]))
+        leaves = []      # [(key, placed, pairs, names)] complete placements
+        expanded = 0
+        while queue and len(leaves) < most and expanded < SEARCH_NODES:
+            queue.sort(key=lambda item: item[0])
+            (_key, placed, pairs, names, todo) = queue.pop(0)
+            if not todo:
+                leaves.append((leaf_key(placed), placed, pairs, names))
+                continue
+            name = todo[0]
+            rest = todo[1:] + list(children.get(name, []))
+            # the queue's rooms carry no names yet (the search hands them over in
+            # ``names``); the parent is the placed room the tree means
+            parent = next((p for p, n in zip(placed, names)
+                           if n == _parent_of(children, name, root)), None)
+            if parent is None:
+                continue
+            cands = _candidates(placed, entry, side, parent, pools[name],
+                                limit=limit, bounds=bounds)
+            expanded += 1
+            for (_ck, child, seam) in cands:
+                push(placed + [child], pairs + [seam], names + [name], rest)
+            if cands:
+                continue    # the corridor is the last resort, not a sibling branch
+            for (_pk, rooms, seams) in _passage_candidates(placed, entry, side,
+                                                           parent, pools[name],
+                                                           bounds=bounds):
+                push(placed + rooms, pairs + seams, names + [None, name], rest)
+        return leaves
+
     queue = []
-    push([entry], [], [root], list(children[root]))
-    leaves = []      # [(key, placed, pairs, names)] complete placements
-    expanded = 0
-    while queue and len(leaves) < MAX_LEAVES and expanded < SEARCH_NODES:
-        queue.sort(key=lambda item: item[0])
-        (_key, placed, pairs, names, todo) = queue.pop(0)
-        if not todo:
-            leaves.append((leaf_key(placed), placed, pairs, names))
-            continue
-        name = todo[0]
-        rest = todo[1:] + list(children.get(name, []))
-        # the queue's rooms carry no names yet (the search hands them over in
-        # ``names``); the parent is the placed room the tree means
-        parent = next((p for p, n in zip(placed, names)
-                       if n == _parent_of(children, name, root)), None)
-        if parent is None:
-            continue
-        cands = _candidates(placed, entry, side, parent, pools[name],
-                            bounds=bounds)
-        expanded += 1
-        for (_ck, child, seam) in cands:
-            push(placed + [child], pairs + [seam], names + [name], rest)
-        if cands:
-            continue    # the corridor is the last resort, not a sibling branch
-        for (_pk, rooms, seams) in _passage_candidates(placed, entry, side,
-                                                       parent, pools[name],
-                                                       bounds=bounds):
-            push(placed + rooms, pairs + seams, names + [None, name], rest)
+    leaves = search(CANDIDATES_PER_ROOM)
     if not leaves:
         first = children[root][0] if children[root] else "?"
         raise _Fallback(f"room {first}: no placement against {root}")
@@ -1346,22 +1369,32 @@ def _place_rooms(ctx, design, pools, children, root, entry_room, tier, cond,
     tries = leaves[:STOREY_LEAF_TRIES if design.upper else LEAF_TRIES]
     relaxations = ((False, True) if wing is not None and wing.entrance
                    else (False,))
+    # ``junction``: a spine part's pass that wants its entrance on the
+    # middle of the corridor wall. The flush placements that allows (the
+    # second room behind the entrance room, not beside it on that wall) can
+    # rank past the few candidates the free search keeps: look wider
+    if junction:
+        tries = sorted(search(JUNCTION_CANDIDATES, 4 * MAX_LEAVES),
+                       key=lambda l: l[0])
     for relax in relaxations:
         for (_key, placed, pairs, names) in tries:
             try:
                 return _finish_assembly(ctx, design, side, placed, pairs,
-                                        names, tier, cond, pools, wing=wing,
-                                        relax_entrance=relax)
+                                        names, tier, cond, pools,
+                                        wing=wing, relax_entrance=relax,
+                                        junction=junction)
             except _Fallback as e:
                 # a pin no leaf honoured is the ask's own failure; an
                 # outline that would not close is one leaf's
-                (pin_reasons if e.pinned else reasons).append(str(e))
+                if not junction:
+                    (pin_reasons if e.pinned else reasons).append(str(e))
     raise _Fallback(pin_reasons[0] if pin_reasons else
                     (reasons[0] if reasons else "no placement closed cleanly"))
 
 
 def _finish_assembly(ctx, design, side, placed, pairs, names, tier, cond,
-                     pools=None, wing=None, relax_entrance=False):
+                     pools=None, wing=None, relax_entrance=False,
+                     junction=False):
     """Close one complete placement to a rectangle, open its doors and
     furnish it: the finished _Assembly. Works on copies of the placed rooms:
     a leaf that fails after stretching must not bend the ones after it. A
@@ -1471,7 +1504,17 @@ def _finish_assembly(ctx, design, side, placed, pairs, names, tier, cond,
     for p in placed:
         if not p.doors and p is not entry:
             raise _Fallback(f"room {p.name} ended up with no door")
-    if wing is None:
+    if wing is None and junction:
+        # the middle cell of the whole footprint's entrance edge — the cell
+        # shared_wall_cells opens against a corridor running its length —
+        # on a wall the entrance room can open there
+        cell = _junction_mid(_bbox(placed), side)
+        if _pin_owner(placed, cell) is not entry:
+            raise _Fallback(f"the entrance room cannot open the middle of "
+                            f"the {side} edge")
+        asm.entrance = cell
+        entry.doors.add(cell)
+    elif wing is None:
         offsets = _side_offsets(entry.room, _plan_side(side))
         if not offsets:
             raise _Fallback(f"the entrance room's {side} wall has no free cell")
@@ -1544,6 +1587,14 @@ def _finish_assembly(ctx, design, side, placed, pairs, names, tier, cond,
         if owner is not None and owner.name in asm.layouts:
             asm.layouts[owner.name].reserved.add(stair)
     return asm
+
+
+def _junction_mid(box, side):
+    """The middle cell of ``box``'s ``side`` edge, the way
+    shared_wall_cells picks it against a corridor running its length."""
+    if side in ("north", "south"):
+        return (box.x + (box.w - 1) // 2, box.y1 if side == "north" else box.y)
+    return (box.x1 if side == "east" else box.x, box.y + (box.h - 1) // 2)
 
 
 def _parent_of(children, name, root):
