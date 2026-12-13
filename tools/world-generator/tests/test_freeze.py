@@ -339,7 +339,7 @@ class TestWrite(unittest.TestCase):
         with open(os.path.join(folder, name), "w", encoding="utf-8",
                   newline="") as f:
             f.write(text if text is not None
-                    else json.dumps({"built": built}, indent=1) + "\n")
+                    else json.dumps({"built": built}, indent=2) + "\n")
 
     def bytes(self, folder, name):
         with open(os.path.join(folder, name), "rb") as f:
@@ -552,6 +552,28 @@ class TestWrite(unittest.TestCase):
         self.assertNotIn(b"\r", self.bytes(self.folder, "medieval.json"))
         self.assertEqual([e["id"] for e in self.load("medieval.json")["built"]],
                          sorted([a["id"], b["id"]]))
+
+
+    def test_the_staged_file_is_two_space_indented(self):
+        """bl-04: every library file is two-space indented
+        (library/AUTHORING.md); write used one space"""
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        freeze.write([a], self.folder)
+        text = self.bytes(self.folder, "medieval.json").decode("utf-8")
+        self.assertEqual(text, json.dumps({"built": [a]}, indent=2) + "\n")
+        self.assertTrue(text.startswith('{\n  "built": [\n    {\n'), text[:40])
+
+    def test_an_entry_staged_in_another_bands_file_is_not_merged(self):
+        """bl-04: an entry's band is compared with the file it stands in"""
+        a = staged_entry("merchant.house", "medieval", "poor", 2)
+        c = staged_entry("clinic.spine", "modern", "modest", 2)
+        self.staged(self.folder, "medieval.json", [c])
+        out = freeze.write([a], self.folder)
+        self.assertEqual([(n, i) for n, i, _l in out["bad"]],
+                         [("medieval.json", c["id"])])
+        self.assertTrue(any("stands in medieval.json" in line
+                            for line in out["bad"][0][2]), out["bad"])
+        self.assertEqual([i for i, _l in out["refused"]], [a["id"]])
 
 
 class TestTrace(unittest.TestCase):

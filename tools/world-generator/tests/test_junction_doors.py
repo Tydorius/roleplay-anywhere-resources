@@ -191,3 +191,106 @@ class TestSettleGate(unittest.TestCase):
             lambda r: [("Hub", Rect(r.x + 2, r.y + 1, 4, 3), [])])
         self.assertEqual(placed["gate"], Rect(12, 20, 8, 6))
         self.assertEqual(rng.getstate(), before)
+
+
+class TestSettleGateJudgesTheBuiltLayout(unittest.TestCase):
+    """bl-04 (review F7 and C4): the slide is judged on the hub as the build
+    makes it — laid out after the parts listed before it, from the same point
+    in the rng's stream, and furnished the way the zone furnishes it."""
+    GATE = Rect(10, 20, 8, 6)
+    CORRIDOR = Rect(12, 17, 3, 3)
+    WING = Rect(30, 20, 4, 6)
+    BLOCK = Rect(0, 0, 40, 40)
+
+    def run_both(self, blocked_by_draw):
+        """Settle a hub listed after a wing that draws from the rng, then lay
+        the parts out the way _build_parts does. The hub's room blocks the
+        junction whenever ``blocked_by_draw(the hub's draw, rect)`` holds.
+        Returns (placed, the draws the probes saw, the draw the build saw)."""
+        draws = {"probe": [], "build": []}
+        phase = ["probe"]
+
+        def part_layout(zone, part, r, sides, tmpl, wings, extra, pins, rng):
+            design = types.SimpleNamespace(entrance_side="south", furniture=[],
+                                           name=part.building)
+            bl = BuildingLayout(design, r)
+            if part.building == "wing":
+                rng.random()
+                rng.random()
+                return bl
+            v = rng.random()
+            draws[phase[0]].append(v)
+            top = r.y + 1 if blocked_by_draw(v, r) else r.y + 2
+            bl.rooms.append(RoomOut("Hub", Rect(r.x + 2, top, 4, 3)))
+            return bl
+
+        compound = types.SimpleNamespace(
+            name="Station", axis="ns",
+            parts=[types.SimpleNamespace(slot_kind="spine", building="wing"),
+                   types.SimpleNamespace(slot_kind="hub", building="gate")])
+        out = types.SimpleNamespace(
+            corridors=[CorridorOut("Spine", self.CORRIDOR, "stone")])
+        placed = {"gate": self.GATE, "wing": self.WING}
+        rng = random.Random(7)
+        with mock.patch.object(layout_compound, "_part_layout",
+                               side_effect=part_layout):
+            _settle_gate(None, compound, out, placed, {}, None, {}, rng,
+                         self.BLOCK, None)
+            phase[0] = "build"
+            laid = layout_compound._lay_parts(None, compound, dict(placed), {},
+                                              {}, out.corridors, rng)
+        gate_bl = dict((p.building, b) for p, b in laid)["gate"].layout
+        return placed, draws, gate_bl
+
+    def test_a_hub_listed_second_is_judged_on_the_draw_the_build_makes(self):
+        placed, draws, _bl = self.run_both(lambda v, r: False)
+        self.assertEqual(draws["probe"], draws["build"])
+
+    def test_the_slide_holds_on_the_layout_the_build_makes(self):
+        # the hub's room covers the junction's floor exactly when the hub's
+        # own draw is the one the build makes and it stands unslid: judged on
+        # the build's draw, the gate slides, and the built junction opens
+        expected = random.Random(7)
+        expected.random()
+        expected.random()
+        built_draw = expected.random()
+        placed, _draws, bl = self.run_both(
+            lambda v, r: v == built_draw and r == self.GATE)
+        self.assertNotEqual(placed["gate"], self.GATE)
+        for (_c, cell) in layout_compound._junctions(placed["gate"],
+                                                     [CorridorOut("Spine", self.CORRIDOR, "stone")]):
+            self.assertTrue(layout_compound._floor_behind(bl, cell))
+
+    def test_a_piece_the_furnisher_lays_behind_the_junction_slides_the_gate(self):
+        # the plain build leaves the rooms unfurnished at layout time; the
+        # piece that blocks the junction only stands there once furnished
+        templates = {"vat": types.SimpleNamespace(walkability=0, size=(1, 1))}
+
+        def part_layout(zone, part, r, sides, tmpl, wings, extra, pins, rng):
+            design = types.SimpleNamespace(entrance_side="south", furniture=[])
+            bl = BuildingLayout(design, r)
+            bl.rooms.append(RoomOut("Vat farm", Rect(r.x + 1, r.y, 6, 6)))
+            return bl
+
+        def furnish(out, b, zone, tmpl, rng):
+            for room in b.layout.rooms:
+                if room.furniture is None:
+                    room.furniture = RoomLayout()
+                    room.furniture.placements = [
+                        ("vat", (room.rect.x + 2, room.rect.y + 1))]
+            return []
+
+        compound = types.SimpleNamespace(
+            name="Station", axis="ns",
+            parts=[types.SimpleNamespace(slot_kind="hub", building="gate")])
+        out = types.SimpleNamespace(
+            corridors=[CorridorOut("Spine", self.CORRIDOR, "stone")])
+        placed = {"gate": self.GATE}
+        from worldgen import layout_zone
+        with mock.patch.object(layout_compound, "_part_layout",
+                               side_effect=part_layout), \
+                mock.patch.object(layout_zone, "_furnish",
+                                  side_effect=furnish):
+            _settle_gate(None, compound, out, placed, {}, None, templates,
+                         random.Random(1), self.BLOCK, None)
+        self.assertEqual(placed["gate"], Rect(11, 20, 8, 6))

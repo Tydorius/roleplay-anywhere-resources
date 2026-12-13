@@ -63,7 +63,8 @@ def checked(entry):
         _CACHED = (shipped(), F.load(), RG.load())
     lib, rooms, groups = _CACHED
     lib.built[entry["id"]] = entry
-    lib.built_files[entry["id"]] = "fixture"
+    # the file a library keeps it in: its own band's (bl-04 compares them)
+    lib.built_files[entry["id"]] = f"{entry.get('band')}.json"
     errors, warnings = [], []
     L.check_built(lib, errors.append, warnings.append,
                   rooms=rooms, groups=groups)
@@ -82,7 +83,9 @@ def probed(entry):
         _CACHED = (shipped(), F.load(), RG.load())
     lib, rooms, groups = _CACHED
     lib.built["probe.entry"] = entry
-    lib.built_files["probe.entry"] = "probe"
+    band = entry.get("band") if isinstance(entry, dict) else None
+    lib.built_files["probe.entry"] = f"{band}.json" if isinstance(band, str) \
+        else "probe"
     errors, warnings = [], []
     L.check_built(lib, errors.append, warnings.append,
                   rooms=rooms, groups=groups)
@@ -199,6 +202,8 @@ class TestBuiltLoader(unittest.TestCase):
         self.assertEqual(list(lib.built), ["dup.house.medieval.modest.village.1"])
         self.assertTrue(any("built id 'dup.house.medieval.modest.village.1'" in e
                             for e in lib.dupes), lib.dupes)
+        self.assertIn("built id 'dup.house.medieval.modest.village.1' in "
+                      "more.json and medieval.json", lib.dupes)
 
     def test_underscore_drafts_are_ignored(self):
         with tempfile.TemporaryDirectory(dir=".") as d:
@@ -1343,8 +1348,9 @@ class TestWrongShapes(unittest.TestCase):
                             for line in lines), lines)
         self.assertIn("ERROR medieval.json: a built entry is not a JSON object",
                       lines)
+        # bl-04: a duplicate inside one file names that file once
         self.assertIn("ERROR built id 'dup.house.medieval.modest.village.1' "
-                      "in medieval.json and medieval.json", lines)
+                      "twice in medieval.json", lines)
 
     # ---- checker-03: the same probe, wider — every node, a container, a
     # number or a boolean included
@@ -1366,7 +1372,8 @@ class TestWrongShapes(unittest.TestCase):
                     except Exception as exc:
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
-        self.assertEqual(n, 10668, "1,778 nodes, each replaced six times")
+        # bl-04: the re-frozen inn carries one more door offset (its Loft's)
+        self.assertEqual(n, 10674, "1,779 nodes, each replaced six times")
 
     def test_a_list_that_is_no_list(self):
         """before checker-03, a number or a boolean in one of these places
@@ -1437,3 +1444,156 @@ class TestWrongShapes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBl04Rules(unittest.TestCase):
+    """bl-04's geometry rules, each broken once on a real entry: a stair's
+    two ends stand on one cell, an inline room's doors stand on its record's
+    door offsets, the basement stands under the building (the foundation
+    rule, design 8.4), and an entry stands in its own band's file."""
+
+    CASTLE = "castle.courtyard.medieval.modest.village.1"
+
+    def lines(self, entry, fname=None):
+        global _CACHED
+        if _CACHED is None:
+            _CACHED = (shipped(), F.load(), RG.load())
+        lib, rooms, groups = _CACHED
+        lib.built[entry["id"]] = entry
+        lib.built_files[entry["id"]] = fname or f"{entry['band']}.json"
+        errors = []
+        try:
+            L.check_built(lib, errors.append, lambda w: None, rooms=rooms,
+                          groups=groups)
+        finally:
+            del lib.built[entry["id"]], lib.built_files[entry["id"]]
+        return [e for e in errors if e.startswith(f"built {entry['id']}")]
+
+    # ---- the stairs
+
+    def test_every_real_entrys_stairs_line_up(self):
+        for name in REAL_NAMES:
+            entry = real(name)
+            for w in entry["wings"]:
+                sts = w["storeys"]
+                for lo, hi in zip(sts, sts[1:]):
+                    with self.subTest(entry=name, part=w["part"]):
+                        self.assertEqual(lo["stairs"]["up"],
+                                         hi["stairs"]["down"])
+
+    def test_a_landing_beside_the_stair_below_is_refused(self):
+        entry = real(self.CASTLE)
+        keep = next(w for w in entry["wings"] if len(w["storeys"]) > 2)
+        up = keep["storeys"][0]["stairs"]["up"]
+        st = keep["storeys"][1]
+        # the storey's own up cell: a floor cell no door opens, so the other
+        # stair rules still pass and alignment alone is broken
+        other = list(st["stairs"]["up"])
+        self.assertNotEqual(other, up)
+        st["stairs"]["down"] = other
+        lines = self.lines(entry)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn(f"storey 1: stairs.down {other} is not over storey 0's "
+                      f"stairs.up {up}", lines[0])
+
+    def test_the_rule_holds_storey_over_storey(self):
+        entry = real(self.CASTLE)
+        keep = next(w for w in entry["wings"] if len(w["storeys"]) > 2)
+        self.assertEqual(self.lines(entry), [])
+        keep["storeys"][2]["stairs"]["down"] = \
+            list(keep["storeys"][2]["stairs"]["up"])
+        lines = self.lines(entry)
+        self.assertTrue(any("storey 2: stairs.down" in x and
+                            "is not over storey 1's stairs.up" in x
+                            for x in lines), lines)
+
+    # ---- an inline record's doors
+
+    def inline_door(self, entry):
+        """(room dict, side, offset) of a door the entry places on an inline
+        room's ring, off its corners."""
+        for w in entry["wings"]:
+            for st in w["storeys"]:
+                inline = {r["name"]: r for r in st["rooms"] if "inline" in r}
+                for d in st["doors"]:
+                    names = [d["a"]] if d["b"] is None else [d["a"], d["b"]]
+                    for n, cell in zip(names, d["cells"]):
+                        r = inline.get(n)
+                        if r is None:
+                            continue
+                        w_, h_ = r["inline"]["size"]
+                        side, k = L._ring_offset((r["at"][0], r["at"][1],
+                                                  w_, h_), cell)
+                        if side is not None:
+                            return r, side, k, cell
+        return None
+
+    def test_every_real_entrys_inline_doors_stand_on_their_offsets(self):
+        for name in REAL_NAMES:
+            with self.subTest(entry=name):
+                self.assertEqual(self.lines(real(name)), [])
+
+    def test_a_door_off_its_records_offsets_is_refused(self):
+        entry = real(INN)
+        room, side, k, cell = self.inline_door(entry)
+        room["inline"]["doors"][side] = [o for o in room["inline"]["doors"][side]
+                                         if o != k]
+        lines = self.lines(entry)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn(f"room {room['name']!r}: door cell {cell} is offset {k} "
+                      f"of its {side} wall", lines[0])
+
+    def test_the_ring_offset_in_a_records_compass(self):
+        floor = (5, 5, 3, 2)          # x 5..7, y 5..6
+        self.assertEqual(L._ring_offset(floor, [6, 4]), ("north", 1))
+        self.assertEqual(L._ring_offset(floor, [7, 7]), ("south", 2))
+        self.assertEqual(L._ring_offset(floor, [4, 6]), ("west", 1))
+        self.assertEqual(L._ring_offset(floor, [8, 5]), ("east", 0))
+        self.assertEqual(L._ring_offset(floor, [4, 4]), (None, None))
+        self.assertEqual(L._ring_offset(floor, [6, 6]), (None, None))
+
+    # ---- the foundation rule
+
+    def test_a_basement_reaching_under_open_ground_is_refused(self):
+        entry = real(INN)
+        base = entry["basement"]
+        fp = entry["footprint"]
+        # the inn's gate wing runs along the top edge: a basement pushed down
+        # off it stands under the yard's open ground beside the wings
+        gate = next(w for w in entry["wings"]
+                    if w["part"] == entry["entrance"]["part"])
+        base["at"] = [gate["rect"][0], gate["rect"][1] + gate["rect"][3]]
+        self.assertLessEqual(base["at"][1] + base["footprint"][1], fp[1])
+        lines = self.lines(entry)
+        self.assertTrue(any("reaches past the building above it" in x
+                            and "(the foundation rule)" in x for x in lines),
+                        lines)
+
+    def test_a_basement_under_its_wing_passes(self):
+        entry = real(INN)
+        self.assertEqual([x for x in self.lines(entry)
+                          if "foundation" in x], [])
+
+    # ---- the band and its file
+
+    def test_an_entry_in_another_bands_file_is_refused(self):
+        entry = real(INN)
+        lines = self.lines(entry, fname="industrial.json")
+        self.assertEqual(lines, [f"built {entry['id']}: band 'medieval' stands "
+                                 "in industrial.json; an entry belongs in "
+                                 "built/medieval.json"])
+
+    def test_the_loader_and_the_checker_together(self):
+        with tempfile.TemporaryDirectory(dir=".") as d:
+            os.makedirs(os.path.join(d, "built"))
+            entry = real(INN)
+            with open(os.path.join(d, "built", "scifi.json"), "w",
+                      encoding="utf-8") as f:
+                json.dump({"built": [entry]}, f, indent=2)
+            lib = L.load(d)
+        self.assertEqual(lib.built_files[entry["id"]].rsplit(os.sep, 1)[-1],
+                         "scifi.json")
+        lines = self.lines(entry, fname=lib.built_files[entry["id"]])
+        self.assertIn(f"built {entry['id']}: band 'medieval' stands in "
+                      "scifi.json; an entry belongs in built/medieval.json",
+                      lines)

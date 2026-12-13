@@ -103,6 +103,15 @@ def _json_files(folder):
     return sorted(os.path.join(folder, n) for n in os.listdir(folder) if n.endswith(".json"))
 
 
+def _dupe(kind, did, f, first):
+    """The line a duplicate id reports: the two files it stands in, or the
+    one file twice when both copies stand in the same file."""
+    here, there = os.path.basename(f), os.path.basename(first)
+    if os.path.normcase(os.path.abspath(f)) == os.path.normcase(os.path.abspath(first)):
+        return f"{kind} id {did!r} twice in {here}"
+    return f"{kind} id {did!r} in {here} and {there}"
+
+
 def load(path=LIB_DIR):
     """Load a library folder. Unreadable files land in ``lib.load_errors``;
     duplicate ids are kept first-wins and reported by ``check``."""
@@ -117,8 +126,7 @@ def load(path=LIB_DIR):
                 continue
             oid = o.get("id")
             if oid in lib.objects:
-                lib.dupes.append(f"object id {oid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.object_files[oid])}")
+                lib.dupes.append(_dupe("object", oid, f, lib.object_files[oid]))
                 continue
             lib.objects[oid] = o
             lib.object_files[oid] = f
@@ -130,8 +138,7 @@ def load(path=LIB_DIR):
         for l in ((_read(f, e) or {}).get("layouts") or []):
             lid = l.get("id") if isinstance(l, dict) else None
             if lid in lib.layouts:
-                lib.dupes.append(f"layout id {lid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.layout_files[lid])}")
+                lib.dupes.append(_dupe("layout", lid, f, lib.layout_files[lid]))
                 continue
             lib.layouts[lid] = l
             lib.layout_files[lid] = f
@@ -139,8 +146,7 @@ def load(path=LIB_DIR):
         for s in ((_read(f, e) or {}).get("suites") or []):
             sid = s.get("id") if isinstance(s, dict) else None
             if sid in lib.suites:
-                lib.dupes.append(f"suite id {sid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.suite_files[sid])}")
+                lib.dupes.append(_dupe("suite", sid, f, lib.suite_files[sid]))
                 continue
             lib.suites[sid] = s
             lib.suite_files[sid] = f
@@ -148,8 +154,7 @@ def load(path=LIB_DIR):
         for w in ((_read(f, e) or {}).get("wings") or []):
             wid = w.get("id") if isinstance(w, dict) else None
             if wid in lib.wings:
-                lib.dupes.append(f"wing id {wid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.wing_files[wid])}")
+                lib.dupes.append(_dupe("wing", wid, f, lib.wing_files[wid]))
                 continue
             lib.wings[wid] = w
             lib.wing_files[wid] = f
@@ -157,8 +162,7 @@ def load(path=LIB_DIR):
         for b in ((_read(f, e) or {}).get("buildings") or []):
             bid = b.get("id") if isinstance(b, dict) else None
             if bid in lib.buildings:
-                lib.dupes.append(f"building id {bid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.building_files[bid])}")
+                lib.dupes.append(_dupe("building", bid, f, lib.building_files[bid]))
                 continue
             lib.buildings[bid] = b
             lib.building_files[bid] = f
@@ -171,8 +175,7 @@ def load(path=LIB_DIR):
             if isinstance(bid, str) and bid.startswith("_"):
                 continue
             if bid in lib.built:
-                lib.dupes.append(f"built id {bid!r} in {os.path.basename(f)} and "
-                                 f"{os.path.basename(lib.built_files[bid])}")
+                lib.dupes.append(_dupe("built", bid, f, lib.built_files[bid]))
                 continue
             lib.built[bid] = b
             lib.built_files[bid] = f
@@ -1136,6 +1139,80 @@ def _check_storey_rooms(lib, st, bound, bound_name, where, err, by_id,
     return by_name
 
 
+def _ring_offset(rect, cell):
+    """(side, offset) of a cell on the wall ring around the floor rect
+    (x, y, w, h) in a record's own compass — north the low y, as a room
+    record's ``doors`` name its sides — or (None, None) for one of the
+    ring's corners or a cell off the ring."""
+    x, y, w, h = rect
+    cx, cy = cell
+    if x <= cx < x + w:
+        if cy == y - 1:
+            return "north", cx - x
+        if cy == y + h:
+            return "south", cx - x
+    if y <= cy < y + h:
+        if cx == x - 1:
+            return "west", cy - y
+        if cx == x + w:
+            return "east", cy - y
+    return None, None
+
+
+def _check_inline_doors(st, by_name, entrance, where, err):
+    """bl-04: every door cell the storey (or the basement) opens on an inline
+    room's ring — a pair's cell on its own room, an outward door's, the
+    entrance's when ``entrance`` ((room, cell)) stands here — is one the
+    record's ``doors`` offsets list on that wall: the build opened it on a
+    door candidate of the record, so a record that does not list it is not
+    the room that was built. A ring corner has no offset on either wall and
+    is left alone (rooms tile a building, so a corner may be a door). Doors
+    whose shape the storey's own door check refuses are skipped here."""
+    rooms = st.get("rooms") if isinstance(st.get("rooms"), list) else []
+    inline = {x.get("name") for x in rooms
+              if isinstance(x, dict) and isinstance(x.get("inline"), dict)
+              and isinstance(x.get("name"), str)}
+    if not inline:
+        return
+    placed = []
+    doors = st.get("doors") if isinstance(st.get("doors"), list) else []
+    for d in doors:
+        if not isinstance(d, dict):
+            continue
+        a, bb, cells = d.get("a"), d.get("b"), d.get("cells")
+        if not isinstance(cells, list) or any(not _int_cell(c) for c in cells):
+            continue
+        names = (a,) if bb is None else (a, bb)
+        if bb is not None and bb == a:
+            continue          # a room joined to itself: already refused
+        if len(cells) != len(names):
+            continue
+        placed += [(n, c) for n, c in zip(names, cells)]
+    if entrance is not None and _int_cell(entrance[1]):
+        placed.append(entrance)
+    for name, cell in placed:
+        if not isinstance(name, str) or name not in inline or name not in by_name:
+            continue
+        rect, rec = by_name[name]
+        if rect is None or not isinstance(rec, dict):
+            continue
+        side, k = _ring_offset(rect, cell)
+        if side is None:
+            continue
+        offs = rec.get("doors")
+        offs = offs.get(side) if isinstance(offs, dict) else None
+        n = rect[2] if side in ("north", "south") else rect[3]
+        if isinstance(offs, list) and (
+                any(isinstance(o, bool) or not isinstance(o, int) for o in offs)
+                or len(set(offs)) != len(offs)
+                or any(not 0 <= o < n for o in offs)):
+            continue          # offsets the record check already refused
+        if not isinstance(offs, list) or k not in offs:
+            err(f"{where} room {name!r}: door cell {cell} is offset {k} of "
+                f"its {side} wall, which the inline record's doors.{side} "
+                f"{offs if isinstance(offs, list) else []} do not list")
+
+
 def _check_storey_doors(doors, by_name, bound, bound_name, where, err):
     """One storey's (or the basement's) doors, in this frame: ``a`` names a
     room of the storey, ``b`` another or is null (the door opens outward);
@@ -1219,6 +1296,15 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             f"bands {recipe.get('bands')}")
     if wealth not in lib.tiers:
         err(f"{where}: wealth must be one of {lib.tiers}")
+    # bl-04: an entry stands in its own band's file, built/<band>.json — a
+    # hand-copied entry in another band's file is never read for that band
+    home = (getattr(lib, "built_files", None) or {}).get(bid) \
+        if isinstance(bid, str) else None
+    if home is not None and isinstance(band, str):
+        fname = os.path.basename(home)
+        if fname != f"{band}.json":
+            err(f"{where}: band {band!r} stands in {fname}; an entry belongs "
+                f"in built/{band}.json")
     settlement = b.get("settlement")
     if settlement not in BUILT_SETTLEMENTS:
         err(f"{where}: settlement must be one of {BUILT_SETTLEMENTS}, not "
@@ -1409,6 +1495,25 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
                                  for _n, (rect, _rec) in by_name.items()):
                         err(f"{ww} storey {i}: stairs.{key} {cell} is on no "
                             f"room's floor")
+            entrance_here = None
+            en0 = b.get("entrance")
+            if i == 0 and isinstance(en0, dict) and en0.get("part") == parts[wi]:
+                entrance_here = (en0.get("room"), en0.get("cell"))
+            _check_inline_doors(st, by_name, entrance_here, sw, err)
+        # bl-04: a stair's two ends stand on one cell — the landing on storey
+        # n+1 over the stair up on storey n (design 14, decision 4)
+        for i in range(1, len(storeys)):
+            lo, hi = storeys[i - 1], storeys[i]
+            if not (isinstance(lo, dict) and isinstance(hi, dict)):
+                continue
+            up = lo.get("stairs").get("up") \
+                if isinstance(lo.get("stairs"), dict) else None
+            down = hi.get("stairs").get("down") \
+                if isinstance(hi.get("stairs"), dict) else None
+            if _int_cell(up) and _int_cell(down) and up != down:
+                err(f"{ww} storey {i}: stairs.down {down} is not over storey "
+                    f"{i - 1}'s stairs.up {up}: a stair's two ends stand on "
+                    f"one cell")
     for i, rects in sorted(storey_rects.items()):
         _report_overlaps(rects, f"{where} storey {i}", err)
 
@@ -1594,6 +1699,28 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         records += [rec for _r, rec in by_name.values() if rec is not None]
         _check_storey_doors(base.get("doors"), by_name, bfp,
                             "basement footprint", bw, err)
+        _check_inline_doors(base, by_name, None, bw, err)
+        # bl-04: the foundation rule (design 8.4) — the basement stands under
+        # the building: every cell of its footprint, placed by at, lies under
+        # a wing's rect, a corridor or one of the building's own outdoor
+        # rooms; never under open ground. It may be smaller than the building
+        # and need not fill its shape
+        # judged only on a basement placed inside the footprint and wings
+        # that all have a usable rect: anything else is already reported
+        if _int_cell(at) and bfp is not None and fp is not None \
+                and 0 <= at[0] and 0 <= at[1] \
+                and at[0] + bfp[0] <= fp[0] and at[1] + bfp[1] <= fp[1] \
+                and all(r is not None for r in wing_rects):
+            under = [r for r in wing_rects if r is not None] \
+                + [r for _i, r in corridor_rects] + [r for _n, r in orects]
+            void = [(x, y) for x in range(at[0], at[0] + bfp[0])
+                    for y in range(at[1], at[1] + bfp[1])
+                    if not any(_in_rect(r, (x, y)) for r in under)]
+            if void:
+                err(f"{bw}: footprint {bfp} at {at} reaches past the building "
+                    f"above it — {len(void)} cell(s) under open ground, the "
+                    f"first {list(min(void, key=lambda c: (c[1], c[0])))} "
+                    f"(the foundation rule)")
         stairs = base.get("stairs") if isinstance(base.get("stairs"), dict) else {}
         for key, bound, label in (("ground", fp, "footprint"),
                                   ("cellar", bfp, "basement footprint")):
@@ -1648,9 +1775,11 @@ def check_built(lib, err, warn, rooms=None, groups=None):
     references with their placements, inline records for the rooms the build
     itself composed, doors inside the storey they open (outward doors
     included), stairs, the basement and the outdoor rooms, all in the
-    building's own frame. Structural checks only: reachability, stair
-    alignment, the foundation rule and door-cell validity against the rooms'
-    own ``doors`` offsets are bl-04's. A retired entry still checks — its id
+    building's own frame — and bl-04's geometry: a stair's two ends stand on
+    one cell, storey over storey; a door on an inline room stands on one of
+    its record's own ``doors`` offsets; the basement stands under the
+    building (the foundation rule); the entry stands in its own band's file.
+    Reachability is still left to the build gate. A retired entry still checks — its id
     is never reused, but the data must stay valid. ``rooms`` is the fixed
     rooms list and ``groups`` the groups table (``fixed_rooms.load()`` and
     ``room_groups.load()`` when left out); with no built entries there is
