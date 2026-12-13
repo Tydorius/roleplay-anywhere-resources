@@ -1411,7 +1411,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a machine in the open middle, a sack in the open middle, and open floor in the middle."
+      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a threshing machine in the open middle, a sack near the south wall, and open floor in the middle."
     },
     {
       "id": "barn.large.b.tight.flush",
@@ -1826,7 +1826,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious, narrow barn, machine in the northeast corner, a machine against the east wall, a hay stack in the southeast corner, and a trough in the northwest corner."
+      "description": "A spacious, narrow barn, machine in the northeast corner, a threshing machine against the east wall, a hay stack in the southeast corner, and a trough in the northwest corner."
     },
     {
       "id": "barn.large.c.roomy.flush",
@@ -2087,7 +2087,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, machine in the northwest corner, a machine against the west wall, a hay stack against the east wall, and a trough against the north wall."
+      "description": "A spacious barn, threshing machine in the northwest corner, a machine against the west wall, a hay stack against the east wall, and a trough against the north wall."
     },
     {
       "id": "barn.large.c.roomy.open",
@@ -2279,9 +2279,8 @@
             0,
             0
           ],
-          "group": "work.tool.work.tool",
-          "optional": false,
-          "back": "north"
+          "back": "north",
+          "group": "work.tool.work.tool"
         },
         {
           "role": "work.tool",
@@ -2293,9 +2292,8 @@
             1,
             0
           ],
-          "group": "work.tool.work.tool",
-          "optional": false,
-          "back": "north"
+          "back": "north",
+          "group": "work.tool.work.tool"
         },
         {
           "role": "work.tool",
@@ -2307,9 +2305,8 @@
             2,
             0
           ],
-          "group": "work.tool.work.tool",
-          "optional": false,
-          "back": "north"
+          "back": "north",
+          "group": "work.tool.work.tool"
         },
         {
           "role": "animal",
@@ -2321,9 +2318,8 @@
             4,
             0
           ],
-          "group": "animal.storage.hay",
-          "optional": false,
-          "back": "north"
+          "back": "north",
+          "group": "animal.storage.hay"
         },
         {
           "role": "animal",
@@ -2335,22 +2331,8 @@
             6,
             0
           ],
-          "group": "animal.storage.hay",
-          "optional": false,
-          "back": "north"
-        },
-        {
-          "role": "storage.bulk",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            1,
-            2
-          ],
-          "group": "storage.bulk.storage.hay",
-          "optional": false
+          "back": "north",
+          "group": "animal.storage.hay"
         },
         {
           "role": "storage.bulk",
@@ -2359,11 +2341,10 @@
             2
           ],
           "at": [
-            2,
+            1,
             2
           ],
-          "group": "storage.bulk.storage.hay",
-          "optional": false
+          "group": "storage.bulk.storage.hay"
         },
         {
           "role": "machine",
@@ -2375,21 +2356,7 @@
             5,
             2
           ],
-          "group": "threshing.open",
-          "optional": false
-        },
-        {
-          "role": "storage.bulk",
-          "size": [
-            1,
-            1
-          ],
-          "at": [
-            1,
-            3
-          ],
-          "group": "storage.bulk.storage.hay",
-          "optional": false
+          "group": "threshing.open"
         },
         {
           "role": "machine",
@@ -2401,8 +2368,31 @@
             5,
             3
           ],
-          "group": "threshing.open",
-          "optional": false
+          "group": "threshing.open"
+        },
+        {
+          "role": "storage.bulk",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            1,
+            4
+          ],
+          "group": "storage.bulk.storage.hay"
+        },
+        {
+          "role": "storage.bulk",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            2,
+            4
+          ],
+          "group": "storage.bulk.storage.hay"
         },
         {
           "role": "storage.hay",
@@ -2414,8 +2404,7 @@
             1,
             5
           ],
-          "group": "storage.hay.single",
-          "optional": false
+          "group": "storage.hay.single"
         },
         {
           "role": "machine",
@@ -2427,8 +2416,7 @@
             4,
             5
           ],
-          "group": "machine.single",
-          "optional": false
+          "group": "machine.single"
         },
         {
           "role": "machine",
@@ -2440,8 +2428,7 @@
             6,
             6
           ],
-          "group": "machine.single",
-          "optional": true
+          "group": "machine.single"
         },
         {
           "role": "storage.hay",
@@ -2453,8 +2440,7 @@
             1,
             8
           ],
-          "group": "storage.hay.single",
-          "optional": false
+          "group": "storage.hay.single"
         }
       ],
       "doors": {
@@ -2500,7 +2486,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, machine against the east wall, a hay stack against the south wall, a machine against the east wall, and a work tool in the northwest corner."
+      "description": "A spacious barn, threshing machine against the east wall, a hay stack against the south wall, a machine against the east wall, and a work tool in the northwest corner.",
+      "source": "hand"
     },
     {
       "id": "barn.large.d.grand.flush",

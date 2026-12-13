@@ -28,8 +28,7 @@
           "at": [
             1,
             2
-          ],
-          "optional": true
+          ]
         }
       ],
       "source": "hand"
@@ -325,19 +324,11 @@
         },
         {
           "group": "storage.bulk.storage.hay",
-          "kind": "repeatable",
-          "count": [
-            1,
-            2
-          ]
+          "kind": "required"
         },
         {
           "group": "storage.hay.single",
-          "kind": "repeatable",
-          "count": [
-            1,
-            2
-          ]
+          "kind": "required"
         },
         {
           "group": "work.tool.work.tool",

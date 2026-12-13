@@ -241,7 +241,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.large.b",
-      "description": "A spacious master bedroom, double bed against the north wall, a floor rug in the northwest corner, a wardrobe against the east wall, and a lamp in the middle of the room."
+      "description": "A spacious master bedroom, double bed against the north wall, a floor rug in the northwest corner, a wardrobe against the east wall, and a lamp near the west wall."
     },
     {
       "id": "bedroom.master.large.b.tight.open",
@@ -2162,16 +2162,16 @@
           "back": "west"
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
           ],
           "at": [
-            4,
+            2,
             4
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -2259,7 +2259,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.a",
-      "description": "A spacious, narrow master bedroom, double bed against the north wall, a chest in the open middle, a lamp against the east wall, a wardrobe in the southwest corner, and open floor in the middle."
+      "description": "A spacious, narrow master bedroom, double bed against the north wall, a chest near the north wall, a lamp against the east wall, a wardrobe in the southwest corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.large.f.roomy.flush",
@@ -3154,7 +3155,7 @@
           "optional": false
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
@@ -3163,7 +3164,7 @@
             7,
             0
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -3290,7 +3291,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.b",
-      "description": "A spacious master bedroom, double bed against the north wall, a floor rug in the northeast corner, a coat rack in the open middle, a chair against the east wall, and open floor in the middle."
+      "description": "A spacious master bedroom, double bed against the north wall, a chest against the north wall, a floor rug in the northeast corner, a coat rack in the east part of the room, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.large.g.roomy.flush",
@@ -4157,7 +4159,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.large.b",
-      "description": "A spacious, narrow master bedroom, double bed in the northeast corner, a wardrobe in the northwest corner, an armchair in the middle of the room, and a lamp in the middle of the room."
+      "description": "A spacious, narrow master bedroom, double bed in the northeast corner, a wardrobe in the northwest corner, an armchair near the west wall, and a lamp in the north part of the room."
     },
     {
       "id": "bedroom.master.large.h.roomy.flush",
@@ -4610,7 +4612,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.large.c",
-      "description": "A spacious master bedroom, double bed against the north wall, a washbasin against the west wall, a wardrobe against the east wall, a coat rack in the open middle, and open floor in the middle."
+      "description": "A spacious master bedroom, double bed against the north wall, a washbasin against the west wall, a wardrobe against the east wall, a coat rack near the west wall, and open floor in the middle."
     },
     {
       "id": "bedroom.master.large.i.grand.flush",
@@ -5301,7 +5303,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.medium.a",
-      "description": "A spacious master bedroom, double bed against the north wall, a wardrobe in the northeast corner, a floor rug in the southwest corner, a lamp in the open middle, and open floor in the middle."
+      "description": "A spacious master bedroom, double bed against the north wall, a wardrobe in the northeast corner, a floor rug in the southwest corner, a lamp near the south wall, and open floor in the middle."
     },
     {
       "id": "bedroom.master.large.j.grand.flush",
@@ -6158,7 +6160,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.medium.c",
-      "description": "A spacious master bedroom, double bed against the north wall, a washbasin against the west wall, a wardrobe against the east wall, a coat rack in the open middle, and open floor in the middle."
+      "description": "A spacious master bedroom, double bed against the north wall, a washbasin against the west wall, a wardrobe against the east wall, a coat rack near the southwest corner, and open floor in the middle."
     },
     {
       "id": "bedroom.master.large.l.grand.flush",
@@ -6403,7 +6405,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.medium.c",
-      "description": "A spacious master bedroom, double bed in the northwest corner, a display in the northeast corner, an armchair in the middle of the room, and a washbasin against the west wall."
+      "description": "A spacious master bedroom, double bed in the northwest corner, a display in the northeast corner, an armchair near the east wall, and a washbasin against the west wall."
     },
     {
       "id": "bedroom.master.large.l.roomy.open",
@@ -6492,16 +6494,16 @@
           "back": "west"
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
           ],
           "at": [
-            4,
+            2,
             4
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -6571,7 +6573,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.a",
-      "description": "A spacious master bedroom, double bed against the north wall, a chest against the east wall, a wardrobe in the southwest corner, a lamp in the open middle, and open floor in the middle."
+      "description": "A spacious master bedroom, double bed against the north wall, a chest against the east wall, a wardrobe in the southwest corner, a chest near the south wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.large.m.grand.flush",
@@ -6673,7 +6676,7 @@
           "back": "south"
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
@@ -6682,7 +6685,7 @@
             6,
             4
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -6739,7 +6742,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.a",
-      "description": "A spacious, narrow master bedroom, double bed against the north wall, a lamp against the west wall, a chest against the east wall, and a wardrobe opposite."
+      "description": "A spacious, narrow master bedroom, double bed against the north wall, a lamp against the west wall, a chest against the east wall, and a wardrobe opposite.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.large.n.grand.flush",
@@ -6827,16 +6831,16 @@
           "optional": false
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
           ],
           "at": [
-            3,
+            5,
             4
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -6911,10 +6915,6 @@
       },
       "stretch": {
         "x": [
-          1,
-          2,
-          3,
-          4,
           6
         ],
         "y": [
@@ -6926,7 +6926,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.b",
-      "description": "A spacious master bedroom, double bed in the northeast corner, a centrepiece against the west wall, a floor rug against the west wall, and a wardrobe against the east wall."
+      "description": "A spacious master bedroom, double bed in the northeast corner, a centrepiece against the west wall, a floor rug against the west wall, and a chest near the east wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.medium.d.roomy.open",
@@ -6988,7 +6989,7 @@
           "optional": false
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
@@ -6997,7 +6998,7 @@
             7,
             0
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -7091,7 +7092,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.b",
-      "description": "A mid-sized master bedroom, double bed against the north wall, a coat rack against the east wall, a wardrobe in the southwest corner, a chair opposite, and open floor in the middle."
+      "description": "A mid-sized master bedroom, double bed against the north wall, a chest in the northeast corner, a coat rack against the east wall, a wardrobe in the southwest corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.medium.e.roomy.flush",
@@ -8004,7 +8006,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.medium.b",
-      "description": "A mid-sized master bedroom, double bed in the northeast corner, a stove in the northwest corner, an armchair against the west wall, and a floor rug in the middle of the room."
+      "description": "A mid-sized master bedroom, double bed in the northeast corner, a stove in the northwest corner, an armchair against the west wall, and a floor rug near the south wall."
     },
     {
       "id": "bedroom.master.medium.g.roomy.flush",
@@ -8080,7 +8082,7 @@
           "optional": false
         },
         {
-          "role": "bedside",
+          "role": "storage.small",
           "size": [
             1,
             1
@@ -8089,7 +8091,7 @@
             0,
             4
           ],
-          "group": "bedside.single",
+          "group": "storage.small.single.bedroom.master",
           "optional": true
         },
         {
@@ -8163,7 +8165,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.b",
-      "description": "A mid-sized master bedroom, double bed in the northeast corner, a coat rack against the north wall, a wardrobe opposite, and a chair in the southeast corner."
+      "description": "A mid-sized master bedroom, double bed in the northeast corner, a coat rack against the north wall, a chest in the southwest corner, and a wardrobe opposite.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.medium.g.tight.flush",

@@ -917,7 +917,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "granary.gene_bank.a",
-      "description": "A mid-sized granary, sack in the northwest corner, a sack in the northeast corner, and a table in the middle of the room."
+      "description": "A mid-sized granary, sack in the northwest corner, a sack in the northeast corner, and a table near the southeast corner."
     },
     {
       "id": "granary.small.a.roomy.flush",

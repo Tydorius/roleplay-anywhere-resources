@@ -133,8 +133,8 @@
             1
           ],
           "at": [
-            8,
-            5
+            7,
+            6
           ],
           "group": "desk.seat",
           "optional": false
@@ -232,6 +232,7 @@
         "east": [
           3,
           4,
+          5,
           8
         ]
       },
@@ -255,7 +256,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed in the northeast corner, a wardrobe against the west wall, and a floor rug in the middle of the room."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed in the northeast corner, a wardrobe against the west wall, and a floor rug in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.a.grand.open",
@@ -310,8 +312,8 @@
             1
           ],
           "at": [
-            7,
-            0
+            8,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -512,6 +514,7 @@
           2,
           5,
           6,
+          7,
           10,
           11,
           14
@@ -569,7 +572,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious single bedroom, bed against the north wall, a desk against the north wall, a stove against the north wall, a wardrobe against the west wall, and open floor in the middle."
+      "description": "A spacious single bedroom, bed against the north wall, a desk against the north wall, a stove against the north wall, a wardrobe against the west wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.a.roomy.flush",
@@ -705,8 +709,8 @@
             1
           ],
           "at": [
-            0,
-            6
+            1,
+            5
           ],
           "group": "desk.seat",
           "optional": false
@@ -747,6 +751,7 @@
           6
         ],
         "south": [
+          0,
           1,
           2,
           5,
@@ -755,7 +760,8 @@
         ],
         "west": [
           2,
-          3
+          3,
+          6
         ],
         "east": [
           2,
@@ -780,7 +786,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious bedroom for two, bed in the northeast corner, a bed in the southeast corner, a floor rug in the northwest corner, and a lamp against the north wall."
+      "description": "A spacious bedroom for two, bed in the northeast corner, a bed in the southeast corner, a floor rug in the northwest corner, and a lamp against the north wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.a.roomy.open",
@@ -889,8 +896,8 @@
             1
           ],
           "at": [
-            0,
-            5
+            1,
+            4
           ],
           "group": "desk.seat",
           "optional": false
@@ -982,6 +989,7 @@
           0,
           1,
           2,
+          5,
           6,
           7,
           8,
@@ -1004,6 +1012,8 @@
           1
         ],
         "y": [
+          2,
+          3,
           5
         ]
       },
@@ -1020,7 +1030,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the north wall, a desk against the west wall, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the north wall, a desk against the west wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.a.tight.flush",
@@ -1143,8 +1154,8 @@
             1
           ],
           "at": [
-            3,
-            4
+            5,
+            6
           ],
           "group": "light.small.single.bedroom",
           "optional": true
@@ -1197,8 +1208,8 @@
             1
           ],
           "at": [
-            5,
-            6
+            3,
+            5
           ],
           "group": "desk.seat",
           "optional": false
@@ -1226,16 +1237,14 @@
       "stretch": {
         "x": [],
         "y": [
-          2,
-          3,
-          4,
-          5
+          2
         ]
       },
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious bedroom for two, bed in the northeast corner, a bed against the east wall, a stove in the northwest corner, and a wardrobe against the north wall."
+      "description": "A spacious bedroom for two, bed in the northeast corner, a bed against the east wall, a stove in the northwest corner, and a wardrobe against the north wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.a.tight.open",
@@ -1290,8 +1299,8 @@
             1
           ],
           "at": [
-            5,
-            0
+            6,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -1396,7 +1405,8 @@
         "north": [
           0,
           1,
-          4
+          4,
+          5
         ],
         "south": [
           0,
@@ -1441,7 +1451,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious single bedroom, bed against the north wall, a desk in the northeast corner, a wardrobe against the west wall, a coat rack in the open middle, and open floor in the middle."
+      "description": "A spacious single bedroom, bed against the north wall, a desk in the northeast corner, a wardrobe against the west wall, a coat rack near the east wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.b.grand.flush",
@@ -1665,7 +1676,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.b",
-      "description": "A spacious, narrow bedroom for two, bed against the north wall, a bed opposite, a floor rug in the northwest corner, and a lamp in the middle of the room."
+      "description": "A spacious, narrow bedroom for two, bed against the north wall, a bed opposite, a floor rug in the northwest corner, and a lamp near the north wall."
     },
     {
       "id": "bedroom.large.b.grand.open",
@@ -1964,8 +1975,8 @@
             1
           ],
           "at": [
-            5,
-            4
+            4,
+            3
           ],
           "group": "desk.seat",
           "optional": false
@@ -1995,6 +2006,7 @@
         "south": [
           1,
           2,
+          5,
           6,
           7,
           8
@@ -2019,7 +2031,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious, narrow single bedroom, bed against the north wall, a floor rug in the northwest corner, a wardrobe in the northeast corner, and a lamp in the southwest corner."
+      "description": "A spacious, narrow single bedroom, bed against the north wall, a floor rug in the northwest corner, a wardrobe in the northeast corner, and a desk opposite.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.b.roomy.open",
@@ -2233,7 +2246,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.b",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the west wall, a small table in the open middle, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the west wall, a small table near the south wall, and open floor in the middle."
     },
     {
       "id": "bedroom.large.b.tight.open",
@@ -2369,7 +2382,7 @@
           ],
           "at": [
             3,
-            3
+            6
           ],
           "group": "coat.single",
           "optional": true
@@ -2408,8 +2421,8 @@
             1
           ],
           "at": [
-            3,
-            6
+            1,
+            5
           ],
           "group": "desk.seat",
           "optional": false
@@ -2464,7 +2477,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a wardrobe in the northeast corner, a lamp in the open middle, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a wardrobe in the northeast corner, a lamp near the east wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.c.grand.flush",
@@ -2600,8 +2614,8 @@
             1
           ],
           "at": [
-            11,
-            5
+            10,
+            6
           ],
           "group": "desk.seat",
           "optional": false
@@ -2763,6 +2777,7 @@
           0,
           3,
           4,
+          5,
           8,
           9
         ]
@@ -2785,7 +2800,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, an armchair against the west wall, and a coat rack in the middle of the room."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, an armchair against the west wall, and a coat rack near the north wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.c.grand.open",
@@ -3018,8 +3034,8 @@
             1
           ],
           "at": [
-            4,
-            0
+            5,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -3124,6 +3140,7 @@
         "north": [
           2,
           3,
+          4,
           7
         ],
         "south": [
@@ -3166,7 +3183,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious single bedroom, bed in the northwest corner, a desk against the north wall, a floor rug against the east wall, and a wardrobe against the west wall."
+      "description": "A spacious single bedroom, bed in the northwest corner, a desk against the north wall, a floor rug against the east wall, and a wardrobe against the west wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.c.roomy.open",
@@ -3221,8 +3239,8 @@
             1
           ],
           "at": [
-            6,
-            0
+            7,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -3356,6 +3374,7 @@
           1,
           4,
           5,
+          6,
           9,
           10
         ],
@@ -3410,7 +3429,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a desk against the north wall, a stove in the northeast corner, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a desk against the north wall, a stove in the northeast corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.d.grand.flush",
@@ -3584,8 +3604,8 @@
             1
           ],
           "at": [
-            8,
-            5
+            7,
+            4
           ],
           "group": "desk.seat",
           "optional": false
@@ -3603,6 +3623,7 @@
           2,
           4,
           5,
+          8,
           9,
           10
         ],
@@ -3625,7 +3646,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious, narrow single bedroom, bed in the northeast corner, an armchair in the northwest corner, a floor rug against the north wall, and a wardrobe in the southeast corner."
+      "description": "A spacious, narrow single bedroom, bed in the northeast corner, an armchair in the northwest corner, a floor rug against the north wall, and a desk opposite.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.d.grand.open",
@@ -4063,8 +4085,8 @@
             1
           ],
           "at": [
-            9,
-            0
+            8,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -4144,7 +4166,8 @@
           2,
           6,
           7,
-          8
+          8,
+          9
         ],
         "south": [
           1,
@@ -4160,6 +4183,7 @@
           4
         ],
         "east": [
+          0,
           3,
           4,
           5
@@ -4192,7 +4216,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious single bedroom, bed against the north wall, a desk in the northeast corner, a wardrobe against the west wall, a floor rug opposite, and open floor in the middle."
+      "description": "A spacious single bedroom, bed against the north wall, a wardrobe against the west wall, a desk against the east wall, a floor rug opposite, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.e.grand.flush",
@@ -4247,8 +4272,8 @@
             1
           ],
           "at": [
-            4,
-            0
+            5,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -4419,6 +4444,7 @@
         "north": [
           2,
           3,
+          4,
           7,
           8
         ],
@@ -4466,7 +4492,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious single bedroom, bed in the northwest corner, a desk against the north wall, a centrepiece in the northeast corner, and a coat rack in the middle of the room."
+      "description": "A spacious single bedroom, bed in the northwest corner, a desk against the north wall, a centrepiece in the northeast corner, and a coat rack in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.e.grand.open",
@@ -4668,8 +4695,8 @@
             1
           ],
           "at": [
-            0,
-            9
+            1,
+            8
           ],
           "group": "desk.seat",
           "optional": false
@@ -4764,6 +4791,7 @@
           1,
           5,
           6,
+          9,
           10,
           11
         ],
@@ -4804,7 +4832,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a wardrobe in the northeast corner, a centrepiece in the open middle, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the west wall, a wardrobe in the northeast corner, a centrepiece near the east wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.e.roomy.flush",
@@ -4900,8 +4929,8 @@
             1
           ],
           "at": [
-            7,
-            5
+            6,
+            6
           ],
           "group": "desk.seat",
           "optional": false
@@ -5018,6 +5047,7 @@
           0,
           3,
           4,
+          5,
           8,
           9
         ]
@@ -5039,7 +5069,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a floor rug against the west wall, and a desk against the east wall."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a floor rug against the west wall, and a lamp in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.e.roomy.open",
@@ -5203,7 +5234,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.b",
-      "description": "A spacious, narrow single bedroom, bed in the northeast corner, a small table against the west wall, a lamp in the open middle, a wardrobe against the east wall, and open floor in the middle."
+      "description": "A spacious, narrow single bedroom, bed in the northeast corner, a small table against the west wall, a lamp near the west wall, a wardrobe against the east wall, and open floor in the middle."
     },
     {
       "id": "bedroom.large.f.grand.flush",
@@ -5732,8 +5763,8 @@
             1
           ],
           "at": [
-            5,
-            0
+            6,
+            1
           ],
           "group": "desk.seat",
           "optional": false
@@ -5839,6 +5870,7 @@
           0,
           3,
           4,
+          5,
           8,
           9
         ],
@@ -5897,7 +5929,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A spacious single bedroom, bed against the north wall, a desk against the north wall, a coat rack in the open middle, a stove against the east wall, and open floor in the middle."
+      "description": "A spacious single bedroom, bed against the north wall, a desk against the north wall, a coat rack in the open middle, a stove against the east wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.large.g.grand.flush",
@@ -6314,7 +6347,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.small.a",
-      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a floor rug in the open middle, a lamp in the southwest corner, and open floor in the middle."
+      "description": "A spacious bedroom for two, bed against the north wall, a bed against the east wall, a floor rug near the west wall, a lamp in the southwest corner, and open floor in the middle."
     },
     {
       "id": "bedroom.large.h.grand.flush",
@@ -7404,8 +7437,8 @@
             1
           ],
           "at": [
-            0,
-            7
+            1,
+            6
           ],
           "group": "desk.seat",
           "optional": false
@@ -7418,13 +7451,15 @@
           2
         ],
         "south": [
+          0,
           1,
           2,
           3
         ],
         "west": [
           0,
-          4
+          4,
+          7
         ],
         "east": [
           1,
@@ -7441,7 +7476,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A mid-sized bedroom for two, bed in the northeast corner, a bed against the west wall, a wardrobe against the east wall, and a coat rack in the middle of the room."
+      "description": "A mid-sized bedroom for two, bed in the northeast corner, a bed against the west wall, a wardrobe against the east wall, and a coat rack in the middle of the room.",
+      "source": "hand"
     },
     {
       "id": "bedroom.medium.a.tight.open",
@@ -7645,7 +7681,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.b",
-      "description": "A mid-sized bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the west wall, a small table in the open middle, and open floor in the middle."
+      "description": "A mid-sized bedroom for two, bed against the north wall, a bed against the east wall, a wardrobe against the west wall, a small table near the south wall, and open floor in the middle."
     },
     {
       "id": "bedroom.medium.b.roomy.flush",
@@ -8216,8 +8252,8 @@
             1
           ],
           "at": [
-            4,
-            3
+            3,
+            5
           ],
           "group": "desk.seat",
           "optional": false
@@ -8296,6 +8332,7 @@
           0,
           1,
           2,
+          3,
           6,
           7
         ]
@@ -8317,7 +8354,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A mid-sized single bedroom, bed against the north wall, a wardrobe against the west wall, a desk against the east wall, a floor rug against the west wall, and open floor in the middle."
+      "description": "A mid-sized single bedroom, bed against the north wall, a wardrobe against the west wall, a floor rug against the west wall, a desk against the east wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bedroom.medium.c.roomy.flush",
@@ -9000,7 +9038,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.small.a",
-      "description": "A mid-sized bedroom for two, bed against the north wall, a bed in the southeast corner, a wardrobe against the west wall, a lamp in the open middle, and open floor in the middle."
+      "description": "A mid-sized bedroom for two, bed against the north wall, a bed in the southeast corner, a wardrobe against the west wall, a lamp near the south wall, and open floor in the middle."
     },
     {
       "id": "bedroom.medium.d.grand.flush",
@@ -9422,8 +9460,8 @@
             1
           ],
           "at": [
-            3,
-            3
+            2,
+            4
           ],
           "group": "desk.seat",
           "optional": false
@@ -9431,14 +9469,14 @@
         {
           "role": "decor.floor",
           "size": [
-            2,
-            2
+            1,
+            1
           ],
           "at": [
             0,
-            4
+            5
           ],
-          "group": "decor.floor.single",
+          "group": "decor.floor.single.bedroom",
           "optional": true
         },
         {
@@ -9494,11 +9532,13 @@
         "west": [
           0,
           3,
+          4,
           6,
           7
         ],
         "east": [
           2,
+          3,
           6
         ]
       },
@@ -9509,7 +9549,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.a",
-      "description": "A mid-sized, narrow single bedroom, bed in the northeast corner, a wardrobe against the west wall, a desk against the east wall, and a floor rug against the west wall."
+      "description": "A mid-sized, narrow single bedroom, bed in the northeast corner, a wardrobe against the west wall, a desk against the east wall, and a floor rug against the west wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.medium.d.tight.open",
@@ -10892,7 +10933,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.small.b",
-      "description": "A mid-sized single bedroom, bed in the northeast corner, a wardrobe against the west wall, a lamp in the open middle, a coat rack in the southwest corner, and open floor in the middle."
+      "description": "A mid-sized single bedroom, bed in the northeast corner, a wardrobe against the west wall, a lamp near the southeast corner, a coat rack in the southwest corner, and open floor in the middle."
     },
     {
       "id": "bedroom.medium.f.tight.flush",
@@ -11015,8 +11056,8 @@
             1
           ],
           "at": [
-            0,
-            5
+            1,
+            4
           ],
           "group": "desk.seat",
           "optional": false
@@ -11059,6 +11100,7 @@
         "west": [
           1,
           2,
+          5,
           6
         ],
         "east": [
@@ -11069,15 +11111,13 @@
       },
       "stretch": {
         "x": [],
-        "y": [
-          5,
-          6
-        ]
+        "y": []
       },
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.medium.c",
-      "description": "A mid-sized single bedroom, bed in the northwest corner, a wardrobe in the northeast corner, a lamp against the east wall, and a desk against the west wall."
+      "description": "A mid-sized single bedroom, bed in the northwest corner, a wardrobe in the northeast corner, a lamp against the east wall, and a desk against the west wall.",
+      "source": "hand"
     },
     {
       "id": "bedroom.medium.f.tight.open",
@@ -11248,7 +11288,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.small.b",
-      "description": "A mid-sized bedroom for two, bed against the north wall, a bed against the west wall, a coat rack against the north wall, a lamp in the open middle, and open floor in the middle."
+      "description": "A mid-sized bedroom for two, bed against the north wall, a bed against the west wall, a coat rack against the north wall, a lamp near the east wall, and open floor in the middle."
     },
     {
       "id": "bedroom.medium.g.grand.flush",

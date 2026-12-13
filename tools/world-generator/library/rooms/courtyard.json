@@ -205,7 +205,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.large.hand",
-      "description": "A spacious courtyard, centrepiece against the south wall, a floor rug opposite, a floor rug in the middle of the room, and a floor rug against the east wall."
+      "description": "A spacious courtyard, centrepiece along the south edge, a flower bed opposite, a flower bed near the north edge, and a tree along the east edge."
     },
     {
       "id": "courtyard.large.a.roomy.flush",
@@ -430,7 +430,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.large.hand",
-      "description": "A spacious courtyard, centrepiece in the middle of the room, a floor rug in the middle of the room, a floor rug in the middle of the room, and a floor rug in the middle of the room."
+      "description": "A spacious courtyard, centrepiece in the middle of the courtyard, a tree near the north edge, a tree near the north edge, and a tree near the east edge."
     },
     {
       "id": "courtyard.medium.a.grand.flush",
@@ -561,7 +561,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.medium.hand",
-      "description": "A mid-sized courtyard, centrepiece against the south wall, a floor rug opposite, and a floor rug in the middle of the room."
+      "description": "A mid-sized courtyard, centrepiece along the south edge, a tree opposite, and a tree near the southeast corner."
     },
     {
       "id": "courtyard.medium.a.roomy.flush",
@@ -692,7 +692,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.medium.hand",
-      "description": "A mid-sized courtyard, centrepiece in the middle of the room, a floor rug against the east wall, and a floor rug against the east wall."
+      "description": "A mid-sized courtyard, centrepiece near the southwest corner, a tree along the east edge, and a tree along the east edge."
     },
     {
       "id": "courtyard.medium.a.tight.flush",
@@ -860,7 +860,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.medium.hand",
-      "description": "A mid-sized courtyard, centrepiece in the middle of the room, a floor rug against the north wall, a floor rug against the north wall, and a lamp against the north wall."
+      "description": "A mid-sized courtyard, centrepiece near the southwest corner, a tree along the north edge, a tree along the north edge, and a lamp along the north edge."
     },
     {
       "id": "courtyard.small.a.grand.flush",
@@ -964,7 +964,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.small.hand",
-      "description": "A small courtyard, bench in the northeast corner, a floor rug in the northwest corner."
+      "description": "A small courtyard, bench in the northeast corner, a tree in the northwest corner."
     },
     {
       "id": "courtyard.small.a.roomy.flush",
@@ -1068,7 +1068,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.small.hand",
-      "description": "A small, narrow courtyard, bench in the northeast corner, a floor rug opposite."
+      "description": "A small, narrow courtyard, bench in the northeast corner, a tree opposite."
     },
     {
       "id": "courtyard.small.a.tight.flush",
@@ -1169,7 +1169,7 @@
       "outdoor": true,
       "symmetric": false,
       "recipe": "courtyard.small.hand",
-      "description": "A small courtyard, bench in the northeast corner, a floor rug opposite."
+      "description": "A small courtyard, bench in the northeast corner, a tree opposite."
     }
   ]
 }

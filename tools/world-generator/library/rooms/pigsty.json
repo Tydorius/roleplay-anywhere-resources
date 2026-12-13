@@ -101,7 +101,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "pigsty.small.a",
-      "description": "A small pigsty, trough in the northwest corner, a trough in the northeast corner, and a waste bucket in the southwest corner."
+      "description": "A small pigsty, trough in the northwest corner, a shelter in the northeast corner, and a muck heap in the southwest corner."
     },
     {
       "id": "pigsty.tiny.a.tight.flush",
@@ -170,7 +170,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "pigsty.a",
-      "description": "A cramped, narrow pigsty, trough in the northwest corner, a waste bucket in the southwest corner."
+      "description": "A cramped, narrow pigsty, trough in the northwest corner, a muck heap in the southwest corner."
     }
   ]
 }

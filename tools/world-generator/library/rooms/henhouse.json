@@ -180,7 +180,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.barn.a",
-      "description": "A spacious hen house, trough in the northwest corner, a trough in the northeast corner, a trough in the southwest corner, and a trough in the southeast corner."
+      "description": "A spacious hen house, coop in the northwest corner, a nest box in the northeast corner, a nest box in the southwest corner, and a coop in the southeast corner."
     },
     {
       "id": "henhouse.large.a.tight.flush",
@@ -354,7 +354,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.barn.a",
-      "description": "A spacious hen house, trough in the northwest corner, a trough in the northeast corner, a trough in the southeast corner, and a trough in the southwest corner."
+      "description": "A spacious hen house, coop in the northwest corner, a nest box in the northeast corner, a coop in the southeast corner, and a nest box in the southwest corner."
     },
     {
       "id": "henhouse.large.a.tight.open",
@@ -546,7 +546,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.barn.a",
-      "description": "A spacious hen house, trough against the north wall, a trough against the west wall, a trough against the east wall, a trough opposite, and open floor in the middle."
+      "description": "A spacious hen house, coop against the north wall, a nest box against the west wall, a coop against the east wall, a nest box opposite, and open floor in the middle."
     },
     {
       "id": "henhouse.small.a.grand.flush",
@@ -674,7 +674,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.small.a",
-      "description": "A small hen house, trough in the northeast corner, a trough in the southwest corner."
+      "description": "A small hen house, nest box in the northeast corner, a nest box in the southwest corner."
     },
     {
       "id": "henhouse.small.a.roomy.flush",
@@ -798,7 +798,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.small.a",
-      "description": "A small hen house, trough in the northeast corner, a trough in the southeast corner."
+      "description": "A small hen house, nest box in the northeast corner, a nest box in the southeast corner."
     },
     {
       "id": "henhouse.small.a.tight.flush",
@@ -915,7 +915,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.small.a",
-      "description": "A small hen house, trough in the northeast corner, a trough in the southwest corner."
+      "description": "A small hen house, nest box in the northeast corner, a nest box in the southwest corner."
     },
     {
       "id": "henhouse.tiny.a.tight.flush",
@@ -1029,7 +1029,7 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "henhouse.small.a",
-      "description": "A cramped hen house, trough in the northwest corner, a trough in the southwest corner."
+      "description": "A cramped hen house, nest box in the northwest corner, a nest box in the southwest corner."
     }
   ]
 }
