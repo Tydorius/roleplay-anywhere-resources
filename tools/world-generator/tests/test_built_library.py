@@ -550,9 +550,23 @@ class TestRealEntries(unittest.TestCase):
 
     def test_the_same_room_name_on_two_wings_or_two_storeys(self):
         """a name need not be unique beyond its own storey: the inn has a
-        Pantry in three wings and a Landing on two storeys."""
+        Landing on two storeys, and a Pantry may stand in two wings. The
+        inn's brewhouse store used to come out as a second Pantry by
+        mistake (names-regen keeps its recipe's "Store room"), so the copy
+        here names it Pantry on purpose."""
+        entry = copy.deepcopy(real(INN))
+
+        def rename(node, old, new):
+            if isinstance(node, dict):
+                return {k: rename(v, old, new) for k, v in node.items()}
+            if isinstance(node, list):
+                return [rename(v, old, new) for v in node]
+            return new if node == old else node
+        entry["wings"] = [rename(w, "Store room", "Pantry")
+                          if w["wing"] == "brew.house" else w
+                          for w in entry["wings"]]
         spots = defaultdict(list)
-        for w in real(INN)["wings"]:
+        for w in entry["wings"]:
             for i, st in enumerate(w["storeys"]):
                 for r in st["rooms"]:
                     spots[r["name"]].append((w["part"], i))
@@ -561,6 +575,7 @@ class TestRealEntries(unittest.TestCase):
                         spots)      # on two wings
         self.assertTrue(any(len({i for _p, i in s}) > 1 for s in repeated),
                         spots)      # on two storeys
+        self.assertEqual(checked(entry), ([], []))
         self.assertEqual(checked(real(INN)), ([], []))
 
     def test_a_synthetic_room_with_no_pieces(self):

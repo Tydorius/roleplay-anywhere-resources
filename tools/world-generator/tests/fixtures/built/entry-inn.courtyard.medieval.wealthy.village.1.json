@@ -742,7 +742,7 @@
               "use": "stable"
             },
             {
-              "name": "Pantry",
+              "name": "Tack room",
               "at": [
                 52,
                 13
@@ -866,7 +866,7 @@
           "doors": [
             {
               "a": "Stable",
-              "b": "Pantry",
+              "b": "Tack room",
               "cells": [
                 [
                   55,
@@ -1633,7 +1633,7 @@
               "use": "brewery"
             },
             {
-              "name": "Pantry",
+              "name": "Store room",
               "at": [
                 29,
                 41
@@ -1757,7 +1757,7 @@
           "doors": [
             {
               "a": "Brewhouse",
-              "b": "Pantry",
+              "b": "Store room",
               "cells": [
                 [
                   32,
