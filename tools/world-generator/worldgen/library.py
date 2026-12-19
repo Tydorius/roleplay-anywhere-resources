@@ -681,6 +681,43 @@ def wing_wealth(wing):
     return WING_WEALTH_OFFSETS.get(wing.get("purpose"), "building")
 
 
+WING_ROOM_GATES = ("minWealth", "maxWealth")
+
+
+def wing_room_fits(room, tier, tiers):
+    """Does a wing room stand in a building of wealth ``tier`` (report 015)?
+    A room with ``minWealth`` is dropped below that tier, one with
+    ``maxWealth`` above it; a room with neither always stands. A tier the
+    ladder does not know counts as modest."""
+    if tier not in tiers:
+        tier = "modest" if "modest" in tiers else (tiers[0] if tiers else tier)
+    i = tiers.index(tier) if tier in tiers else 0
+    lo, hi = room.get("minWealth"), room.get("maxWealth")
+    if lo in tiers and i < tiers.index(lo):
+        return False
+    if hi in tiers and i > tiers.index(hi):
+        return False
+    return True
+
+
+def wing_at_tier(wing, tier, tiers):
+    """The wing as it stands in a building of wealth ``tier``: a copy with
+    the rooms the tier drops taken out, and every connection that names one
+    of them. A wing with no gated room comes back as it is."""
+    rooms = wing.get("rooms") or []
+    if not any(isinstance(r, dict) and any(k in r for k in WING_ROOM_GATES)
+               for r in rooms):
+        return wing
+    keep = [r for r in rooms if wing_room_fits(r, tier, tiers)]
+    names = {r.get("name") for r in keep}
+    out = dict(wing)
+    out["rooms"] = keep
+    out["connections"] = [c for c in wing.get("connections") or []
+                          if isinstance(c, list) and len(c) == 2
+                          and c[0] in names and c[1] in names]
+    return out
+
+
 def _sides_fit(shape, sides):
     """Do a building's wing sides draw the shape it names?"""
     n, uniq = len(sides), set(sides)
@@ -719,43 +756,75 @@ def _check_wing(lib, w, err, warn, info):
     if w.get("entry") not in SIDES:
         err(f"{where}: entry must be one of {SIDES}")
     rooms = w.get("rooms") or []
-    if not 1 <= len(rooms) <= 8:
-        err(f"{where}: one to eight rooms")
     names = [x.get("name") for x in rooms]
     for d, n in Counter(names).items():
         if n > 1:
             err(f"{where}: room name {d!r} repeats")
+    tiers = list(lib.tiers)
+    gated = False
     for x in rooms:
         p = x.get("purpose")
         if p != "custom" and p not in lib.vocab.get("purposes", {}):
             err(f"{where}: room {x.get('name')} has unknown purpose {p!r}")
         if x.get("share") not in SHARES:
             err(f"{where}: room {x.get('name')} share must be one of {SHARES}")
-    adj = defaultdict(set)
+        for key in WING_ROOM_GATES:
+            if key in x:
+                gated = True
+                if x[key] not in tiers:
+                    err(f"{where}: room {x.get('name')} {key} must be one of "
+                        f"{tiers}, not {x[key]!r}")
+        lo, hi = x.get("minWealth"), x.get("maxWealth")
+        if lo in tiers and hi in tiers and tiers.index(lo) > tiers.index(hi):
+            err(f"{where}: room {x.get('name')} minWealth {lo!r} is above "
+                f"its maxWealth {hi!r}")
     for c in w.get("connections") or []:
         if not (isinstance(c, list) and len(c) == 2 and c[0] in names and c[1] in names):
             err(f"{where}: connection {c} names a missing room")
-            continue
-        adj[c[0]].add(c[1])
-        adj[c[1]].add(c[0])
     start = (w.get("entrance") or {}).get("room")
     if start not in names:
         err(f"{where}: entrance room {start!r} is not a room")
-    else:
-        seen, q = {start}, deque([start])
-        while q:
-            for nb in adj[q.popleft()] - seen:
-                seen.add(nb)
-                q.append(nb)
-        for n in names:
-            if n not in seen:
-                err(f"{where}: room {n} can't be reached from the entrance")
+    elif any(k in next(x for x in rooms if x.get("name") == start)
+             for k in WING_ROOM_GATES):
+        err(f"{where}: entrance room {start!r} can't carry minWealth or "
+            f"maxWealth: every tier needs its door")
     sleeps = w.get("sleeps")
     if sleeps not in WING_SLEEPS:
         err(f"{where}: sleeps must be one of {WING_SLEEPS}")
-    elif sleeps != "none" and not any(lib.family_of(x.get("purpose")) in SLEEP_FAMILIES
-                                      for x in rooms):
-        err(f"{where}: sleeps {sleeps!r} but no room to sleep in")
+    # the programme at every tier the wing's rooms are gated by (report 015):
+    # each must hold one to eight rooms, reach them all from the entrance,
+    # and keep a bed when the wing sleeps anyone; a wing with no gated room
+    # is checked once, and its messages name no tier
+    said = set()
+    for tier in (tiers if gated and tiers else [None]):
+        tw = wing_at_tier(w, tier, tiers) if tier is not None else w
+        trooms = tw.get("rooms") or []
+        tnames = [x.get("name") for x in trooms]
+        at = f" at {tier}" if tier is not None else ""
+
+        def once(msg):
+            if msg not in said:
+                said.add(msg)
+                err(msg)
+        if not 1 <= len(trooms) <= 8:
+            once(f"{where}: one to eight rooms{at}")
+        adj = defaultdict(set)
+        for c in tw.get("connections") or []:
+            if isinstance(c, list) and len(c) == 2 and c[0] in tnames and c[1] in tnames:
+                adj[c[0]].add(c[1])
+                adj[c[1]].add(c[0])
+        if start in tnames:
+            seen, q = {start}, deque([start])
+            while q:
+                for nb in adj[q.popleft()] - seen:
+                    seen.add(nb)
+                    q.append(nb)
+            for n in tnames:
+                if n not in seen:
+                    once(f"{where}: room {n} can't be reached from the entrance{at}")
+        if sleeps in WING_SLEEPS and sleeps != "none" and not any(
+                lib.family_of(x.get("purpose")) in SLEEP_FAMILIES for x in trooms):
+            once(f"{where}: sleeps {sleeps!r} but no room to sleep in{at}")
     if w.get("purpose") == "sleeping" and sleeps == "none":
         warn(f"{where}: a sleeping wing that sleeps nobody")
     wealth = w.get("wealth")

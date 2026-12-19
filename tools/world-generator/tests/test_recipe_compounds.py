@@ -939,6 +939,12 @@ class TestTheInnsSleepersSplitByRole(unittest.TestCase):
         plan["zones"][0]["buildings"][1]["residents"] = 2
         plan["zones"][0]["buildings"][2]["residents"] = 2
         plan["zones"][0]["buildings"][2]["couples"] = 1
+        # report 015: a wealthier inn's guest wing holds more chambers than
+        # the four guests it promises, and every guest chamber is furnished
+        # with its beds, so the exact total below holds for the poor inn's
+        # two chambers (wealth's own guest rooms are test_wealth_programme's)
+        for b in plan["zones"][0]["buildings"][:3]:
+            b["wealth"] = "poor"
         cls.world = worldgen.run(plan, seed=1, room_assembler=True)
         cls.comp = compound_of(cls.world, "The Gilded Stag Inn")
         cls.assertIsNotNone(cls, cls.comp, cls.world.failures)
