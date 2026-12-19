@@ -1020,10 +1020,13 @@
     "furnishOwn": true,
     "roles": {
       "med.station": [
-        "medical.exam_table"
+        "medical.exam_table",
+        "medical.herbalist_table",
+        "medical"
       ],
       "desk": [
-        "desk"
+        "desk",
+        "table.round_small"
       ],
       "seat": [
         "chair"

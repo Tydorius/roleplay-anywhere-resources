@@ -122,12 +122,15 @@ class TestGate(unittest.TestCase):
         self.assertEqual(r["errors"], [])
         self.assertFalse(any("part" in f for f in r["failures"]), r["failures"])
 
-    def test_the_agri_station_builds_clean_with_both_its_domes(self):
+    def test_the_agri_station_builds_clean_through_its_airlock(self):
+        # 2026-12-19: the station enters through station.entry's airlock and
+        # keeps one grow dome, with the crew support wing beside it
         r = freeze.gate("agri.station", "scifi", "modest", 1)
         self.assertTrue(r["ok"], r["errors"])
         self.assertEqual(r["errors"], [])
         self.assertEqual({p["name"] for p in r["parts"]},
-                         {"agri.station gate", "agri.dome", "station.quarters"})
+                         {"agri.station gate", "agri.dome", "station.support",
+                          "station.quarters"})
 
 
 class TestEntry(unittest.TestCase):
