@@ -1934,6 +1934,7 @@
   ],
   "basement": {
     "entry": "stair",
+    "part": "inn.courtyard gate",
     "footprint": [
       27,
       7
@@ -2299,7 +2300,7 @@
     ],
     "stairs": {
       "ground": [
-        34,
+        32,
         2
       ],
       "cellar": [

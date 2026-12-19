@@ -163,10 +163,17 @@ def trial(ctx, entry, pmap, compound, designs, wingmap):
                          _stamp_side(compound, part, gate),
                          entrance=entry["entrance"] if is_gate else None,
                          by_id=by_id, wing=wingmap.get(part.building))
-        if is_gate and entry.get("basement"):
+        if entry.get("basement") and ew["part"] == cellar_part(entry):
             make, _cells = cellar(ctx, bl.design, entry["basement"], (0, 0),
                                   by_id, bl.stamp_names)
             make(Rect(0, 0, 1, 1), "trial")
+
+
+def cellar_part(entry):
+    """The entry part the basement lies under: its ``part``, or the
+    entrance's part for an entry frozen before the basement named one."""
+    base = entry.get("basement") or {}
+    return base.get("part") or entry["entrance"]["part"]
 
 
 def gate_part(entry, pmap, compound):
@@ -439,7 +446,8 @@ def cellar(ctx, design, basement, origin, by_id=None, names=None):
     ``make(plane_rect)`` gives the cellar's BuildingLayout on its plane and
     ``cells`` holds the stair cells the entry built — ``ground`` and the
     optional ``hatch`` in world cells, ``cellar`` and ``hatch_cellar`` in
-    the plane's own frame."""
+    the plane's own frame — and ``under``, the world cell over the plane's
+    top-left cell (the entry's ``at``)."""
     from .assembler import _Assembly, _furnish_assembly, _building_layout
     from . import fixed_rooms
     if by_id is None:
@@ -452,6 +460,11 @@ def cellar(ctx, design, basement, origin, by_id=None, names=None):
     st = basement["stairs"]
     cells = {"ground": (origin[0] + st["ground"][0], origin[1] + st["ground"][1]),
              "cellar": tuple(st["cellar"]), "entry": basement.get("entry", "stair")}
+    # where the plane lies under the building: the ground cell over its
+    # top-left cell, so the floors extension keeps each stair's two ends on
+    # one cell as frozen
+    if basement.get("at") is not None:
+        cells["under"] = (origin[0] + basement["at"][0], origin[1] + basement["at"][1])
     if basement.get("bulkhead"):
         bk = basement["bulkhead"]
         cells["hatch"] = (origin[0] + bk["cell"][0], origin[1] + bk["cell"][1])

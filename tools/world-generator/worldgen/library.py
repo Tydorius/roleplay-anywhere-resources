@@ -1748,6 +1748,13 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             if not _int_cell(cellar) or (bfp is not None and not _inside(cellar, bfp)):
                 err(f"{bw}: bulkhead cellar {cellar!r} is not a cell inside "
                     f"the basement")
+        # the stairs against the ground: judged only on a basement placed
+        # inside the footprint — anything else is already reported
+        placed = _int_cell(at) and bfp is not None and fp is not None \
+            and 0 <= at[0] and 0 <= at[1] \
+            and at[0] + bfp[0] <= fp[0] and at[1] + bfp[1] <= fp[1]
+        _check_cellar_stairs(base, bfp, at if placed else None, parts,
+                             wing_rects, by_name, bw, err)
 
     # sleeps: what the stamp advertises to cover residents — every placed
     # room whose record is a sleep family, inline records and the basement's
@@ -1770,6 +1777,61 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         err(f"{where}: sleeps {b.get('sleeps')} is not the placed bedrooms' {total}")
 
 
+def _check_cellar_stairs(base, bfp, at, parts, wing_rects, by_name, bw, err):
+    """The basement's place under its part and its stairs' two ends: ``part``
+    names the wing the cellar lies under, a cellar stair stands on a cellar
+    room's floor, right under its ground stair (the ground cell less ``at``),
+    and a bulkhead lands inside the cellar — right under its hatch when the
+    hatch stands over the basement's footprint, on a cellar floor beside
+    it when the hatch stands past it (the stair runs in under the wall)."""
+    part = base.get("part")
+    rect = None
+    if part is None:
+        err(f"{bw}: part is required — the wing the cellar lies under")
+    elif part not in parts:
+        err(f"{bw}: part {part!r} names none of the entry's wings")
+    else:
+        rect = wing_rects[parts.index(part)]
+    stairs = base.get("stairs") if isinstance(base.get("stairs"), dict) else {}
+    ground, cell = stairs.get("ground"), stairs.get("cellar")
+    bh = base.get("bulkhead") if isinstance(base.get("bulkhead"), dict) else {}
+    floors = [r for r, _rec in by_name.values() if r is not None]
+    ends = [("stairs.cellar", cell)]
+    if bh:
+        ends.append(("bulkhead cellar", bh.get("cellar")))
+    for label, c in ends:
+        if _int_cell(c) and bfp is not None and _inside(c, bfp) and floors \
+                and not any(_in_rect(r, c) for r in floors):
+            err(f"{bw}: {label} {c} is on no cellar room's floor")
+    if bh and _int_cell(cell) and cell == bh.get("cellar"):
+        err(f"{bw}: the bulkhead lands on stairs.cellar {cell}: each stair "
+            f"has a cell of its own")
+    if not _int_cell(at):
+        return
+    if base.get("entry") == "stair" and _int_cell(ground):
+        if rect is not None and not _in_rect(rect, ground):
+            err(f"{bw}: stairs.ground {ground} is outside part {part!r}'s "
+                f"rect {list(rect)}")
+        if _int_cell(cell) and [ground[0] - at[0], ground[1] - at[1]] != list(cell):
+            err(f"{bw}: stairs.cellar {cell} is not under stairs.ground "
+                f"{ground} (at {at} puts "
+                f"{[ground[0] - at[0], ground[1] - at[1]]} under it): a "
+                f"stair's two ends stand on one cell")
+    landings = []
+    if base.get("entry") == "bulkhead":
+        landings.append(("stairs", ground, cell))
+    if bh:
+        landings.append(("bulkhead", bh.get("cell"), bh.get("cellar")))
+    for label, hatch, land in landings:
+        if not (_int_cell(hatch) and _int_cell(land)) or bfp is None:
+            continue
+        under = [hatch[0] - at[0], hatch[1] - at[1]]
+        if _inside(under, bfp) and list(land) != under:
+            err(f"{bw}: the {label} cell {hatch} stands over cellar cell "
+                f"{under}, but its stair lands at {land}: a bulkhead lands "
+                f"right under its hatch")
+
+
 def check_built(lib, err, warn, rooms=None, groups=None):
     """Every built entry (design 14): a whole building frozen as data — room
     references with their placements, inline records for the rooms the build
@@ -1778,8 +1840,11 @@ def check_built(lib, err, warn, rooms=None, groups=None):
     building's own frame — and bl-04's geometry: a stair's two ends stand on
     one cell, storey over storey; a door on an inline room stands on one of
     its record's own ``doors`` offsets; the basement stands under the
-    building (the foundation rule); the entry stands in its own band's file.
-    Reachability is still left to the build gate. A retired entry still checks — its id
+    building (the foundation rule); the entry stands in its own band's file;
+    and the cellar's stairs: the basement names the ``part`` it lies under,
+    each cellar stair stands right under its ground stair, and a bulkhead
+    lands inside the cellar (right under its hatch when the hatch stands
+    over it). Reachability is still left to the build gate. A retired entry still checks — its id
     is never reused, but the data must stay valid. ``rooms`` is the fixed
     rooms list and ``groups`` the groups table (``fixed_rooms.load()`` and
     ``room_groups.load()`` when left out); with no built entries there is

@@ -383,37 +383,44 @@ def entry(world, recipe, band, wealth, seed, lib):
             entrance = {"part": name, "room": bl.design.entrance_room,
                         "cell": [bl.entrance_door[0] - O.x,
                                  bl.entrance_door[1] - O.y]}
-            for f in (c for c in world.floors
-                      if c.building == name and c.storey == 0):
-                if f.main_is_bulkhead:
-                    # a bulkhead-only cellar's plane is sized to the part's
-                    # lot, which may start elsewhere than the part: the entry
-                    # cannot place it yet, so nothing of the build is frozen
-                    problems.append(f"part {name} storey 0: a bulkhead-only "
-                                    "cellar's plane is not yet carried by "
-                                    "the entry")
-                    continue
-                lay = f.layout
-                cframe = (f.rect.x, f.rect.y)
-                # the cellar's rooms and doors sit in the basement's own frame
-                cellar = _storey_entry(
-                    lay.rooms, lay.door_pairs, cframe, (0, 0),
-                    {r.name: r.use for r in lay.design.rooms}, by_id,
-                    problems, f"part {name} storey 0")
-                below, down = f.stair_below_up[1], f.stair_down[1]
-                basement = {
-                    "entry": "bulkhead" if f.main_is_bulkhead else "stair",
-                    "footprint": [f.rect.w, f.rect.h], "at": list(off),
-                    "rooms": cellar["rooms"], "doors": cellar["doors"],
-                    "stairs": {"ground": [below[0] - O.x, below[1] - O.y],
-                               "cellar": [down[0] - f.rect.x,
-                                          down[1] - f.rect.y]},
-                }
-                if f.hatch:
-                    basement["bulkhead"] = {
-                        "cell": [f.hatch[1][0] - O.x, f.hatch[1][1] - O.y],
-                        "cellar": [f.out_up[1][0] - f.rect.x,
-                                   f.out_up[1][1] - f.rect.y]}
+        # the cellar, under whichever part holds its stair room
+        for f in (c for c in world.floors
+                  if c.building == name and c.storey == 0):
+            if f.main_is_bulkhead:
+                # a bulkhead-only cellar's plane is sized to the part's
+                # lot, which may start elsewhere than the part: the entry
+                # cannot place it yet, so nothing of the build is frozen
+                problems.append(f"part {name} storey 0: a bulkhead-only "
+                                "cellar's plane is not yet carried by "
+                                "the entry")
+                continue
+            lay = f.layout
+            cframe = (f.rect.x, f.rect.y)
+            # the cellar's rooms and doors sit in the basement's own frame
+            cellar = _storey_entry(
+                lay.rooms, lay.door_pairs, cframe, (0, 0),
+                {r.name: r.use for r in lay.design.rooms}, by_id,
+                problems, f"part {name} storey 0")
+            below, down = f.stair_below_up[1], f.stair_down[1]
+            # where the plane lies under the building: the ground cell
+            # over its top-left cell, as the floors extension placed it
+            ux, uy = f.under if f.under is not None else (bl.rect.x, bl.rect.y)
+            basement = {
+                "entry": "bulkhead" if f.main_is_bulkhead else "stair",
+                "part": name,
+                "footprint": [f.rect.w, f.rect.h], "at": [ux - O.x, uy - O.y],
+                "rooms": cellar["rooms"], "doors": cellar["doors"],
+                "stairs": {"ground": [below[0] - O.x, below[1] - O.y],
+                           "cellar": [down[0] - f.rect.x,
+                                      down[1] - f.rect.y]},
+            }
+            if f.out_down is not None:
+                # a second, outside entry: the hatch (or, in a band with
+                # none, the bare stair) in the yard or courtyard
+                basement["bulkhead"] = {
+                    "cell": [f.out_down[1][0] - O.x, f.out_down[1][1] - O.y],
+                    "cellar": [f.out_up[1][0] - f.rect.x,
+                               f.out_up[1][1] - f.rect.y]}
     if problems:
         return None, problems
     # sleeps: every placed room whose record is a sleep family, the cellar's
