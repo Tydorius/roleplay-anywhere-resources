@@ -49,6 +49,23 @@
       "wealth": "building"
     },
     {
+      "id": "station.support",
+      "purpose": "common_rooms",
+      "kinds": ["crew support", "galley", "medbay", "station support"],
+      "bands": ["scifi"],
+      "storeys": 1,
+      "entry": "south",
+      "rooms": [
+        {"name": "Galley",  "purpose": "galley",   "share": "medium"},
+        {"name": "Hygiene", "purpose": "washroom", "share": "small"},
+        {"name": "Medbay",  "purpose": "medbay",   "share": "small"}
+      ],
+      "connections": [["Galley", "Hygiene"], ["Galley", "Medbay"]],
+      "entrance": {"room": "Galley"},
+      "sleeps": "none",
+      "wealth": "building"
+    },
+    {
       "id": "agri.dome",
       "purpose": "workshop",
       "kinds": ["agri-dome", "farm module", "hydroponics bay", "vertical farm", "grow deck"],

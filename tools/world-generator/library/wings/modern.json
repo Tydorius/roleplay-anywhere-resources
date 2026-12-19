@@ -25,8 +25,8 @@
       "storeys": 1,
       "entry": "south",
       "rooms": [
-        {"name": "Consultation room", "purpose": "surgery", "share": "small"},
-        {"name": "Treatment room",    "purpose": "surgery", "share": "small"}
+        {"name": "Consultation room", "purpose": "consulting", "share": "small"},
+        {"name": "Treatment room",    "purpose": "treatment",  "share": "small"}
       ],
       "connections": [["Consultation room", "Treatment room"]],
       "entrance": {"room": "Consultation room"},
@@ -42,9 +42,10 @@
       "entry": "north",
       "rooms": [
         {"name": "Staff room", "purpose": "lounge",   "share": "small"},
-        {"name": "Stores",     "purpose": "storage",  "share": "small"}
+        {"name": "Stores",     "purpose": "storage",  "share": "small"},
+        {"name": "WC",         "purpose": "water_closet", "share": "small"}
       ],
-      "connections": [["Staff room", "Stores"]],
+      "connections": [["Staff room", "Stores"], ["Staff room", "WC"]],
       "entrance": {"room": "Staff room"},
       "sleeps": "none"
     },
@@ -82,6 +83,22 @@
       ],
       "connections": [["Machine shed", "Granary"], ["Machine shed", "Milking parlour"]],
       "entrance": {"room": "Machine shed"},
+      "sleeps": "none"
+    },
+    {
+      "id": "ranch.barn",
+      "purpose": "stables",
+      "kinds": ["livestock barn", "cattle barn", "cow barn", "calving barn"],
+      "bands": ["modern"],
+      "storeys": 1,
+      "entry": "east",
+      "rooms": [
+        {"name": "Livestock barn", "purpose": "livestock_barn", "share": "large"},
+        {"name": "Feed store",     "purpose": "feed_store",     "share": "small"},
+        {"name": "Calving pen",    "purpose": "calving_pen",    "share": "small"}
+      ],
+      "connections": [["Livestock barn", "Feed store"], ["Livestock barn", "Calving pen"]],
+      "entrance": {"room": "Livestock barn"},
       "sleeps": "none"
     }
   ]

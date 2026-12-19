@@ -449,13 +449,19 @@ def _check_purposes(lib, err, warn):
             continue
         if p != "*" and p not in vocab_purposes:
             err(f"purposes: unknown purpose {p!r}")
+        if "furnishOwn" in (entry or {}) and not isinstance(entry["furnishOwn"], bool):
+            err(f"purposes.{p}: furnishOwn must be true or false")
         for role, cs in ((entry or {}).get("roles") or {}).items():
             if role not in roles:
                 err(f"purposes.{p}: unknown role {role!r}")
             if not isinstance(cs, list) or not cs:
                 err(f"purposes.{p}.{role}: needs a list of categories")
                 continue
+            if all(isinstance(c, str) and c.startswith("!") for c in cs):
+                err(f"purposes.{p}.{role}: needs a category, not only exclusions")
             for c in cs:
+                if c.startswith("!"):
+                    c = c[1:]
                 if "." in c:
                     if not any(binding_matches(c, o) for o in lib.objects.values()):
                         err(f"purposes.{p}.{role}: no object id matches {c!r}")
@@ -1846,11 +1852,22 @@ def check(lib, sources_path=SOURCES_PATH):
 
 def binding_matches(entry, obj):
     """A purpose binding entry names a category ("rack") or an object id or
-    id prefix ("rack.weapon"), which picks out pieces a category lumps together."""
+    id prefix ("rack.weapon"), which picks out pieces a category lumps together.
+    An entry starting with "!" excludes instead and matches nothing here (see
+    ``binding_excluded``)."""
+    if entry.startswith("!"):
+        return False
     if "." in entry:
         oid = obj.get("id") or ""
         return oid == entry or oid.startswith(entry + ".")
     return obj.get("category") == entry
+
+
+def binding_excluded(entries, obj):
+    """Whether a binding list keeps ``obj`` out: an entry "!<category or id>"
+    removes what it names from every other entry of the list, so a threshing
+    barn's ["feed", "!feed.stall"] takes troughs and hay but never a stall."""
+    return any(e.startswith("!") and binding_matches(e[1:], obj) for e in entries)
 
 
 def candidates(lib, purpose, role, size, band, tier):
@@ -1862,7 +1879,7 @@ def candidates(lib, purpose, role, size, band, tier):
     out = []
     for cat in entry:
         for o in lib.objects.values():
-            if not binding_matches(cat, o):
+            if not binding_matches(cat, o) or binding_excluded(entry, o):
                 continue
             if o.get("bands") != ["*"] and band not in (o.get("bands") or []):
                 continue

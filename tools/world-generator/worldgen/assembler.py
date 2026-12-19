@@ -623,12 +623,26 @@ def _composed_sleeps_ok(room, singles, couples):
     return couple_beds >= couples and cap >= singles + 2 * couples
 
 
+def _bind_purpose(ctx, family, use):
+    """The purpose a room's pieces bind under: the family's own purpose (a
+    mill's workshop floor binds its workbench under workshop, not mill),
+    unless the room's purpose belongs to that family and opts in with
+    ``"furnishOwn": true`` in purposes.json — a consulting room takes its
+    examination couch and a treatment room its treatment table and trolley,
+    though both are clinic rooms. Roles the purpose leaves unbound still
+    fall back to ``*``. None when neither names a purpose."""
+    lib = ctx.lib
+    if use and (lib.purposes.get(use) or {}).get("furnishOwn") \
+            and lib.family_of(use) == family:
+        return use
+    return library_rooms.purpose_for_family(lib, family) or use
+
+
 def _furnishable(ctx, spec, room, tier):
     """Whether every required piece of a variant picks an object at this
     band and tier: a variant that cannot be furnished must not enter a
     placement — the building would only fall back after placing it."""
-    purpose = library_rooms.purpose_for_family(ctx.lib, room.get("family")) \
-        or spec.use or "storage"
+    purpose = _bind_purpose(ctx, room.get("family"), spec.use) or "storage"
     rng = random.Random(0)
     for piece in room.get("pieces") or []:
         if piece.get("optional"):
@@ -3026,7 +3040,7 @@ def _pick_for(ctx, purpose, piece, tier, rng, ids=None):
     the registry's adopted ones when the plan carries library templates) come
     first: a piece that can hold one takes it, so the plan's containers —
     and the pools their lines bound — stay in play."""
-    from .library import binding_matches
+    from .library import binding_excluded, binding_matches
     lib = ctx.lib
     role = piece.get("role")
     size = list(piece.get("size") or [1, 1])
@@ -3095,6 +3109,7 @@ def _pick_for(ctx, purpose, piece, tier, rng, ids=None):
             for cat in cats:
                 objs = [o for o in sorted(lib.objects.values(), key=lambda o: o["id"])
                         if binding_matches(cat, o)
+                        and not binding_excluded(cats, o)
                         and (o["bands"] == ["*"] or ctx.band in o["bands"])
                         and t in o["wealth"]
                         and library_rooms.sleeps_right(role, o)
@@ -3135,9 +3150,9 @@ def _furnish_assembly(ctx, design, asm, tier, cond):
                 or "storage"
         # the room's pieces come from its family's own recipes, so their
         # roles bind under the family's purpose (a mill's workshop floor
-        # binds its workbench under workshop, not mill)
-        pick_purpose = library_rooms.purpose_for_family(ctx.lib, p.room.get("family")) \
-            or use
+        # binds its workbench under workshop, not mill) unless the room's
+        # purpose opts in to its own bindings
+        pick_purpose = _bind_purpose(ctx, p.room.get("family"), use) or use
         layout = RoomLayout()
         for piece in p.room.get("pieces") or []:
             rng = random.Random(f"{ctx.world_seed}|assembler|{design.name}|"

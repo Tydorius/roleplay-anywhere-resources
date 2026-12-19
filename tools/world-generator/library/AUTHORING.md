@@ -543,6 +543,18 @@ family's layouts use, directly or through `*`. A binding may also name object id
 brazier, woodstove) while `hearth` is the fireplace people gather around, bound by id so the
 outdoor fire pits stay out.
 
+- **Exclusions:** an entry starting with `!` (`"!feed.stall"`) names a category or object id that
+  the rest of the list never picks. A threshing barn's `["feed", "!feed.stall"]` takes troughs
+  and hay but never a stall: stalls stand only in livestock barns (and stables). A list needs at
+  least one entry that is not an exclusion.
+- **Whose bindings furnish a room:** the room assembler binds a room's pieces under its
+  **family's** purpose (a mill's workshop floor binds its workbench under `workshop`), so a
+  purpose's own bindings are ignored there. A purpose that should furnish its rooms itself sets
+  `"furnishOwn": true` beside `roles`: a consulting room then takes its examination couch and a
+  treatment room its treatment table and trolley, though both are `clinic` rooms. Roles it leaves
+  unbound still fall back to `*`, never to the family's purpose, so copy any family bindings it
+  still needs.
+
 ## Suites: `suites/<band>.json`
 
 ```json
