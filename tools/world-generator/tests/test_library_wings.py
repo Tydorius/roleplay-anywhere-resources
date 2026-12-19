@@ -308,15 +308,15 @@ class TestWingDesignRoomNames(unittest.TestCase):
             "connections": [["Hall", "Bedchamber"], ["Hall", "Guest Room"]],
             "entrance": {"room": "Hall"}, "sleeps": "residents"})
         # the P1 building names its bedroom "Hall": the reconciliation moves
-        # the wing's ground-floor guest room onto that name, which the
-        # ground's own Hall already holds
+        # the wing's bedroom (its own purpose before the guest room's family,
+        # names-regen) onto that name, which the ground's own Hall holds
         b = BuildingDesign(name="P1 House", rooms=[
             RoomSpec(name="Hall", share="small", purpose="", use="bedroom")])
         d = LP.wing_design(self.lib, wing, "Test Wing", b, "medieval", 2)
         # the keeper rule keeps the guest room by the door; the renamed room
-        # takes the first free suffix, never the ground's own Hall
-        self.assertEqual([r.name for r in d.rooms], ["Hall", "Hall 2"])
-        self.assertEqual([r.name for r in d.upper[0].rooms], ["Bedchamber"])
+        # upstairs takes the first free suffix, never the ground's own Hall
+        self.assertEqual([r.name for r in d.rooms], ["Hall", "Guest Room"])
+        self.assertEqual([r.name for r in d.upper[0].rooms], ["Hall 2"])
         self.assertEqual(d.entrance_room, "Hall")
 
 
