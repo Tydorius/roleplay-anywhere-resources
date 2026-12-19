@@ -1675,13 +1675,24 @@ def _reached_rooms(placed, pairs, entry):
     return {p for p in placed if id(p) in seen}
 
 
-def _free_name(asm, base):
-    names = {p.name for p in asm.rooms} | {r.name for r in asm.design.rooms}
+def _free_name(asm, base, also=()):
+    names = {p.name for p in asm.rooms} | {r.name for r in asm.design.rooms} | \
+        {p.name for p in also}
     name, k = base, 2
     while name in names:
         name = f"{base} {k}"
         k += 1
     return name
+
+
+def _keep_unique(sasm, placed, room):
+    """A storey's slot filler named apart from the rooms already placed on
+    it: they join ``sasm.rooms`` only once the storey is slotted, so two
+    closets of one storey would otherwise both be "Closet"."""
+    if room.synthetic and any(p.name == room.name for p in placed):
+        base = room.name.rstrip("0123456789").rstrip() or room.name
+        room.name = _free_name(sasm, base, placed)
+    return room
 
 
 # ------------------------------------------------------------------ closing
@@ -2407,7 +2418,7 @@ def _size_first_band(ctx, design, sasm, placed, pools, spec_list, band,
                                               slots[j], facing, horizontal,
                                               tier, rng, storey,
                                               target=widths[j] - 2)
-                placed.append(room)
+                placed.append(_keep_unique(sasm, placed, room))
                 if pool:
                     pools[room.name] = pool
                 sasm.pairs.append(seam)
@@ -2844,14 +2855,14 @@ def _lay_split(ctx, design, rooms, rect, anchor, tier, cond, storey,
         for slot, spec in zip(by_area, sorted(spec_list, key=_share_key)):
             room, pool, seam = _fill_slot(ctx, design, sasm, spec, slot, facing,
                                           horizontal, tier, rng, storey)
-            placed.append(room)
+            placed.append(_keep_unique(sasm, placed, room))
             if pool:
                 pools[room.name] = pool
             sasm.pairs.append(seam)
         for slot in by_area[len(spec_list):]:       # the band's empty slots
             room, _pool, seam = _fill_slot(ctx, design, sasm, None, slot, facing,
                                            horizontal, tier, rng, storey)
-            placed.append(room)
+            placed.append(_keep_unique(sasm, placed, room))
             sasm.pairs.append(seam)
     sasm.rooms.extend(placed[1:])       # the corridor is already in
 

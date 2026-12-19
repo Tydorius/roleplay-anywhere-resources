@@ -1007,7 +1007,7 @@ class TestRealEntryRules(unittest.TestCase):
         e = self.broken(INN, m)
         self.assertEqual(e, ["built inn.courtyard.medieval.modest.village.s1: sleeps "
                              "{'singles': 0, 'couples': 0} is not the placed "
-                             "bedrooms' {'singles': 4, 'couples': 1}"])
+                             "bedrooms' {'singles': 5, 'couples': 1}"])
 
     # ---- corridors (bl-02b-3): a spine's corridor, its rect, wall and doors
 
@@ -1114,7 +1114,7 @@ class TestRealEntryRules(unittest.TestCase):
             b["wings"][2]["storeys"][0]["stairs"]["up"] = [51, 18]
         e = self.broken(INN, m)
         self.assertIn(f"{self.SLEEP}: stairs.up [51, 18] is outside the "
-                      "wing's rect [0, 13, 13, 10]", e)
+                      "wing's rect [0, 11, 13, 15]", e)
 
     def test_a_stair_on_open_ground(self):
         """inside the wing's rect, on no room's floor"""
@@ -1131,9 +1131,9 @@ class TestRealEntryRules(unittest.TestCase):
             st = b["wings"][2]["storeys"][0]
             st["stairs"]["up"] = list(st["doors"][0]["cells"][0])
         e = self.broken(INN, m)
-        self.assertIn(f"{self.SLEEP}: stairs.up [6, 16] is a cell a door "
+        self.assertIn(f"{self.SLEEP}: stairs.up [6, 19] is a cell a door "
                       "opens", e)
-        self.assertNotIn(f"{self.SLEEP}: stairs.up [6, 16] is on no room's "
+        self.assertNotIn(f"{self.SLEEP}: stairs.up [6, 19] is on no room's "
                          "floor", e)
 
     def test_stairs_that_are_no_object(self):
@@ -1255,7 +1255,7 @@ class TestWrongShapes(unittest.TestCase):
                     except Exception as exc:
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
-        self.assertEqual(n, 698, "349 strings, each replaced twice")
+        self.assertEqual(n, 748, "374 strings, each replaced twice")
 
     def test_a_use_that_is_not_a_string(self):
         for bad in ([], {}):
@@ -1378,8 +1378,9 @@ class TestWrongShapes(unittest.TestCase):
                     except Exception as exc:
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
-        # bl-04: the re-frozen inn carries one more door offset (its Loft's)
-        self.assertEqual(n, 10680, "1,780 nodes, each replaced six times")
+        # bl-04: the re-frozen inn carries one more door offset (its Loft's);
+        # report 015: the modest inn's extra guest chamber and its fillers
+        self.assertEqual(n, 11682, "1,947 nodes, each replaced six times")
 
     def test_a_list_that_is_no_list(self):
         """before checker-03, a number or a boolean in one of these places
@@ -1401,19 +1402,21 @@ class TestWrongShapes(unittest.TestCase):
     def test_a_sleeps_that_was_reported_is_counted_as_none(self):
         """a record's sleeps are refused where its room stands; the sum at
         the entry's end read them anyway, and raised"""
-        chamber = ("wings", 2, "storeys", 1, "rooms", 2)
-        where = f"{self.PRE} wing sleeping.inn part sleeping.inn storey 1"
+        # report 015: the re-frozen modest inn's upstairs holds no inline
+        # bedroom, so the stables loft (two singles) stands in for one
+        chamber = ("wings", 1, "storeys", 1, "rooms", 0)
+        where = f"{self.PRE} wing stables.loft part stables.loft storey 1"
         e = self.broken(chamber + ("inline", "sleeps"), True)
-        self.assertIn(f"{where} room 'Guest chamber': sleeps must be an "
+        self.assertIn(f"{where} room 'Loft': sleeps must be an "
                       "object, not True", e)
-        self.assertIn(f"{self.PRE}: sleeps {{'singles': 4, 'couples': 1}} is "
+        self.assertIn(f"{self.PRE}: sleeps {{'singles': 5, 'couples': 1}} is "
                       "not the placed bedrooms' {'singles': 3, 'couples': 1}",
                       e)
         e = self.broken(chamber + ("inline", "sleeps"),
                         {"singles": "x", "couples": 1})
-        self.assertIn(f"{where} room 'Guest chamber': sleeps.singles must be "
+        self.assertIn(f"{where} room 'Loft': sleeps.singles must be "
                       "an int >= 0, not 'x'", e)
-        self.assertIn(f"{self.PRE}: sleeps {{'singles': 4, 'couples': 1}} is "
+        self.assertIn(f"{self.PRE}: sleeps {{'singles': 5, 'couples': 1}} is "
                       "not the placed bedrooms' {'singles': 3, 'couples': 2}",
                       e)
 

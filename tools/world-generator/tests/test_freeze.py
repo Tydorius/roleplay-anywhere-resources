@@ -499,8 +499,8 @@ class TestWrite(unittest.TestCase):
             f"built {bad['id']} wing sleeping.inn part sleeping.inn storey 0 "
             "room " + chamber + ": room 'no.such.room' is not in the room "
             "library",
-            f"built {bad['id']}: sleeps {{'singles': 4, 'couples': 1}} is not "
-            "the placed bedrooms' {'singles': 4, 'couples': 0}"])
+            f"built {bad['id']}: sleeps {{'singles': 5, 'couples': 1}} is not "
+            "the placed bedrooms' {'singles': 5, 'couples': 0}"])
         self.assertEqual(self.bytes(folder, "medieval.json"), before)
 
     def test_a_bad_staged_entry_is_reported_though_nothing_new_is_its_band(
