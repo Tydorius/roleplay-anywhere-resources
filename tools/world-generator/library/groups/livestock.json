@@ -1,6 +1,192 @@
 {
-  "_readme": "Livestock barns (hand-made): rows of stalls off a feed alley, and loose pens for calving or sick stock. Stalls stand here and nowhere else on a farm: threshing and machine barns exclude them in purposes.json.",
   "groups": [
+    {
+      "id": "animal.stall.animal.storage.hay.work.tool",
+      "family": "livestock",
+      "wall": "back",
+      "use": [],
+      "pieces": [
+        {
+          "role": "animal.stall",
+          "size": [
+            1,
+            2
+          ],
+          "at": [
+            2,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "animal",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "storage.hay",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            1,
+            1
+          ]
+        },
+        {
+          "role": "work.tool",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            3,
+            0
+          ],
+          "back": "north"
+        }
+      ]
+    },
+    {
+      "id": "animal.stall.animal.storage.hay.work.tool.opt",
+      "family": "livestock",
+      "wall": "back",
+      "use": [],
+      "pieces": [
+        {
+          "role": "animal.stall",
+          "size": [
+            1,
+            2
+          ],
+          "at": [
+            2,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "animal",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "storage.hay",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            1,
+            1
+          ]
+        },
+        {
+          "role": "work.tool",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            3,
+            0
+          ],
+          "back": "north",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "animal.stall.animal",
+      "family": "livestock",
+      "wall": "back",
+      "use": [],
+      "pieces": [
+        {
+          "role": "animal.stall",
+          "size": [
+            1,
+            2
+          ],
+          "at": [
+            2,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "animal",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        }
+      ]
+    },
+    {
+      "id": "animal.pen.animal.storage.hay.opt",
+      "family": "livestock",
+      "wall": "back",
+      "use": [],
+      "pieces": [
+        {
+          "role": "animal.pen",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            2,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "animal",
+          "size": [
+            2,
+            1
+          ],
+          "at": [
+            0,
+            0
+          ],
+          "back": "north"
+        },
+        {
+          "role": "storage.hay",
+          "size": [
+            1,
+            1
+          ],
+          "at": [
+            4,
+            0
+          ],
+          "optional": true
+        }
+      ]
+    },
     {
       "id": "livestock.stall.row3",
       "family": "livestock",
@@ -222,6 +408,74 @@
   ],
   "recipes": [
     {
+      "layout": "livestock.large.a",
+      "family": "livestock",
+      "sizeBands": [
+        "large"
+      ],
+      "source": "hand",
+      "groups": [
+        {
+          "group": "livestock.stall.row3",
+          "kind": "anchor"
+        },
+        {
+          "group": "livestock.stall.row3",
+          "kind": "repeatable"
+        },
+        {
+          "group": "livestock.trough",
+          "kind": "required"
+        },
+        {
+          "group": "livestock.hay",
+          "kind": "required"
+        },
+        {
+          "group": "livestock.tools",
+          "kind": "optional"
+        },
+        {
+          "group": "livestock.muck",
+          "kind": "optional"
+        }
+      ]
+    },
+    {
+      "layout": "livestock.medium.a",
+      "family": "livestock",
+      "sizeBands": [
+        "medium"
+      ],
+      "source": "hand",
+      "groups": [
+        {
+          "group": "livestock.stall.row3",
+          "kind": "anchor"
+        },
+        {
+          "group": "livestock.stall.row3",
+          "kind": "repeatable"
+        },
+        {
+          "group": "livestock.trough",
+          "kind": "required"
+        },
+        {
+          "group": "livestock.hay",
+          "kind": "required"
+        },
+        {
+          "group": "livestock.tools",
+          "kind": "optional"
+        },
+        {
+          "group": "livestock.muck",
+          "kind": "optional"
+        }
+      ]
+    },
+    {
       "layout": "livestock.small.a",
       "family": "livestock",
       "sizeBands": [
@@ -266,74 +520,6 @@
         },
         {
           "group": "livestock.hay",
-          "kind": "optional"
-        },
-        {
-          "group": "livestock.muck",
-          "kind": "optional"
-        }
-      ]
-    },
-    {
-      "layout": "livestock.medium.a",
-      "family": "livestock",
-      "sizeBands": [
-        "medium"
-      ],
-      "source": "hand",
-      "groups": [
-        {
-          "group": "livestock.stall.row3",
-          "kind": "anchor"
-        },
-        {
-          "group": "livestock.stall.row3",
-          "kind": "repeatable"
-        },
-        {
-          "group": "livestock.trough",
-          "kind": "required"
-        },
-        {
-          "group": "livestock.hay",
-          "kind": "required"
-        },
-        {
-          "group": "livestock.tools",
-          "kind": "optional"
-        },
-        {
-          "group": "livestock.muck",
-          "kind": "optional"
-        }
-      ]
-    },
-    {
-      "layout": "livestock.large.a",
-      "family": "livestock",
-      "sizeBands": [
-        "large"
-      ],
-      "source": "hand",
-      "groups": [
-        {
-          "group": "livestock.stall.row3",
-          "kind": "anchor"
-        },
-        {
-          "group": "livestock.stall.row3",
-          "kind": "repeatable"
-        },
-        {
-          "group": "livestock.trough",
-          "kind": "required"
-        },
-        {
-          "group": "livestock.hay",
-          "kind": "required"
-        },
-        {
-          "group": "livestock.tools",
           "kind": "optional"
         },
         {

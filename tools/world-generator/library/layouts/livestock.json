@@ -8,7 +8,7 @@
       "maxInterior": [6, 4],
       "slots": [
         {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": 2, "back": "wall"},
-        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "wall:side", "back": "wall"}
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"}
       ]
     },
     {
@@ -19,10 +19,10 @@
       "maxInterior": [7, 6],
       "slots": [
         {"id": "pens", "role": "animal.pen", "size": [2, 1], "anchor": "row:far", "count": 2, "back": "wall"},
-        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "wall:side", "back": "wall"}
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:pens", "back": "wall"}
       ],
       "grow": [
-        {"role": "storage.hay", "size": [1, 1], "anchor": "corner"}
+        {"role": "storage.hay", "size": [1, 1], "anchor": "beside:pens"}
       ]
     },
     {
@@ -33,11 +33,11 @@
       "maxInterior": [10, 6],
       "slots": [
         {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": [3, 4], "back": "wall"},
-        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "wall:side", "back": "wall"},
-        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "corner"}
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"},
+        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "beside:stalls"}
       ],
       "grow": [
-        {"role": "work.tool", "size": [1, 1], "anchor": "wall:near", "back": "wall"}
+        {"role": "work.tool", "size": [1, 1], "anchor": "beside:stalls", "back": "wall"}
       ]
     },
     {
@@ -48,10 +48,9 @@
       "maxInterior": [14, 12],
       "slots": [
         {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": [4, 6], "back": "wall"},
-        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "wall:side", "back": "wall"},
-        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "corner", "count": 2},
-        {"id": "tools", "role": "work.tool", "size": [1, 1], "anchor": "wall:near", "back": "wall"},
-        {"id": "muck", "role": "waste", "size": [1, 1], "anchor": "corner", "optional": true}
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"},
+        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "beside:stalls", "count": 2},
+        {"id": "tools", "role": "work.tool", "size": [1, 1], "anchor": "beside:stalls", "back": "wall"}
       ]
     }
   ]
