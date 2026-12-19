@@ -1790,7 +1790,8 @@
   "livestock_barn": {
     "roles": {
       "animal.stall": [
-        "feed.stall"
+        "feed.stall",
+        "crate"
       ],
       "animal": [
         "feed.trough",
@@ -1802,7 +1803,8 @@
         "feed.hay_bale",
         "feed.loft_stack",
         "feed.rick",
-        "feed.hay_rack"
+        "feed.hay_rack",
+        "crate"
       ],
       "storage.bulk": [
         "sack",
@@ -1817,13 +1819,18 @@
       "waste": [
         "muck",
         "bin"
+      ],
+      "animal.pen": [
+        "pen",
+        "crate"
       ]
     }
   },
   "calving_pen": {
     "roles": {
       "animal.pen": [
-        "pen"
+        "pen",
+        "crate"
       ],
       "animal": [
         "feed.trough",
@@ -1835,7 +1842,8 @@
         "feed.hay_bale",
         "feed.loft_stack",
         "feed.rick",
-        "feed.hay_rack"
+        "feed.hay_rack",
+        "crate"
       ],
       "storage.bulk": [
         "sack",
@@ -1850,6 +1858,11 @@
       "waste": [
         "muck",
         "bin"
+      ],
+      "animal.stall": [
+        "pen",
+        "feed.trough",
+        "crate"
       ]
     }
   },
