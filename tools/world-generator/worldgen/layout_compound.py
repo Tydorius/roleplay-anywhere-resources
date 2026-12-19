@@ -1242,7 +1242,7 @@ def _place_built(zone, compound, rect, templates, furnish, out, rdata, entry,
         b.layout = bl
         b.lot = bl.rect
         b.compound = compound.name
-        if is_gate and entry.get("basement"):
+        if entry.get("basement") and ew["part"] == stamp.cellar_part(entry):
             bl.stamped_cellar = stamp.cellar(ctx, bl.design, entry["basement"], O,
                                              by_id, bl.stamp_names)
         if compound.shape == "enclosure" and part is gate:

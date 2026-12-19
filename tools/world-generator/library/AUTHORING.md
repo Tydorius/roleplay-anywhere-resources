@@ -747,7 +747,7 @@ offline authoring tool.
   "outdoor": [{"name": "Inn yard", "room": "courtyard.large.a.roomy.flush",
                "at": [12, 8], "turn": 0}],
   "basement": {
-    "entry": "stair", "footprint": [12, 8], "at": [17, 6],
+    "entry": "stair", "part": "inn gate", "footprint": [12, 6], "at": [8, 1],
     "rooms": [
       {"name": "Cellar", "room": "cellar.small.a.flush", "use": "cellar",
        "at": [1, 1], "turn": 0, "mirror": false},
@@ -756,8 +756,8 @@ offline authoring tool.
                   "sleeps": {"singles": 0, "couples": 0}, "pieces": []}}
     ],
     "doors": [{"a": "Cellar", "b": "Store", "cells": [[5, 2], [6, 2]]}],
-    "stairs": {"ground": [18, 3], "cellar": [3, 2]},
-    "bulkhead": {"cell": [28, 13], "cellar": [10, 7]}}
+    "stairs": {"ground": [11, 3], "cellar": [3, 2]},
+    "bulkhead": {"cell": [28, 13], "cellar": [9, 4]}}
 }
 ```
 
@@ -816,11 +816,25 @@ offline authoring tool.
   like a storey's, placed in the building's frame by `at`. **It honours the foundation**
   (design 8.4): every cell of its footprint, placed by `at`, lies under a wing's rect, a
   corridor or one of the building's own outdoor rooms — never under open ground. It may be
-  smaller than the building and need not fill its shape. `stairs.ground` is a cell of
-  the building's frame, `stairs.cellar` of the basement's. A `bulkhead` is a second,
+  smaller than the building and need not fill its shape. **`part`** (required) names the
+  wing the cellar lies under — the part whose ground room holds its stair. `at` is where the
+  cellar's plane lies under the building: the building-frame cell over the basement's own
+  `[0, 0]`. The cellar is its own floor in the game, far from the play area; `at` is where
+  it would stand, so its stairs can be checked against the ground. `stairs.ground` is a cell
+  of the building's frame, `stairs.cellar` of the basement's. A `bulkhead` is a second,
   outside way in — `cell` in the building's frame, clear of every ground-storey wing room,
   and `cellar` in the basement's; it is required with `entry: "bulkhead"` and allowed
   beside `entry: "stair"`.
+- **The cellar stairs line up with the ground.** A cellar stair stands right under its
+  ground stair: with `entry: "stair"`, `stairs.cellar` is `stairs.ground` less `at`, and
+  `stairs.ground` lies inside `part`'s rect. **A bulkhead lands inside the cellar**: its
+  cellar end is a cell of its own on a cellar room's floor, right under the hatch when the
+  hatch stands over the basement's footprint, and on the floor beside it when the hatch
+  stands past it (the stair runs in under the wall — the courtyard inn's delivery hatch).
+  `stairs.cellar` stands on a cellar room's floor too. In the example the stair goes down
+  at `[11, 3]` and lands at `[3, 2]` (`[11, 3]` less `at` `[8, 1]`); the hatch at
+  `[28, 13]` stands past the cellar, so its stair lands on the Store's floor at `[9, 4]`.
+  An entry frozen before `part` was carried needs re-freezing.
 - **`sleeps`** is required: the sum of every placed sleep-family room's own sleeps, the
   basement's included — the number a stamp advertises to cover residents.
 - **`settlement`** is the size of the settlement the entry was built in — `hamlet`,
@@ -839,7 +853,8 @@ offline authoring tool.
 of `library check`) holds the rules: the id scheme, the recipe match, the wing coverage,
 parts and rects, room placements and records, rings and doors, the stairs rules (presence,
 where a stair stands, and its two ends on one cell), an inline record's door offsets against
-the doors placed on its ring, the basement's frame, bulkhead and foundation, the corridor's
+the doors placed on its ring, the basement's frame, part, bulkhead and foundation, its stairs
+under the ground stairs and its bulkhead landing inside it, the corridor's
 rect, wall and doors, the sleeps sum, and the entry's band against its file.
 Reachability from the entrance and sealed storeys are left to the build gate (the freeze
 builds every entry through the builder and the validator before it stages it).

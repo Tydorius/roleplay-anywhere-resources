@@ -1801,12 +1801,13 @@
   ],
   "basement": {
     "entry": "stair",
+    "part": "inn.courtyard gate",
     "footprint": [
       10,
       8
     ],
     "at": [
-      18,
+      30,
       0
     ],
     "rooms": [
@@ -1948,7 +1949,7 @@
         8
       ],
       "cellar": [
-        7,
+        2,
         6
       ]
     }

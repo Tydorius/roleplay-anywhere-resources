@@ -125,6 +125,11 @@ class FloorOut:
         self.out_down = None          # the outside stair (yard/courtyard cell)
         self.out_up = None            # the cellar stair it pairs with
         self.hatch = None             # the hatch above the outside stair
+        # a cellar's place under the ground: the ground (world) cell its
+        # plane's top-left cell lies under. The plane is its own 1.0 floor
+        # far east of the play area; this is where it would stand, so a
+        # stair's two ends can stand on one cell, ground over cellar
+        self.under = None
         self.builder_door = None      # the storey's build-time door cell (see above)
 
 
@@ -608,17 +613,50 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
                                    "no free cell for the stairs on the ground floor; "
                                    "built without its cellar"))
             return
+    # where the plane lies under the ground: inside the part's rect for an
+    # inside stair, inside the lot (the part and the yard it serves) for a
+    # bulkhead-only cellar assembled into it. A stamped cellar names it
+    area = bl.rect
+    lot = getattr(b, "lot", None)
+    if cell is None and lot is not None and (rect.w, rect.h) == (lot.w, lot.h):
+        area = lot
+    under = pin.get("under")
     ccell = None
     if cell is not None:
-        prefer = (layout.rect.x + (cell[0] - bl.rect.x),
-                  layout.rect.y + (cell[1] - bl.rect.y))
         if pin.get("cellar") is not None:
             ccell = (layout.rect.x + pin["cellar"][0], layout.rect.y + pin["cellar"][1])
             if _room_with(layout, ccell) is None:
                 ccell = None
+        if ccell is not None and under is None:
+            under = (cell[0] - (ccell[0] - layout.rect.x),
+                     cell[1] - (ccell[1] - layout.rect.y))
+        if ccell is None and pin.get("ground") is not None and under is not None:
+            ccell = _under(layout, under, cell)
+            if ccell not in _free_stair_cells(world, layout.rooms, relax=True):
+                ccell = None
         if ccell is None:
+            # the cellar stair stands right under the ground stair: shift the
+            # plane under the part (and, failing that, move the ground stair
+            # within its room) until the cell under it is a free cellar floor
+            got = _align_under(world, layout, area, [cell])
+            if got is None and pin.get("ground") is None:
+                # the named room first, any ground room as a last resort
+                got = _align_under(world, layout, area,
+                                   _ranked_cells(world, [g_room], avoid, cell)) \
+                    or _align_under(world, layout, area,
+                                    _ranked_cells(world, bl.rooms, avoid, cell))
+            if got is not None:
+                cell, ccell, under = got
+                g_room = _room_holding(bl, cell)
+        if ccell is None:
+            under = (area.x, area.y)
+            prefer = _under(layout, under, cell)
             ccell = _pick_stair_cell(world, layout.rooms, prefer=prefer) \
                 or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+            if ccell is not None:
+                world.fallbacks.append((f"cellar of {design.name}",
+                                        "no free cellar cell under the ground stair; "
+                                        "the cellar stair stands off it"))
         if ccell is None:
             world.failures.append((f"cellar of {design.name}",
                                    f"no free cell for the stairs in {region_name}; "
@@ -628,17 +666,39 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
     # pair's (a second entry lands beside the stair already there)
     occell = None
     if ocell is not None:
-        prefer = (layout.rect.x + (ocell[0] - bl.rect.x),
-                  layout.rect.y + (ocell[1] - bl.rect.y))
         taken = {ccell} if ccell is not None else set()
         if pin.get("hatch_cellar") is not None:
             occell = (layout.rect.x + pin["hatch_cellar"][0],
                       layout.rect.y + pin["hatch_cellar"][1])
             if _room_with(layout, occell) is None:
                 occell = None
+        if occell is not None and under is None:
+            under = (ocell[0] - (occell[0] - layout.rect.x),
+                     ocell[1] - (occell[1] - layout.rect.y))
+        if occell is None and under is None:
+            # a bulkhead-only cellar: the plane shifts under the lot until
+            # the cell under the hatch is a free cellar floor
+            got = _align_under(world, layout, area, [ocell])
+            if got is not None:
+                _o, occell, under = got
+        if under is None:
+            under = (area.x, area.y)
         if occell is None:
-            occell = _pick_stair_cell(world, layout.rooms, prefer=prefer, avoid=taken) \
-                or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True)
+            # the bulkhead lands inside the cellar: right under the hatch
+            # when the hatch stands over the plane, else on the free floor
+            # nearest the cell under it (the stair runs in under the wall)
+            prefer = _under(layout, under, ocell)
+            free = _free_stair_cells(world, layout.rooms, avoid=taken)
+            if prefer in free:
+                occell = prefer
+            else:
+                if layout.rect.contains_cell(prefer):
+                    world.fallbacks.append((f"cellar of {design.name}",
+                                            "the cell under the bulkhead is no free "
+                                            "cellar floor; its stair lands beside it"))
+                occell = _pick_stair_cell(world, layout.rooms, prefer=prefer, avoid=taken) \
+                    or _pick_stair_cell(world, layout.rooms, prefer=prefer, relax=True,
+                                        avoid=taken)
         if occell is None:
             where = outside[0]
             if base.entry == "bulkhead":
@@ -652,6 +712,7 @@ def _build_cellar(world, plan_data, b, rect, stairs, rng):
 
     regions, objects = [], []
     f = FloorOut(design.name, 0, region_name, design.name, layout.rect, layout)
+    f.under = tuple(under) if under is not None else (area.x, area.y)
     single = len(layout.rooms) == 1 and layout.rooms[0].rect == layout.rect
     f.builder_door = build_time_door(world.templates, layout.rect, layout.rooms,
                                      layout.entrance_side, layout.entrance_door) \
@@ -793,6 +854,50 @@ def _pick_stair_cell(world, rooms, avoid=(), prefer=None, relax=False):
     if prefer is None:
         prefer = (sum(c[0] for c in free) // len(free), sum(c[1] for c in free) // len(free))
     return min(free, key=lambda c: (abs(c[0] - prefer[0]) + abs(c[1] - prefer[1]), c[1], c[0]))
+
+
+def _under(layout, under, cell):
+    """The plane cell under ground ``cell``, the plane's top-left cell
+    lying under ground cell ``under``."""
+    return (layout.rect.x + cell[0] - under[0], layout.rect.y + cell[1] - under[1])
+
+
+def _ranked_cells(world, rooms, avoid, near):
+    """The free stair cells of ``rooms`` (strict, then relaxed), nearest
+    ``near`` first."""
+    out = []
+    for relax in (False, True):
+        cells = _free_stair_cells(world, rooms, avoid, relax) - set(out)
+        out += sorted(cells, key=lambda c: (abs(c[0] - near[0]) + abs(c[1] - near[1]),
+                                            c[1], c[0]))
+    return out
+
+
+def _align_under(world, layout, area, grounds):
+    """``(ground cell, plane cell, under)`` putting a plane stair right under
+    a ground stair, or None. The plane (``layout.rect``'s size) lies under
+    ``area`` and never past it — the foundation rule — at the shift nearest
+    the area's top-left; each ground cell of ``grounds`` is tried in turn,
+    over the plane's strictly free stair cells first, then the relaxed ones."""
+    lw, lh = layout.rect.w, layout.rect.h
+    shifts = sorted(((sx, sy) for sx in range(max(0, area.w - lw) + 1)
+                     for sy in range(max(0, area.h - lh) + 1)),
+                    key=lambda s: (s[0] + s[1], s[1], s[0]))
+    for relax in (False, True):
+        free = _free_stair_cells(world, layout.rooms, relax=relax)
+        if not free:
+            continue
+        seen = set()
+        for g in grounds:
+            if g is None or g in seen:
+                continue
+            seen.add(g)
+            for sx, sy in shifts:
+                under = (area.x + sx, area.y + sy)
+                c = _under(layout, under, g)
+                if c in free:
+                    return g, c, under
+    return None
 
 
 def _room_with(layout, cell):
