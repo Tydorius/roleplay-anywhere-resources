@@ -324,10 +324,15 @@ def _recipe_compound(zone, compound):
         w = ctx.lib.wings.get(e.get("wing"))
         if w is None:
             continue
-        b = by_name.get(part.building) if part is not None else gate_design
+        # a wing no P1 part claimed takes the gate's wealth and household,
+        # never its room names: those belong to the gate's own wing, and a
+        # same-family match would turn the stables' Tack room into the
+        # gate's Pantry (names-regen, report 015 follow-up)
+        own = by_name.get(part.building) if part is not None else None
+        b = own if part is not None else gate_design
         designs[name] = library_plan.wing_design(ctx.lib, w, name, b, ctx.band,
                                                  _wing_own_cap(ctx, zone, w, cap),
-                                                 kind)
+                                                 kind, named_by=own)
         wingmap[name] = w
         sources[name] = by_name.get(part.building) if part is not None else None
     library_plan.split_wing_sleepers(ctx.lib, designs, wingmap, sources, notes,

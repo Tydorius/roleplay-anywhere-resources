@@ -34,6 +34,11 @@ retired). With no hand work in the files the output is exactly what a fresh
 generation writes.
 
   python library-seed/generate_rooms.py [family ...]
+  python library-seed/generate_rooms.py --check [family ...]
+
+``--check`` writes nothing: it reports what a regeneration would drop,
+change and add, and exits 1 when a stored active room would be dropped or
+changed (``dry_run``).
 
 Prints a table (per family: recipes, rooms kept, rooms dropped and why, the
 size range per band) and writes each family's rooms sorted by id with stable
@@ -656,12 +661,54 @@ def report(families, generated, drops_by_family):
             print(f"{'':<{widths[0]}} dropped: {why}")
 
 
+def dry_run(families=FAMILIES, rooms_dir=None, generated=None):
+    """What a regeneration of ``families`` would do to the stored rooms,
+    writing nothing: {family: {"dropped": [...], "changed": [...], "new":
+    [...]}}, ids sorted. ``dropped`` is a stored active room (not retired)
+    the regeneration would leave out, ``changed`` one whose id survives with
+    different content, ``new`` an id the files do not hold yet. A safe
+    regeneration drops and changes nothing; a room it would drop or remake
+    is hand work to mark "source": "hand" (or retire, when the regenerated
+    set holds a better room). ``generated`` is a ``generate`` result to read
+    instead of composing again."""
+    if generated is None:
+        generated, _ = generate(families, rooms_dir=rooms_dir)
+    out = {}
+    for fam in families:
+        stored = {r["id"]: r for r in _shipped_rooms(fam, rooms_dir)}
+        gen = {r["id"]: r for r in generated[fam]}
+        out[fam] = {
+            "dropped": sorted(i for i, r in stored.items()
+                              if i not in gen and not r.get("retired")),
+            "changed": sorted(i for i, r in stored.items()
+                              if i in gen and gen[i] != r),
+            "new": sorted(i for i in gen if i not in stored)}
+    return out
+
+
 def main(argv):
+    check = "--check" in argv
+    argv = [a for a in argv if a != "--check"]
     fams = argv or list(FAMILIES)
     for fam in fams:
         if fam not in FAMILIES:
             print(f"unknown family {fam!r}; one of {', '.join(FAMILIES)}")
             return 2
+    if check:
+        # a dry run: what regenerating would drop, remake or add, nothing
+        # written; it fails when a stored active room would be lost or changed
+        bad = 0
+        for fam, d in dry_run(fams).items():
+            print(f"{fam:<15} dropped {len(d['dropped'])}  "
+                  f"changed {len(d['changed'])}  new {len(d['new'])}")
+            for what in ("dropped", "changed"):
+                for rid in d[what]:
+                    print(f"  {what}: {rid}")
+                bad += len(d[what])
+        print("regeneration keeps every stored room" if not bad else
+              f"regeneration would drop or change {bad} stored room(s): mark "
+              'them "source": "hand", or retire them')
+        return 1 if bad else 0
     generated, drops_by_family = generate(fams)
     os.makedirs(ROOMS_DIR, exist_ok=True)
     for fam in fams:

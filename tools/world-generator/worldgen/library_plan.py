@@ -325,33 +325,65 @@ def wing_floor_rooms(lib, wing, storeys):
     return floors
 
 
-def wing_design(lib, wing, name, b, band, cap, kind=""):
+_NAMED_BY_B = object()
+
+
+def _reconcile_names(lib, floors, named_by):
+    """{wing room name -> the P1 room's name}: each wing room, over the
+    floors in order, takes the name of a room of ``named_by`` (each of its
+    names once) — the room of the same name first, then one of the same
+    purpose, then one of the same purpose family — so a plan that echoes
+    the recipe's names keeps them all, and a plan's own name lands on the
+    room it was meant for before a looser match can take it (names-regen:
+    the clinic's "Staff room" and the stables' "Tack room" used to lose
+    their names to a same-family room of another wing's plan)."""
+    rename, taken = {}, set()
+    if named_by is None:
+        return rename
+    rooms = [r for f in sorted(floors) for r in floors[f]]
+
+    def same_family(r, o):
+        fam = lib.family_of(r.get("purpose"))
+        return fam is not None and lib.family_of(o.use) == fam
+
+    # a same-name room must also be a room of the same kind: a plan's
+    # bedroom called "Hall" is still a bedroom, not the wing's hall
+    tests = (lambda r, o: o.name == r["name"] and (
+                 same_family(r, o) or o.use == r.get("purpose")),
+             lambda r, o: bool(o.use) and o.use == r.get("purpose"),
+             same_family)
+    for test in tests:
+        for r in rooms:
+            if r["name"] in rename:
+                continue
+            named = next((o.name for o in named_by.rooms
+                          if o.name not in taken and test(r, o)), None)
+            if named is not None:
+                taken.add(named)
+                rename[r["name"]] = named
+    return rename
+
+
+def wing_design(lib, wing, name, b, band, cap, kind="", named_by=_NAMED_BY_B):
     """The BuildingDesign of one wing recipe (rl-10): rooms by purpose and
     share from the wing, split over its floors within ``cap`` (the height
     rules' cap for the building's kind where it stands, and the four the
     assembler lays), its wealth the P1 building ``b`` it stands for with the
     wing's design-8.3 offset applied, its residents and condition ``b``'s own.
-    A wing room whose purpose family matches a room of ``b`` takes ``b``'s
-    name for it (each of ``b``'s names once), so a P1 part keeps its named
-    rooms where the recipe has a wing for them."""
+    A wing room matching a room of ``named_by`` (``b`` unless given; by name,
+    then purpose, then purpose family — ``_reconcile_names``) takes that
+    room's name, so a P1 part keeps its named rooms where the recipe has a
+    wing for them. A wing no P1 part claimed passes ``named_by=None``: it
+    borrows its wealth and household from the gate's design but keeps the
+    recipe's own room names (names-regen)."""
     from .model import BuildingDesign, RoomSpec, UpperStorey
+    if named_by is _NAMED_BY_B:
+        named_by = b
     storeys = max(1, min(int(wing.get("storeys") or 1), cap, 4))
     floors = wing_floor_rooms(lib, wing, storeys)
 
     # the reconciliation, once: {wing room name -> the P1 room's name}
-    rename, taken = {}, set()
-    if b is not None:
-        for f in sorted(floors):
-            for r in floors[f]:
-                fam = lib.family_of(r.get("purpose"))
-                if fam is None:
-                    continue
-                named = next((o.name for o in b.rooms
-                              if o.name not in taken
-                              and lib.family_of(o.use) == fam), None)
-                if named is not None:
-                    taken.add(named)
-                    rename[r["name"]] = named
+    rename = _reconcile_names(lib, floors, named_by)
 
     # the wing's room names unique over all its floors (rl-19): a room the
     # reconciliation renamed must not take a name another floor's room holds,
