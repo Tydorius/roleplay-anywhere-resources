@@ -1411,7 +1411,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a threshing machine in the open middle, a sack near the south wall, and open floor in the middle."
+      "description": "A spacious barn, hay stack against the north wall, a machine against the west wall, a threshing machine in the open middle, a sack near the south wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "barn.large.b.tight.flush",
@@ -1826,7 +1827,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious, narrow barn, machine in the northeast corner, a threshing machine against the east wall, a hay stack in the southeast corner, and a trough in the northwest corner."
+      "description": "A spacious, narrow barn, machine in the northeast corner, a threshing machine against the east wall, a hay stack in the southeast corner, and a trough in the northwest corner.",
+      "source": "hand"
     },
     {
       "id": "barn.large.c.roomy.flush",
@@ -2087,7 +2089,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.large.a",
-      "description": "A spacious barn, threshing machine in the northwest corner, a machine against the west wall, a hay stack against the east wall, and a trough against the north wall."
+      "description": "A spacious barn, threshing machine in the northwest corner, a machine against the west wall, a hay stack against the east wall, and a trough against the north wall.",
+      "source": "hand"
     },
     {
       "id": "barn.large.c.roomy.open",
@@ -3166,7 +3169,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.shed.a",
-      "description": "A small barn, machine in the northeast corner, a machine in the southwest corner, and a work tool in the southeast corner."
+      "description": "A small barn, machine in the northeast corner, a machine in the southwest corner, and a work tool in the southeast corner.",
+      "source": "hand"
     },
     {
       "id": "barn.small.a.roomy.open",
@@ -3587,7 +3591,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.shed.a",
-      "description": "A small barn, machine in the northwest corner, a machine against the east wall, a work tool opposite, and open floor in the middle."
+      "description": "A small barn, machine in the northwest corner, a machine against the east wall, a work tool opposite, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "barn.small.b.grand.flush",
@@ -4255,7 +4260,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.shed.a",
-      "description": "A small barn, machine in the southeast corner, a machine against the west wall, and a work tool opposite."
+      "description": "A small barn, machine in the southeast corner, a machine against the west wall, and a work tool opposite.",
+      "source": "hand"
     },
     {
       "id": "barn.small.b.tight.open",
@@ -4663,7 +4669,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "barn.small.a",
-      "description": "A small barn, machine in the northwest corner, a hay stack in the northeast corner, and a sack opposite."
+      "description": "A small barn, machine in the northwest corner, a hay stack in the northeast corner, and a sack opposite.",
+      "source": "hand"
     },
     {
       "id": "barn.small.d.tight.flush",

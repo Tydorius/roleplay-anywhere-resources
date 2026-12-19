@@ -7832,7 +7832,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.a",
-      "description": "A mid-sized master bedroom, double bed in the northwest corner, a chest in the northeast corner, a wardrobe in the southeast corner, and a lamp in the southwest corner."
+      "description": "A mid-sized master bedroom, double bed in the northwest corner, a chest in the northeast corner, a wardrobe in the southeast corner, and a lamp in the southwest corner.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.medium.f.tight.flush",
@@ -8421,7 +8422,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bedroom.master.small.a",
-      "description": "A small master bedroom, double bed in the northwest corner."
+      "description": "A small master bedroom, double bed in the northwest corner.",
+      "source": "hand"
     },
     {
       "id": "bedroom.master.small.d.tight.flush",
