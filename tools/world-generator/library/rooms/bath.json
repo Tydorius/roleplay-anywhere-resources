@@ -175,7 +175,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A spacious, narrow bath room, bathtub in the northeast corner, a bench against the west wall, a chair against the east wall, a chest against the west wall, and open floor in the middle."
+      "description": "A spacious, narrow bath room, bathtub in the northeast corner, a bench against the west wall, a chair against the east wall, a chest against the west wall, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bath.large.a.roomy.open",
@@ -815,7 +816,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A mid-sized bath room, bathtub against the north wall, a bench in the northeast corner, a stove in the southwest corner, and a chest opposite."
+      "description": "A mid-sized bath room, bathtub against the north wall, a bench in the northeast corner, a stove in the southwest corner, and a chest opposite.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.b.tight.flush",
@@ -1424,7 +1426,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A mid-sized bath room, bathtub against the north wall, a chest against the west wall, a stove against the west wall, a bench in the southeast corner, and open floor in the middle."
+      "description": "A mid-sized bath room, bathtub against the north wall, a chest against the west wall, a stove against the west wall, a bench in the southeast corner, and open floor in the middle.",
+      "source": "hand"
     },
     {
       "id": "bath.medium.d.roomy.flush",
@@ -1553,7 +1556,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench in the northwest corner, a stove opposite, and a chest in the southeast corner."
+      "description": "A mid-sized bath room, bathtub in the northeast corner, a bench in the northwest corner, a stove opposite, and a chest in the southeast corner.",
+      "source": "hand"
     },
     {
       "id": "bath.small.a.roomy.open",
@@ -1986,7 +1990,8 @@
       "outdoor": false,
       "symmetric": false,
       "recipe": "bath.medium.a",
-      "description": "A small bath room, bathtub in the northeast corner, a chest in the northwest corner, a stove against the west wall, and a bench in the southeast corner."
+      "description": "A small bath room, bathtub in the northeast corner, a chest in the northwest corner, a stove against the west wall, and a bench in the southeast corner.",
+      "source": "hand"
     },
     {
       "id": "bath.small.d.tight.flush",

@@ -539,12 +539,28 @@ class TestFamilyBandRooms(unittest.TestCase):
 
 
 class TestGenerator(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rooms, cls.drops = generate_rooms.generate()
+
     def test_generating_twice_comes_back_the_same(self):
-        rooms, drops = generate_rooms.generate()
         again, drops_again = generate_rooms.generate()
-        self.assertEqual(json.dumps(rooms, sort_keys=True),
+        self.assertEqual(json.dumps(self.rooms, sort_keys=True),
                          json.dumps(again, sort_keys=True))
-        self.assertEqual(drops, drops_again)
+        self.assertEqual(self.drops, drops_again)
+
+    def test_a_regeneration_keeps_every_stored_room(self):
+        # names-regen: after PR #75 fixed stored rooms in place, regenerating
+        # bath, washroom, bedroom.master or barn would have dropped 18 rooms
+        # (the frozen bedroom.master.medium.f.roomy.flush among them) and
+        # remade two barns. A stored active room the generator would drop or
+        # change is hand work: mark it "source": "hand", or retire it. New
+        # ids are allowed (``generate_rooms.py --check`` lists them)
+        result = generate_rooms.dry_run(generated=self.rooms)
+        for fam, d in result.items():
+            with self.subTest(family=fam):
+                self.assertEqual(d["dropped"], [], "would be dropped")
+                self.assertEqual(d["changed"], [], "would be changed")
 
 
 class TestHandRooms(unittest.TestCase):
