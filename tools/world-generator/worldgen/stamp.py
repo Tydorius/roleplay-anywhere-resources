@@ -111,7 +111,11 @@ def _choose(ctx, zone, compound, designs, wingmap, recipe):
         or (compound.parts[0] if compound.parts else None)
     if gate is None or gate.building not in designs:
         return None, None, "the compound has no gate wing"
-    wealth = designs[gate.building].wealth
+    # the building's tier (the one its wings' programmes were cut at, and
+    # the one the freeze records), else the gate wing's own
+    wealth = getattr(designs[gate.building], "programme_tier", None)
+    if wealth not in ctx.lib.tiers:
+        wealth = designs[gate.building].wealth
     if wealth not in ctx.lib.tiers:
         wealth = "modest"
     settlement = settlement_of(zone)
@@ -194,16 +198,23 @@ def _rename(ctx, wing, live, entry_storeys, gate=False):
     own rooms (``freeze_plan``), so its reconciliation ran too, and is run
     again here the same way."""
     from . import library_plan
+    from .library import wing_at_tier
     storeys = len(entry_storeys)
+    # the live wing's programme tier (its building's wealth), so a wealthy
+    # inn's extra chambers pair with the entry's
+    tier = getattr(live, "programme_tier", None)
+    if tier not in ctx.lib.tiers:
+        tier = live.wealth if live.wealth in ctx.lib.tiers else "modest"
     b = None
     if gate:
         b = BuildingDesign(
             name=live.name, kind=live.kind, wealth=live.wealth,
             rooms=[RoomSpec(name=r.get("name"), share=r.get("share") or "medium",
                             purpose="p", use=r.get("purpose") or "")
-                   for r in wing.get("rooms") or []])
+                   for r in wing_at_tier(wing, tier, ctx.lib.tiers).get("rooms")
+                   or []])
     frozen = library_plan.wing_design(ctx.lib, wing, live.name, b,
-                                      ctx.band, storeys)
+                                      ctx.band, storeys, tier=tier)
     fnames = [r.name for r in frozen.rooms] + \
         [r.name for s in frozen.upper for r in s.rooms]
     lnames = [r.name for r in live.rooms] + \

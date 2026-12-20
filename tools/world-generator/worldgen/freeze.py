@@ -52,7 +52,8 @@ def freeze_plan(recipe, band, wealth, lib=None, settlement="village"):
     gate = recipe["id"] + " gate"
     cottage = "Gatekeeper's Cottage"
     rooms = [(r.get("name"), r.get("share") or "medium", r.get("purpose"))
-             for r in (entry_wing.get("rooms") or [])]
+             for r in (library_mod.wing_at_tier(entry_wing, wealth, lib.tiers)
+                       .get("rooms") or [])]
     return {
         "name": "Freezevale",
         "worldBackground": "A crossroads kept quiet so one building may be "

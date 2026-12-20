@@ -296,16 +296,34 @@ def wing_floor_rooms(lib, wing, storeys):
     if len(down) == 1 and beds:
         # its own keeper stays by the door: the last bedchamber the entrance
         # room connects to (else the last one listed)
+        # A room a wealth tier adds (minWealth / maxWealth) never takes
+        # the keeper's place: a wealthy inn's extra chambers go upstairs
         adj = {c[0] if c[1] == entry else c[1] for c in wing.get("connections") or []}
-        pick = next((r for r in reversed(beds) if r["name"] in adj), None) \
-            or (beds[-1] if beds else None)
+        steady = [r for r in beds
+                  if not any(k in r for k in lib_mod.WING_ROOM_GATES)] or beds
+        pick = next((r for r in reversed(steady) if r["name"] in adj), None) \
+            or (steady[-1] if steady else None)
         if pick is not None and id(pick) not in down:
             down.add(id(pick))
+    n = storeys - 1
+    # report 015: an upper storey is partitioned inside the ground's outline
+    # round a corridor over the stair, so it seats fewer rooms than the
+    # ground: the bedchambers a wealth tier adds (minWealth / maxWealth)
+    # spill down, the last listed first, while a storey above would be
+    # asked for as many rooms as the ground holds or more
+    extra = [r for r in rooms if id(r) not in down
+             and fam[r["name"]] in SLEEP_FAMILIES
+             and any(k in r for k in lib_mod.WING_ROOM_GATES)]
+    while extra:
+        n_up = sum(1 for r in rooms if id(r) not in down
+                   and fam[r["name"]] in SLEEP_FAMILIES)
+        if -(-n_up // n) < len(down):
+            break
+        down.add(id(extra.pop()))
     ground = [r for r in rooms if id(r) in down]
     up = [r for r in rooms if id(r) not in down]
     up_beds = [r for r in up if fam[r["name"]] in SLEEP_FAMILIES]
     floors = {1: ground}
-    n = storeys - 1
     counts = [len(up_beds) // n + (1 if i < len(up_beds) % n else 0)
               for i in range(n)]
     i = 0
@@ -364,7 +382,8 @@ def _reconcile_names(lib, floors, named_by):
     return rename
 
 
-def wing_design(lib, wing, name, b, band, cap, kind="", named_by=_NAMED_BY_B):
+def wing_design(lib, wing, name, b, band, cap, kind="", named_by=_NAMED_BY_B,
+                tier=None):
     """The BuildingDesign of one wing recipe (rl-10): rooms by purpose and
     share from the wing, split over its floors within ``cap`` (the height
     rules' cap for the building's kind where it stands, and the four the
@@ -375,10 +394,21 @@ def wing_design(lib, wing, name, b, band, cap, kind="", named_by=_NAMED_BY_B):
     room's name, so a P1 part keeps its named rooms where the recipe has a
     wing for them. A wing no P1 part claimed passes ``named_by=None``: it
     borrows its wealth and household from the gate's design but keeps the
-    recipe's own room names (names-regen)."""
+    recipe's own room names (names-regen).
+
+    The building's own tier (``tier``, else ``b``'s wealth, else modest)
+    decides the wing's programme (report 015): a room whose ``minWealth`` or
+    ``maxWealth`` that tier falls outside is dropped before the floors split,
+    so a wealthy inn's extra chambers go upstairs with the rest. It is the
+    building's tier, not the wing's stepped one, so an elite castle's
+    barracks (furnished a step down) still gets its elite rooms. The design
+    carries it as ``programme_tier`` for the stamp."""
     from .model import BuildingDesign, RoomSpec, UpperStorey
     if named_by is _NAMED_BY_B:
         named_by = b
+    if tier is None:
+        tier = b.wealth if b is not None and b.wealth in lib.tiers else "modest"
+    wing = lib_mod.wing_at_tier(wing, tier, lib.tiers)
     storeys = max(1, min(int(wing.get("storeys") or 1), cap, 4))
     floors = wing_floor_rooms(lib, wing, storeys)
 
@@ -430,21 +460,24 @@ def wing_design(lib, wing, name, b, band, cap, kind="", named_by=_NAMED_BY_B):
         if r.name not in linked:
             conn.append([entry, r.name])
             linked.add(r.name)
+    programme_tier = tier
     tier = wing_wealth_tier(lib, wing,
                             b.wealth if b is not None and b.wealth in lib.tiers
                             else "modest")
-    return BuildingDesign(
+    design = BuildingDesign(
         name=name, kind=kind or (b.kind if b is not None else "house"),
         size_class=b.size_class if b is not None else "small",
         wall=BAND_WALL.get(band, "wood"), ground=BAND_GROUND.get(band, "wood"),
         storeys=storeys, couples=b.couples if b is not None else 0,
         residents=b.residents if b is not None else 0,
-        wealth=tier, condition=(b.condition if b is not None else "") or "kept",
+        wealth=tier, programme_tier=programme_tier,
+        condition=(b.condition if b is not None else "") or "kept",
         status=b.status if b is not None else "",
         upper=uppers, rooms=ground, connections=conn,
         entrance_room=entry, entrance_side=wing.get("entry") or "south",
         stairs_room=entry if storeys > 1 else "",
         furniture=[], loot_pool=b.loot_pool if b is not None else "")
+    return design
 
 
 # the families a recipe's stair room resolves to when it names no room of

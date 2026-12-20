@@ -634,6 +634,30 @@ down; a building recipe places whole wings.
   name, or `"building"` for the building's own. A wing that keeps quiet takes a default
   offset from its purpose — `servants` −2, `barracks` −1, `kitchen_storage` −1, `stables`
   −2 — and the checker reports every default it applies.
+- **`minWealth`** / **`maxWealth`** (optional, on a room; report 015) make wealth change
+  the wing's programme, not just its materials. A room with `minWealth` is dropped from a
+  building below that tier, one with `maxWealth` from a building above it (so a room only
+  poor buildings have is `"maxWealth": "poor"`). The tier is the **building's** own wealth,
+  not the wing's stepped `wealth` above: an elite castle's barracks is furnished at wealthy
+  but still gets its elite rooms. To repeat a room at higher tiers, list extra entries
+  with their own names and connections, for example the inn's guest chambers:
+
+  ```json
+  {"name": "Guest chamber 2", "purpose": "guest_room", "share": "small", "minWealth": "modest"},
+  {"name": "Guest chamber 3", "purpose": "guest_room", "share": "small", "minWealth": "wealthy"},
+  {"name": "Guest chamber 4", "purpose": "guest_room", "share": "small", "minWealth": "elite"}
+  ```
+
+  The rooms are cut before the wing's floors are split, so extra bedchambers go upstairs
+  with the rest. A gated bedchamber never takes the "keeper by the door" place on the
+  ground floor. An upper storey is laid inside the ground's outline round a corridor, so it
+  seats fewer rooms than the ground: gated bedchambers (the last listed first) stay on the
+  ground while a storey above would be asked for as many rooms as the ground holds. The
+  modest inn keeps its extra chamber by the landing, the wealthy inn two, the elite three. The checker refuses an unknown tier, a `minWealth` above its room's
+  `maxWealth`, and a gated entrance room. It also checks the programme at every tier: one
+  to eight rooms, every room reachable from the entrance without the dropped ones, and a
+  room to sleep in when the wing sleeps anybody. Built entries are frozen per tier, so
+  each tier's entry carries its own rooms.
 
 ## Buildings: `buildings/<band>.json`
 
