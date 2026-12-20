@@ -70,7 +70,7 @@
         {"wing": "castle.hall",     "side": "south", "main": "Great hall"},
         {"wing": "castle.keep",     "side": "north"},
         {"wing": "castle.barracks", "side": "east"},
-        {"wing": "stables.yard",    "side": "west"}
+        {"wing": "castle.kitchens", "side": "west"}
       ],
       "outdoor": [{"name": "Castle yard", "purpose": "courtyard", "between": "all"}],
       "entrance": {"wing": "castle.hall"}
