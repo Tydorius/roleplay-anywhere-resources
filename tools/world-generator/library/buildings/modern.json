@@ -22,7 +22,7 @@
       "wings": [
         {"wing": "ranch.house",  "side": "south", "main": "Living room"},
         {"wing": "ranch.sheds",  "side": "east"},
-        {"wing": "ranch.sheds",  "side": "west"}
+        {"wing": "ranch.barn",   "side": "west"}
       ],
       "outdoor": [{"name": "Riding paddock", "purpose": "paddock", "between": "all"},
                   {"name": "Feed yard",      "purpose": "farmyard", "between": "wings"}],

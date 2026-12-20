@@ -9,7 +9,7 @@
       "wings": [
         {"wing": "station.entry",     "side": "south", "main": "Hub"},
         {"wing": "station.lab",       "side": "north"},
-        {"wing": "station.lab",       "side": "south"},
+        {"wing": "station.support",   "side": "south"},
         {"wing": "station.quarters",  "side": "north"}
       ],
       "entrance": {"wing": "station.entry"}
@@ -20,12 +20,13 @@
       "bands": ["scifi"],
       "shape": "spine",
       "wings": [
-        {"wing": "agri.dome",         "side": "south", "main": "Grow bay"},
-        {"wing": "agri.dome",         "side": "north"},
+        {"wing": "station.entry",     "side": "south"},
+        {"wing": "agri.dome",         "side": "north", "main": "Grow bay"},
+        {"wing": "station.support",   "side": "south"},
         {"wing": "station.quarters",  "side": "north"}
       ],
       "outdoor": [{"name": "Grow terrace", "purpose": "garden", "between": "all"}],
-      "entrance": {"wing": "agri.dome"}
+      "entrance": {"wing": "station.entry"}
     }
   ]
 }

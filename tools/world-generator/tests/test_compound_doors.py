@@ -4,12 +4,14 @@ building's ring — its entrance, the gate's courtyard door, the cells the
 builder opens where a part meets a neighbour or the spine's corridor, a
 side exit — stands on a non-corner cell of one room's wall, with that
 room's floor just inside it and no solid piece there. A compound entered
-through an airlock opens to the outside only through the airlock.
+through an airlock opens to the outside only through the airlock: no room
+but the airlock opens outward, and the spine's corridor opens only into the
+building's own parts.
 
 One class per recipe, every band and wealth tier at seed 1 in a village
 (the freeze gate's configurations), so the runner can spread them out.
-The agri station has no airlock (its recipe enters through the grow dome,
-Michael's call), so it is held to the door rule only."""
+Since 2026-12-19 the agri station enters through station.entry's airlock
+(Michael's call), so both stations are held to the airlock rule."""
 import unittest
 
 from worldgen import checks, freeze
@@ -85,6 +87,21 @@ def door_problems(world):
                 if outer not in inside and purpose != "airlock":
                     out.append(f"{name} {cell}: opens outside from "
                                f"{room.base_name}, past the airlock")
+    if sealed:
+        for c in comp.corridors:
+            r = c.rect
+            name = getattr(c, "name", None) or "corridor"
+            for cell in sorted(openings.get(name, ())):
+                if not _on_ring(r, cell):
+                    continue
+                x, y = cell
+                outer = [(x - 1, y)] if x == r.x else []
+                outer += [(x + 1, y)] if x == r.x1 else []
+                outer += [(x, y - 1)] if y == r.y else []
+                outer += [(x, y + 1)] if y == r.y1 else []
+                if any(o not in inside for o in outer):
+                    out.append(f"{name} {cell}: the corridor opens outside, "
+                               f"past the airlock")
     return out
 
 

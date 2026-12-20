@@ -241,6 +241,54 @@
       "sources": ["claude-authored"]
     },
     {
+      "id": "medical.treatment_table",
+      "category": "medical",
+      "size": [1, 2],
+      "walkability": 0,
+      "forSleep": false,
+      "light": 0,
+      "back": "north",
+      "wealth": ["poor", "modest", "wealthy", "elite"],
+      "bands": ["industrial", "modern", "scifi"],
+      "onlyGenres": [],
+      "names": {"*": "treatment table", "scifi": "treatment cradle"},
+      "parts": {"pad": "leather", "frame": "metal"},
+      "partsByBand": {"modern": {"pad": "synthetic", "frame": "metal"}, "scifi": {"pad": "synthetic", "frame": "metal"}},
+      "tags": ["medical", "furniture"],
+      "container": false,
+      "lootPool": null,
+      "text": {
+        "description": "{A:condition} {noun} set at working height, its {pad} top wiped down and an arm board folded against the side.",
+        "physical": "Top-down view of {A:noun}: a wide flat {pad.color} {pad} padded top on {A:frame} pedestal, the head end at the top, a hinged arm board folded at one side and a foot pedal below."
+      },
+      "aliases": ["procedure table", "dressing table", "treatment couch"],
+      "sources": ["claude-authored"]
+    },
+    {
+      "id": "medical.trolley",
+      "category": "medical",
+      "size": [1, 1],
+      "walkability": 0,
+      "forSleep": false,
+      "light": 0,
+      "back": null,
+      "wealth": ["poor", "modest", "wealthy", "elite"],
+      "bands": ["industrial", "modern", "scifi"],
+      "onlyGenres": [],
+      "names": {"*": "instrument trolley", "scifi": "med cart"},
+      "parts": {"frame": "metal", "tray": "metal"},
+      "partsByBand": {"scifi": {"frame": "metal", "tray": "synthetic"}},
+      "tags": ["medical", "furniture"],
+      "container": true,
+      "lootPool": null,
+      "text": {
+        "description": "{A:condition} {noun} on castors, dressings, gauze and a steel kidney dish laid out on its {tray} trays.",
+        "physical": "Top-down view of {A:noun}: a small square {frame.color} {frame} frame on four castors, a top {tray} tray holding rolled bandages, a kidney dish and a few instruments."
+      },
+      "aliases": ["dressing trolley", "medical cart", "crash cart"],
+      "sources": ["claude-authored"]
+    },
+    {
       "id": "hydroponics.potting_table",
       "category": "hydroponics",
       "size": [2, 1],
