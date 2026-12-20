@@ -39,7 +39,12 @@ def _names(design):
 
 def _programme(design, wing):
     """The names the wing's own programme gives a design of its storeys —
-    the recipe's rooms plus any filler chamber the storey split adds."""
+    the recipe's rooms plus any filler chamber the storey split adds. The
+    wing is cut to the design's programme tier first (wealth tiers, report
+    015), as ``wing_design`` does, so a poor inn has no elite chambers."""
+    tier = getattr(design, "programme_tier", None)
+    if tier in _LIB.tiers:
+        wing = L.wing_at_tier(wing, tier, _LIB.tiers)
     floors = library_plan.wing_floor_rooms(_LIB, wing, max(1, design.storeys))
     return [r["name"] for f in sorted(floors) for r in floors[f]]
 
