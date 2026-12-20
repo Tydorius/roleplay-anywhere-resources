@@ -742,7 +742,7 @@
               "use": "stable"
             },
             {
-              "name": "Pantry",
+              "name": "Tack room",
               "at": [
                 51,
                 16
@@ -866,7 +866,7 @@
           "doors": [
             {
               "a": "Stable",
-              "b": "Pantry",
+              "b": "Tack room",
               "cells": [
                 [
                   54,
@@ -2063,7 +2063,7 @@
               "use": "brewery"
             },
             {
-              "name": "Pantry",
+              "name": "Store room",
               "at": [
                 28,
                 48
@@ -2187,7 +2187,7 @@
           "doors": [
             {
               "a": "Brewhouse",
-              "b": "Pantry",
+              "b": "Store room",
               "cells": [
                 [
                   31,
@@ -2231,12 +2231,13 @@
   ],
   "basement": {
     "entry": "stair",
+    "part": "inn.courtyard gate",
     "footprint": [
       10,
       8
     ],
     "at": [
-      17,
+      29,
       0
     ],
     "rooms": [
@@ -2378,7 +2379,7 @@
         8
       ],
       "cellar": [
-        7,
+        2,
         6
       ]
     }
