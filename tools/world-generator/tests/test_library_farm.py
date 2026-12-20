@@ -917,7 +917,7 @@ PRE_RL14D_ROOMS = (
 # rl-14f's wings: (id, band, purpose, storeys)
 FARMSTEAD_WINGS = (
     ("farm.longhouse", "medieval", "common_rooms", 2),
-    ("farm.sheds.industrial", "industrial", "stables", 2),
+    ("farm.sheds.industrial", "industrial", "stables", 1),   # byre, no loft (2026-12-19)
     ("ranch.house", "modern", "common_rooms", 1),
     ("ranch.sheds", "modern", "stables", 1),
     ("agri.dome", "scifi", "workshop", 1),
@@ -960,7 +960,9 @@ class TestFarmsteadRecipesPerEra(unittest.TestCase):
                 self.assertEqual(w["storeys"], storeys)
 
     def test_the_barn_wings_stand_two_storeys_with_a_hayloft(self):
-        for wid in ("farm.barn", "farm.longhouse", "farm.sheds.industrial"):
+        # the industrial sheds traded their hayloft for a byre (report 015,
+        # 2026-12-19) and stand one storey
+        for wid in ("farm.barn", "farm.longhouse"):
             with self.subTest(wing=wid):
                 w = self.lib.wings[wid]
                 self.assertEqual(w["storeys"], 2)
@@ -973,7 +975,7 @@ class TestFarmsteadRecipesPerEra(unittest.TestCase):
                 ("farm.longhouse",
                  ("barn", "barn", "bedroom", "common_room", "kitchen", "stable")),
                 ("farm.sheds.industrial",
-                 ("barn", "barn", "dairy", "granary")),
+                 ("barn", "dairy", "granary", "stable")),
                 ("ranch.house",
                  ("bedroom", "bedroom.master", "common_room", "kitchen",
                   "washroom")),
@@ -989,9 +991,10 @@ class TestFarmsteadRecipesPerEra(unittest.TestCase):
         rooms = {r["name"]: r for r in self.lib.wings["farm.house"]["rooms"]}
         self.assertEqual(rooms["Dairy"]["purpose"], "dairy")
         self.assertEqual(self.lib.family_of("dairy"), "dairy")
-        # the industrial farmstead reuses the farmhouse wing
-        self.assertEqual(self.lib.wings["farm.house"]["bands"],
-                         ["medieval", "industrial"])
+        # the industrial farmstead has its own farmhouse wing, its dairy
+        # left to the sheds and a scullery in its place (report 015)
+        self.assertEqual(self.lib.buildings["farmstead.l"]["wings"][0]["wing"],
+                         "farm.house")
 
     def test_every_new_building_loads_and_names_its_wings(self):
         for bid, band, shape in FARMSTEAD_BUILDINGS:

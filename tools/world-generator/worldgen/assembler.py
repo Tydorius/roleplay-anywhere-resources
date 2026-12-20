@@ -2616,7 +2616,14 @@ def _one_room_storey(ctx, design, spec, rect, anchor, tier, cond, storey):
                     room = _Placed(spec.name, o, Rect(x, y, fw + 2, fh + 2))
                     if anchor not in _stair_candidates(room):
                         continue
-                    key = ((fw + 2) * (fh + 2), variant.get("id", ""), x, y)
+                    # flush: the outline sides the room touches — a room set
+                    # a cell in from the outline strands a strip between
+                    # them that no closer sees (castle.keep's top floor)
+                    flush = ((x == rect.x) + (y == rect.y)
+                             + (x + fw + 1 == rect.x1)
+                             + (y + fh + 1 == rect.y1))
+                    key = ((fw + 2) * (fh + 2), flush,
+                           variant.get("id", ""), x, y)
                     if best is None or key > best[0]:
                         best = (key, room)
     if best is None:

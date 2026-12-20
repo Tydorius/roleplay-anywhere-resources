@@ -144,12 +144,14 @@
       "storeys": 2,
       "entry": "west",
       "rooms": [
-        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"},
+        {"name": "Landing",       "purpose": "hallway",        "share": "medium"},
         {"name": "Bedchamber",    "purpose": "bedroom",        "share": "small"},
-        {"name": "Nursery",       "purpose": "nursery",       "share": "small"}
+        {"name": "Nursery",       "purpose": "nursery",       "share": "small"},
+        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"}
       ],
-      "connections": [["Great chamber", "Bedchamber"], ["Great chamber", "Nursery"]],
-      "entrance": {"room": "Great chamber"},
+      "connections": [["Landing", "Bedchamber"], ["Landing", "Nursery"],
+                      ["Landing", "Great chamber"]],
+      "entrance": {"room": "Landing"},
       "sleeps": "residents",
       "wealth": 1
     },
@@ -195,14 +197,33 @@
       "storeys": 4,
       "entry": "south",
       "rooms": [
-        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"},
+        {"name": "Stair hall",    "purpose": "hallway",        "share": "small"},
+        {"name": "Guardroom",     "purpose": "guardroom",      "share": "small"},
         {"name": "Chamber",       "purpose": "bedroom",        "share": "small"},
-        {"name": "Guardroom",     "purpose": "guardroom",      "share": "small"}
+        {"name": "Lady's chamber", "purpose": "bedroom",       "share": "small"},
+        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"}
       ],
-      "connections": [["Great chamber", "Chamber"], ["Great chamber", "Guardroom"]],
-      "entrance": {"room": "Great chamber"},
+      "connections": [["Stair hall", "Guardroom"], ["Stair hall", "Chamber"],
+                      ["Stair hall", "Lady's chamber"], ["Stair hall", "Great chamber"]],
+      "entrance": {"room": "Stair hall"},
       "sleeps": "residents",
       "wealth": 1
+    },
+    {
+      "id": "castle.kitchens",
+      "purpose": "kitchen_storage",
+      "kinds": ["castle", "keep", "fortress", "stronghold"],
+      "bands": ["medieval"],
+      "storeys": 1,
+      "entry": "east",
+      "rooms": [
+        {"name": "Kitchen", "purpose": "kitchen", "share": "large"},
+        {"name": "Buttery", "purpose": "storage", "share": "small"},
+        {"name": "Larder",  "purpose": "pantry",  "share": "small"}
+      ],
+      "connections": [["Kitchen", "Buttery"], ["Kitchen", "Larder"]],
+      "entrance": {"room": "Kitchen"},
+      "sleeps": "none"
     },
     {
       "id": "castle.barracks",
