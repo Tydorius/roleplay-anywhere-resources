@@ -61,10 +61,16 @@
         {"name": "Landing",            "purpose": "hallway",        "share": "medium"},
         {"name": "Guest chamber",      "purpose": "guest_room",     "share": "small"},
         {"name": "Best chamber",       "purpose": "guest_room",     "share": "small"},
-        {"name": "Keepers' chamber",   "purpose": "master_bedroom", "share": "medium"}
+        {"name": "Keepers' chamber",   "purpose": "master_bedroom", "share": "medium"},
+        {"name": "Guest chamber 2",    "purpose": "guest_room",     "share": "small", "minWealth": "modest"},
+        {"name": "Guest chamber 3",    "purpose": "guest_room",     "share": "small", "minWealth": "wealthy"},
+        {"name": "Guest chamber 4",    "purpose": "guest_room",     "share": "small", "minWealth": "elite"},
+        {"name": "Guest chamber 5",    "purpose": "guest_room",     "share": "small", "minWealth": "elite"}
       ],
       "connections": [["Landing", "Guest chamber"], ["Landing", "Best chamber"],
-                      ["Landing", "Keepers' chamber"]],
+                      ["Landing", "Keepers' chamber"], ["Landing", "Guest chamber 2"],
+                      ["Landing", "Guest chamber 3"], ["Landing", "Guest chamber 4"],
+                      ["Landing", "Guest chamber 5"]],
       "entrance": {"room": "Landing"},
       "sleeps": "guests",
       "wealth": "building"
@@ -144,12 +150,14 @@
       "storeys": 2,
       "entry": "west",
       "rooms": [
-        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"},
+        {"name": "Landing",       "purpose": "hallway",        "share": "medium"},
         {"name": "Bedchamber",    "purpose": "bedroom",        "share": "small"},
-        {"name": "Nursery",       "purpose": "nursery",       "share": "small"}
+        {"name": "Nursery",       "purpose": "nursery",       "share": "small"},
+        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"}
       ],
-      "connections": [["Great chamber", "Bedchamber"], ["Great chamber", "Nursery"]],
-      "entrance": {"room": "Great chamber"},
+      "connections": [["Landing", "Bedchamber"], ["Landing", "Nursery"],
+                      ["Landing", "Great chamber"]],
+      "entrance": {"room": "Landing"},
       "sleeps": "residents",
       "wealth": 1
     },
@@ -195,14 +203,33 @@
       "storeys": 4,
       "entry": "south",
       "rooms": [
-        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"},
+        {"name": "Stair hall",    "purpose": "hallway",        "share": "small"},
+        {"name": "Guardroom",     "purpose": "guardroom",      "share": "small"},
         {"name": "Chamber",       "purpose": "bedroom",        "share": "small"},
-        {"name": "Guardroom",     "purpose": "guardroom",      "share": "small"}
+        {"name": "Lady's chamber", "purpose": "bedroom",       "share": "small"},
+        {"name": "Great chamber", "purpose": "master_bedroom", "share": "medium"}
       ],
-      "connections": [["Great chamber", "Chamber"], ["Great chamber", "Guardroom"]],
-      "entrance": {"room": "Great chamber"},
+      "connections": [["Stair hall", "Guardroom"], ["Stair hall", "Chamber"],
+                      ["Stair hall", "Lady's chamber"], ["Stair hall", "Great chamber"]],
+      "entrance": {"room": "Stair hall"},
       "sleeps": "residents",
       "wealth": 1
+    },
+    {
+      "id": "castle.kitchens",
+      "purpose": "kitchen_storage",
+      "kinds": ["castle", "keep", "fortress", "stronghold"],
+      "bands": ["medieval"],
+      "storeys": 1,
+      "entry": "east",
+      "rooms": [
+        {"name": "Kitchen", "purpose": "kitchen", "share": "large"},
+        {"name": "Buttery", "purpose": "storage", "share": "small"},
+        {"name": "Larder",  "purpose": "pantry",  "share": "small"}
+      ],
+      "connections": [["Kitchen", "Buttery"], ["Kitchen", "Larder"]],
+      "entrance": {"room": "Kitchen"},
+      "sleeps": "none"
     },
     {
       "id": "castle.barracks",
@@ -212,10 +239,14 @@
       "storeys": 1,
       "entry": "west",
       "rooms": [
-        {"name": "Barracks room", "purpose": "barracks", "share": "large"},
-        {"name": "Armoury",       "purpose": "armoury",  "share": "small"}
+        {"name": "Barracks room",   "purpose": "barracks",  "share": "large"},
+        {"name": "Armoury",         "purpose": "armoury",   "share": "small"},
+        {"name": "Sergeant's room", "purpose": "bedroom",   "share": "small", "minWealth": "wealthy"},
+        {"name": "Barracks room 2", "purpose": "barracks",  "share": "large", "minWealth": "elite"},
+        {"name": "Guardroom",       "purpose": "guardroom", "share": "small", "minWealth": "elite"}
       ],
-      "connections": [["Barracks room", "Armoury"]],
+      "connections": [["Barracks room", "Armoury"], ["Barracks room", "Sergeant's room"],
+                      ["Barracks room", "Barracks room 2"], ["Barracks room", "Guardroom"]],
       "entrance": {"room": "Barracks room"},
       "sleeps": "residents"
     },

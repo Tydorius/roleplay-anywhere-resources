@@ -111,7 +111,11 @@ def _choose(ctx, zone, compound, designs, wingmap, recipe):
         or (compound.parts[0] if compound.parts else None)
     if gate is None or gate.building not in designs:
         return None, None, "the compound has no gate wing"
-    wealth = designs[gate.building].wealth
+    # the building's tier (the one its wings' programmes were cut at, and
+    # the one the freeze records), else the gate wing's own
+    wealth = getattr(designs[gate.building], "programme_tier", None)
+    if wealth not in ctx.lib.tiers:
+        wealth = designs[gate.building].wealth
     if wealth not in ctx.lib.tiers:
         wealth = "modest"
     settlement = settlement_of(zone)
@@ -163,10 +167,17 @@ def trial(ctx, entry, pmap, compound, designs, wingmap):
                          _stamp_side(compound, part, gate),
                          entrance=entry["entrance"] if is_gate else None,
                          by_id=by_id, wing=wingmap.get(part.building))
-        if is_gate and entry.get("basement"):
+        if entry.get("basement") and ew["part"] == cellar_part(entry):
             make, _cells = cellar(ctx, bl.design, entry["basement"], (0, 0),
                                   by_id, bl.stamp_names)
             make(Rect(0, 0, 1, 1), "trial")
+
+
+def cellar_part(entry):
+    """The entry part the basement lies under: its ``part``, or the
+    entrance's part for an entry frozen before the basement named one."""
+    base = entry.get("basement") or {}
+    return base.get("part") or entry["entrance"]["part"]
 
 
 def gate_part(entry, pmap, compound):
@@ -187,16 +198,23 @@ def _rename(ctx, wing, live, entry_storeys, gate=False):
     own rooms (``freeze_plan``), so its reconciliation ran too, and is run
     again here the same way."""
     from . import library_plan
+    from .library import wing_at_tier
     storeys = len(entry_storeys)
+    # the live wing's programme tier (its building's wealth), so a wealthy
+    # inn's extra chambers pair with the entry's
+    tier = getattr(live, "programme_tier", None)
+    if tier not in ctx.lib.tiers:
+        tier = live.wealth if live.wealth in ctx.lib.tiers else "modest"
     b = None
     if gate:
         b = BuildingDesign(
             name=live.name, kind=live.kind, wealth=live.wealth,
             rooms=[RoomSpec(name=r.get("name"), share=r.get("share") or "medium",
                             purpose="p", use=r.get("purpose") or "")
-                   for r in wing.get("rooms") or []])
+                   for r in wing_at_tier(wing, tier, ctx.lib.tiers).get("rooms")
+                   or []])
     frozen = library_plan.wing_design(ctx.lib, wing, live.name, b,
-                                      ctx.band, storeys)
+                                      ctx.band, storeys, tier=tier)
     fnames = [r.name for r in frozen.rooms] + \
         [r.name for s in frozen.upper for r in s.rooms]
     lnames = [r.name for r in live.rooms] + \
@@ -439,7 +457,8 @@ def cellar(ctx, design, basement, origin, by_id=None, names=None):
     ``make(plane_rect)`` gives the cellar's BuildingLayout on its plane and
     ``cells`` holds the stair cells the entry built — ``ground`` and the
     optional ``hatch`` in world cells, ``cellar`` and ``hatch_cellar`` in
-    the plane's own frame."""
+    the plane's own frame — and ``under``, the world cell over the plane's
+    top-left cell (the entry's ``at``)."""
     from .assembler import _Assembly, _furnish_assembly, _building_layout
     from . import fixed_rooms
     if by_id is None:
@@ -452,6 +471,11 @@ def cellar(ctx, design, basement, origin, by_id=None, names=None):
     st = basement["stairs"]
     cells = {"ground": (origin[0] + st["ground"][0], origin[1] + st["ground"][1]),
              "cellar": tuple(st["cellar"]), "entry": basement.get("entry", "stair")}
+    # where the plane lies under the building: the ground cell over its
+    # top-left cell, so the floors extension keeps each stair's two ends on
+    # one cell as frozen
+    if basement.get("at") is not None:
+        cells["under"] = (origin[0] + basement["at"][0], origin[1] + basement["at"][1])
     if basement.get("bulkhead"):
         bk = basement["bulkhead"]
         cells["hatch"] = (origin[0] + bk["cell"][0], origin[1] + bk["cell"][1])

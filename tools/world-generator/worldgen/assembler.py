@@ -623,12 +623,26 @@ def _composed_sleeps_ok(room, singles, couples):
     return couple_beds >= couples and cap >= singles + 2 * couples
 
 
+def _bind_purpose(ctx, family, use):
+    """The purpose a room's pieces bind under: the family's own purpose (a
+    mill's workshop floor binds its workbench under workshop, not mill),
+    unless the room's purpose belongs to that family and opts in with
+    ``"furnishOwn": true`` in purposes.json — a consulting room takes its
+    examination couch and a treatment room its treatment table and trolley,
+    though both are clinic rooms. Roles the purpose leaves unbound still
+    fall back to ``*``. None when neither names a purpose."""
+    lib = ctx.lib
+    if use and (lib.purposes.get(use) or {}).get("furnishOwn") \
+            and lib.family_of(use) == family:
+        return use
+    return library_rooms.purpose_for_family(lib, family) or use
+
+
 def _furnishable(ctx, spec, room, tier):
     """Whether every required piece of a variant picks an object at this
     band and tier: a variant that cannot be furnished must not enter a
     placement — the building would only fall back after placing it."""
-    purpose = library_rooms.purpose_for_family(ctx.lib, room.get("family")) \
-        or spec.use or "storage"
+    purpose = _bind_purpose(ctx, room.get("family"), spec.use) or "storage"
     rng = random.Random(0)
     for piece in room.get("pieces") or []:
         if piece.get("optional"):
@@ -1675,13 +1689,24 @@ def _reached_rooms(placed, pairs, entry):
     return {p for p in placed if id(p) in seen}
 
 
-def _free_name(asm, base):
-    names = {p.name for p in asm.rooms} | {r.name for r in asm.design.rooms}
+def _free_name(asm, base, also=()):
+    names = {p.name for p in asm.rooms} | {r.name for r in asm.design.rooms} | \
+        {p.name for p in also}
     name, k = base, 2
     while name in names:
         name = f"{base} {k}"
         k += 1
     return name
+
+
+def _keep_unique(sasm, placed, room):
+    """A storey's slot filler named apart from the rooms already placed on
+    it: they join ``sasm.rooms`` only once the storey is slotted, so two
+    closets of one storey would otherwise both be "Closet"."""
+    if room.synthetic and any(p.name == room.name for p in placed):
+        base = room.name.rstrip("0123456789").rstrip() or room.name
+        room.name = _free_name(sasm, base, placed)
+    return room
 
 
 # ------------------------------------------------------------------ closing
@@ -2407,7 +2432,7 @@ def _size_first_band(ctx, design, sasm, placed, pools, spec_list, band,
                                               slots[j], facing, horizontal,
                                               tier, rng, storey,
                                               target=widths[j] - 2)
-                placed.append(room)
+                placed.append(_keep_unique(sasm, placed, room))
                 if pool:
                     pools[room.name] = pool
                 sasm.pairs.append(seam)
@@ -2616,7 +2641,14 @@ def _one_room_storey(ctx, design, spec, rect, anchor, tier, cond, storey):
                     room = _Placed(spec.name, o, Rect(x, y, fw + 2, fh + 2))
                     if anchor not in _stair_candidates(room):
                         continue
-                    key = ((fw + 2) * (fh + 2), variant.get("id", ""), x, y)
+                    # flush: the outline sides the room touches — a room set
+                    # a cell in from the outline strands a strip between
+                    # them that no closer sees (castle.keep's top floor)
+                    flush = ((x == rect.x) + (y == rect.y)
+                             + (x + fw + 1 == rect.x1)
+                             + (y + fh + 1 == rect.y1))
+                    key = ((fw + 2) * (fh + 2), flush,
+                           variant.get("id", ""), x, y)
                     if best is None or key > best[0]:
                         best = (key, room)
     if best is None:
@@ -2844,14 +2876,14 @@ def _lay_split(ctx, design, rooms, rect, anchor, tier, cond, storey,
         for slot, spec in zip(by_area, sorted(spec_list, key=_share_key)):
             room, pool, seam = _fill_slot(ctx, design, sasm, spec, slot, facing,
                                           horizontal, tier, rng, storey)
-            placed.append(room)
+            placed.append(_keep_unique(sasm, placed, room))
             if pool:
                 pools[room.name] = pool
             sasm.pairs.append(seam)
         for slot in by_area[len(spec_list):]:       # the band's empty slots
             room, _pool, seam = _fill_slot(ctx, design, sasm, None, slot, facing,
                                            horizontal, tier, rng, storey)
-            placed.append(room)
+            placed.append(_keep_unique(sasm, placed, room))
             sasm.pairs.append(seam)
     sasm.rooms.extend(placed[1:])       # the corridor is already in
 
@@ -3026,7 +3058,7 @@ def _pick_for(ctx, purpose, piece, tier, rng, ids=None):
     the registry's adopted ones when the plan carries library templates) come
     first: a piece that can hold one takes it, so the plan's containers —
     and the pools their lines bound — stay in play."""
-    from .library import binding_matches
+    from .library import binding_excluded, binding_matches
     lib = ctx.lib
     role = piece.get("role")
     size = list(piece.get("size") or [1, 1])
@@ -3095,6 +3127,7 @@ def _pick_for(ctx, purpose, piece, tier, rng, ids=None):
             for cat in cats:
                 objs = [o for o in sorted(lib.objects.values(), key=lambda o: o["id"])
                         if binding_matches(cat, o)
+                        and not binding_excluded(cats, o)
                         and (o["bands"] == ["*"] or ctx.band in o["bands"])
                         and t in o["wealth"]
                         and library_rooms.sleeps_right(role, o)
@@ -3135,9 +3168,9 @@ def _furnish_assembly(ctx, design, asm, tier, cond):
                 or "storage"
         # the room's pieces come from its family's own recipes, so their
         # roles bind under the family's purpose (a mill's workshop floor
-        # binds its workbench under workshop, not mill)
-        pick_purpose = library_rooms.purpose_for_family(ctx.lib, p.room.get("family")) \
-            or use
+        # binds its workbench under workshop, not mill) unless the room's
+        # purpose opts in to its own bindings
+        pick_purpose = _bind_purpose(ctx, p.room.get("family"), use) or use
         layout = RoomLayout()
         for piece in p.room.get("pieces") or []:
             rng = random.Random(f"{ctx.world_seed}|assembler|{design.name}|"

@@ -449,13 +449,19 @@ def _check_purposes(lib, err, warn):
             continue
         if p != "*" and p not in vocab_purposes:
             err(f"purposes: unknown purpose {p!r}")
+        if "furnishOwn" in (entry or {}) and not isinstance(entry["furnishOwn"], bool):
+            err(f"purposes.{p}: furnishOwn must be true or false")
         for role, cs in ((entry or {}).get("roles") or {}).items():
             if role not in roles:
                 err(f"purposes.{p}: unknown role {role!r}")
             if not isinstance(cs, list) or not cs:
                 err(f"purposes.{p}.{role}: needs a list of categories")
                 continue
+            if all(isinstance(c, str) and c.startswith("!") for c in cs):
+                err(f"purposes.{p}.{role}: needs a category, not only exclusions")
             for c in cs:
+                if c.startswith("!"):
+                    c = c[1:]
                 if "." in c:
                     if not any(binding_matches(c, o) for o in lib.objects.values()):
                         err(f"purposes.{p}.{role}: no object id matches {c!r}")
@@ -681,6 +687,43 @@ def wing_wealth(wing):
     return WING_WEALTH_OFFSETS.get(wing.get("purpose"), "building")
 
 
+WING_ROOM_GATES = ("minWealth", "maxWealth")
+
+
+def wing_room_fits(room, tier, tiers):
+    """Does a wing room stand in a building of wealth ``tier`` (report 015)?
+    A room with ``minWealth`` is dropped below that tier, one with
+    ``maxWealth`` above it; a room with neither always stands. A tier the
+    ladder does not know counts as modest."""
+    if tier not in tiers:
+        tier = "modest" if "modest" in tiers else (tiers[0] if tiers else tier)
+    i = tiers.index(tier) if tier in tiers else 0
+    lo, hi = room.get("minWealth"), room.get("maxWealth")
+    if lo in tiers and i < tiers.index(lo):
+        return False
+    if hi in tiers and i > tiers.index(hi):
+        return False
+    return True
+
+
+def wing_at_tier(wing, tier, tiers):
+    """The wing as it stands in a building of wealth ``tier``: a copy with
+    the rooms the tier drops taken out, and every connection that names one
+    of them. A wing with no gated room comes back as it is."""
+    rooms = wing.get("rooms") or []
+    if not any(isinstance(r, dict) and any(k in r for k in WING_ROOM_GATES)
+               for r in rooms):
+        return wing
+    keep = [r for r in rooms if wing_room_fits(r, tier, tiers)]
+    names = {r.get("name") for r in keep}
+    out = dict(wing)
+    out["rooms"] = keep
+    out["connections"] = [c for c in wing.get("connections") or []
+                          if isinstance(c, list) and len(c) == 2
+                          and c[0] in names and c[1] in names]
+    return out
+
+
 def _sides_fit(shape, sides):
     """Do a building's wing sides draw the shape it names?"""
     n, uniq = len(sides), set(sides)
@@ -719,43 +762,75 @@ def _check_wing(lib, w, err, warn, info):
     if w.get("entry") not in SIDES:
         err(f"{where}: entry must be one of {SIDES}")
     rooms = w.get("rooms") or []
-    if not 1 <= len(rooms) <= 8:
-        err(f"{where}: one to eight rooms")
     names = [x.get("name") for x in rooms]
     for d, n in Counter(names).items():
         if n > 1:
             err(f"{where}: room name {d!r} repeats")
+    tiers = list(lib.tiers)
+    gated = False
     for x in rooms:
         p = x.get("purpose")
         if p != "custom" and p not in lib.vocab.get("purposes", {}):
             err(f"{where}: room {x.get('name')} has unknown purpose {p!r}")
         if x.get("share") not in SHARES:
             err(f"{where}: room {x.get('name')} share must be one of {SHARES}")
-    adj = defaultdict(set)
+        for key in WING_ROOM_GATES:
+            if key in x:
+                gated = True
+                if x[key] not in tiers:
+                    err(f"{where}: room {x.get('name')} {key} must be one of "
+                        f"{tiers}, not {x[key]!r}")
+        lo, hi = x.get("minWealth"), x.get("maxWealth")
+        if lo in tiers and hi in tiers and tiers.index(lo) > tiers.index(hi):
+            err(f"{where}: room {x.get('name')} minWealth {lo!r} is above "
+                f"its maxWealth {hi!r}")
     for c in w.get("connections") or []:
         if not (isinstance(c, list) and len(c) == 2 and c[0] in names and c[1] in names):
             err(f"{where}: connection {c} names a missing room")
-            continue
-        adj[c[0]].add(c[1])
-        adj[c[1]].add(c[0])
     start = (w.get("entrance") or {}).get("room")
     if start not in names:
         err(f"{where}: entrance room {start!r} is not a room")
-    else:
-        seen, q = {start}, deque([start])
-        while q:
-            for nb in adj[q.popleft()] - seen:
-                seen.add(nb)
-                q.append(nb)
-        for n in names:
-            if n not in seen:
-                err(f"{where}: room {n} can't be reached from the entrance")
+    elif any(k in next(x for x in rooms if x.get("name") == start)
+             for k in WING_ROOM_GATES):
+        err(f"{where}: entrance room {start!r} can't carry minWealth or "
+            f"maxWealth: every tier needs its door")
     sleeps = w.get("sleeps")
     if sleeps not in WING_SLEEPS:
         err(f"{where}: sleeps must be one of {WING_SLEEPS}")
-    elif sleeps != "none" and not any(lib.family_of(x.get("purpose")) in SLEEP_FAMILIES
-                                      for x in rooms):
-        err(f"{where}: sleeps {sleeps!r} but no room to sleep in")
+    # the programme at every tier the wing's rooms are gated by (report 015):
+    # each must hold one to eight rooms, reach them all from the entrance,
+    # and keep a bed when the wing sleeps anyone; a wing with no gated room
+    # is checked once, and its messages name no tier
+    said = set()
+    for tier in (tiers if gated and tiers else [None]):
+        tw = wing_at_tier(w, tier, tiers) if tier is not None else w
+        trooms = tw.get("rooms") or []
+        tnames = [x.get("name") for x in trooms]
+        at = f" at {tier}" if tier is not None else ""
+
+        def once(msg):
+            if msg not in said:
+                said.add(msg)
+                err(msg)
+        if not 1 <= len(trooms) <= 8:
+            once(f"{where}: one to eight rooms{at}")
+        adj = defaultdict(set)
+        for c in tw.get("connections") or []:
+            if isinstance(c, list) and len(c) == 2 and c[0] in tnames and c[1] in tnames:
+                adj[c[0]].add(c[1])
+                adj[c[1]].add(c[0])
+        if start in tnames:
+            seen, q = {start}, deque([start])
+            while q:
+                for nb in adj[q.popleft()] - seen:
+                    seen.add(nb)
+                    q.append(nb)
+            for n in tnames:
+                if n not in seen:
+                    once(f"{where}: room {n} can't be reached from the entrance{at}")
+        if sleeps in WING_SLEEPS and sleeps != "none" and not any(
+                lib.family_of(x.get("purpose")) in SLEEP_FAMILIES for x in trooms):
+            once(f"{where}: sleeps {sleeps!r} but no room to sleep in{at}")
     if w.get("purpose") == "sleeping" and sleeps == "none":
         warn(f"{where}: a sleeping wing that sleeps nobody")
     wealth = w.get("wealth")
@@ -1748,6 +1823,13 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
             if not _int_cell(cellar) or (bfp is not None and not _inside(cellar, bfp)):
                 err(f"{bw}: bulkhead cellar {cellar!r} is not a cell inside "
                     f"the basement")
+        # the stairs against the ground: judged only on a basement placed
+        # inside the footprint — anything else is already reported
+        placed = _int_cell(at) and bfp is not None and fp is not None \
+            and 0 <= at[0] and 0 <= at[1] \
+            and at[0] + bfp[0] <= fp[0] and at[1] + bfp[1] <= fp[1]
+        _check_cellar_stairs(base, bfp, at if placed else None, parts,
+                             wing_rects, by_name, bw, err)
 
     # sleeps: what the stamp advertises to cover residents — every placed
     # room whose record is a sleep family, inline records and the basement's
@@ -1770,6 +1852,61 @@ def _check_built(lib, b, by_id, retired_ids, groups, err, warn):
         err(f"{where}: sleeps {b.get('sleeps')} is not the placed bedrooms' {total}")
 
 
+def _check_cellar_stairs(base, bfp, at, parts, wing_rects, by_name, bw, err):
+    """The basement's place under its part and its stairs' two ends: ``part``
+    names the wing the cellar lies under, a cellar stair stands on a cellar
+    room's floor, right under its ground stair (the ground cell less ``at``),
+    and a bulkhead lands inside the cellar — right under its hatch when the
+    hatch stands over the basement's footprint, on a cellar floor beside
+    it when the hatch stands past it (the stair runs in under the wall)."""
+    part = base.get("part")
+    rect = None
+    if part is None:
+        err(f"{bw}: part is required — the wing the cellar lies under")
+    elif part not in parts:
+        err(f"{bw}: part {part!r} names none of the entry's wings")
+    else:
+        rect = wing_rects[parts.index(part)]
+    stairs = base.get("stairs") if isinstance(base.get("stairs"), dict) else {}
+    ground, cell = stairs.get("ground"), stairs.get("cellar")
+    bh = base.get("bulkhead") if isinstance(base.get("bulkhead"), dict) else {}
+    floors = [r for r, _rec in by_name.values() if r is not None]
+    ends = [("stairs.cellar", cell)]
+    if bh:
+        ends.append(("bulkhead cellar", bh.get("cellar")))
+    for label, c in ends:
+        if _int_cell(c) and bfp is not None and _inside(c, bfp) and floors \
+                and not any(_in_rect(r, c) for r in floors):
+            err(f"{bw}: {label} {c} is on no cellar room's floor")
+    if bh and _int_cell(cell) and cell == bh.get("cellar"):
+        err(f"{bw}: the bulkhead lands on stairs.cellar {cell}: each stair "
+            f"has a cell of its own")
+    if not _int_cell(at):
+        return
+    if base.get("entry") == "stair" and _int_cell(ground):
+        if rect is not None and not _in_rect(rect, ground):
+            err(f"{bw}: stairs.ground {ground} is outside part {part!r}'s "
+                f"rect {list(rect)}")
+        if _int_cell(cell) and [ground[0] - at[0], ground[1] - at[1]] != list(cell):
+            err(f"{bw}: stairs.cellar {cell} is not under stairs.ground "
+                f"{ground} (at {at} puts "
+                f"{[ground[0] - at[0], ground[1] - at[1]]} under it): a "
+                f"stair's two ends stand on one cell")
+    landings = []
+    if base.get("entry") == "bulkhead":
+        landings.append(("stairs", ground, cell))
+    if bh:
+        landings.append(("bulkhead", bh.get("cell"), bh.get("cellar")))
+    for label, hatch, land in landings:
+        if not (_int_cell(hatch) and _int_cell(land)) or bfp is None:
+            continue
+        under = [hatch[0] - at[0], hatch[1] - at[1]]
+        if _inside(under, bfp) and list(land) != under:
+            err(f"{bw}: the {label} cell {hatch} stands over cellar cell "
+                f"{under}, but its stair lands at {land}: a bulkhead lands "
+                f"right under its hatch")
+
+
 def check_built(lib, err, warn, rooms=None, groups=None):
     """Every built entry (design 14): a whole building frozen as data — room
     references with their placements, inline records for the rooms the build
@@ -1778,8 +1915,11 @@ def check_built(lib, err, warn, rooms=None, groups=None):
     building's own frame — and bl-04's geometry: a stair's two ends stand on
     one cell, storey over storey; a door on an inline room stands on one of
     its record's own ``doors`` offsets; the basement stands under the
-    building (the foundation rule); the entry stands in its own band's file.
-    Reachability is still left to the build gate. A retired entry still checks — its id
+    building (the foundation rule); the entry stands in its own band's file;
+    and the cellar's stairs: the basement names the ``part`` it lies under,
+    each cellar stair stands right under its ground stair, and a bulkhead
+    lands inside the cellar (right under its hatch when the hatch stands
+    over it). Reachability is still left to the build gate. A retired entry still checks — its id
     is never reused, but the data must stay valid. ``rooms`` is the fixed
     rooms list and ``groups`` the groups table (``fixed_rooms.load()`` and
     ``room_groups.load()`` when left out); with no built entries there is
@@ -1846,11 +1986,22 @@ def check(lib, sources_path=SOURCES_PATH):
 
 def binding_matches(entry, obj):
     """A purpose binding entry names a category ("rack") or an object id or
-    id prefix ("rack.weapon"), which picks out pieces a category lumps together."""
+    id prefix ("rack.weapon"), which picks out pieces a category lumps together.
+    An entry starting with "!" excludes instead and matches nothing here (see
+    ``binding_excluded``)."""
+    if entry.startswith("!"):
+        return False
     if "." in entry:
         oid = obj.get("id") or ""
         return oid == entry or oid.startswith(entry + ".")
     return obj.get("category") == entry
+
+
+def binding_excluded(entries, obj):
+    """Whether a binding list keeps ``obj`` out: an entry "!<category or id>"
+    removes what it names from every other entry of the list, so a threshing
+    barn's ["feed", "!feed.stall"] takes troughs and hay but never a stall."""
+    return any(e.startswith("!") and binding_matches(e[1:], obj) for e in entries)
 
 
 def candidates(lib, purpose, role, size, band, tier):
@@ -1862,7 +2013,7 @@ def candidates(lib, purpose, role, size, band, tier):
     out = []
     for cat in entry:
         for o in lib.objects.values():
-            if not binding_matches(cat, o):
+            if not binding_matches(cat, o) or binding_excluded(entry, o):
                 continue
             if o.get("bands") != ["*"] and band not in (o.get("bands") or []):
                 continue

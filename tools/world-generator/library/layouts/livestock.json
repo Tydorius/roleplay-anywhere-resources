@@ -1,0 +1,57 @@
+{
+  "layouts": [
+    {
+      "id": "livestock.small.a",
+      "family": "livestock",
+      "sizeBands": ["small"],
+      "minInterior": [4, 4],
+      "maxInterior": [6, 4],
+      "slots": [
+        {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": 2, "back": "wall"},
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"}
+      ]
+    },
+    {
+      "id": "livestock.small.b",
+      "family": "livestock",
+      "sizeBands": ["small", "medium"],
+      "minInterior": [4, 4],
+      "maxInterior": [7, 6],
+      "slots": [
+        {"id": "pens", "role": "animal.pen", "size": [2, 1], "anchor": "row:far", "count": 2, "back": "wall"},
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:pens", "back": "wall"}
+      ],
+      "grow": [
+        {"role": "storage.hay", "size": [1, 1], "anchor": "beside:pens"}
+      ]
+    },
+    {
+      "id": "livestock.medium.a",
+      "family": "livestock",
+      "sizeBands": ["medium"],
+      "minInterior": [6, 5],
+      "maxInterior": [10, 6],
+      "slots": [
+        {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": [3, 4], "back": "wall"},
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"},
+        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "beside:stalls"}
+      ],
+      "grow": [
+        {"role": "work.tool", "size": [1, 1], "anchor": "beside:stalls", "back": "wall"}
+      ]
+    },
+    {
+      "id": "livestock.large.a",
+      "family": "livestock",
+      "sizeBands": ["large"],
+      "minInterior": [8, 7],
+      "maxInterior": [14, 12],
+      "slots": [
+        {"id": "stalls", "role": "animal.stall", "size": [1, 2], "anchor": "row:far", "count": [4, 6], "back": "wall"},
+        {"id": "trough", "role": "animal", "size": [2, 1], "anchor": "beside:stalls", "back": "wall"},
+        {"id": "hay", "role": "storage.hay", "size": [1, 1], "anchor": "beside:stalls", "count": 2},
+        {"id": "tools", "role": "work.tool", "size": [1, 1], "anchor": "beside:stalls", "back": "wall"}
+      ]
+    }
+  ]
+}

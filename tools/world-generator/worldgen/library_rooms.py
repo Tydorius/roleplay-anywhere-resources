@@ -14,7 +14,7 @@ import os
 import random
 from dataclasses import dataclass, field
 
-from .library import binding_matches, fill_text
+from .library import binding_excluded, binding_matches, fill_text
 from .model import FurniturePlan
 
 GROW_SHARE = 0.35        # grow slots are added while furniture covers less than this
@@ -98,6 +98,7 @@ def pick_object(lib, purpose, role, size, band, tier, rng, genre=None, prefer=()
         for cat in cats:
             objs = [o for o in sorted(lib.objects.values(), key=lambda o: o["id"])
                     if binding_matches(cat, o)
+                    and not binding_excluded(cats, o)
                     and (o["bands"] == ["*"] or band in o["bands"])
                     and t in o["wealth"]
                     and (size is None or _fits(o["size"], size))

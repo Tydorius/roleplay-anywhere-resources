@@ -1,20 +1,38 @@
 {
   "wings": [
     {
+      "id": "farm.house.industrial",
+      "purpose": "common_rooms",
+      "kinds": ["farmstead", "farmhouse", "grange", "homestead", "farm"],
+      "bands": ["industrial"],
+      "storeys": 1,
+      "entry": "south",
+      "rooms": [
+        {"name": "Hall",        "purpose": "living_room", "share": "medium"},
+        {"name": "Kitchen",     "purpose": "kitchen",     "share": "small"},
+        {"name": "Scullery",    "purpose": "scullery",    "share": "small"},
+        {"name": "Bedchamber",  "purpose": "bedroom",     "share": "small"}
+      ],
+      "connections": [["Hall", "Kitchen"], ["Kitchen", "Scullery"], ["Hall", "Bedchamber"]],
+      "entrance": {"room": "Hall"},
+      "sleeps": "residents",
+      "wealth": "building"
+    },
+    {
       "id": "farm.sheds.industrial",
       "purpose": "stables",
       "kinds": ["barn", "threshing barn", "granary", "dairy", "steading", "farm sheds"],
       "bands": ["industrial"],
-      "storeys": 2,
+      "storeys": 1,
       "entry": "west",
       "rooms": [
         {"name": "Threshing barn", "purpose": "barn",    "share": "large"},
         {"name": "Granary",        "purpose": "granary", "share": "medium"},
         {"name": "Dairy",          "purpose": "dairy",   "share": "small"},
-        {"name": "Hayloft",        "purpose": "hayloft", "share": "small"}
+        {"name": "Byre",           "purpose": "byre",    "share": "small"}
       ],
       "connections": [["Threshing barn", "Granary"], ["Threshing barn", "Dairy"],
-                      ["Threshing barn", "Hayloft"]],
+                      ["Threshing barn", "Byre"]],
       "entrance": {"room": "Threshing barn"},
       "sleeps": "none"
     }

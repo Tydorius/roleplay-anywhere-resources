@@ -8,8 +8,8 @@
   "source": "freeze",
   "shape": "spine",
   "footprint": [
-    33,
-    31
+    52,
+    17
   ],
   "sleeps": {
     "singles": 0,
@@ -20,7 +20,7 @@
     "room": "Reception",
     "cell": [
       0,
-      14
+      7
     ]
   },
   "wings": [
@@ -29,7 +29,7 @@
       "part": "clinic.spine gate",
       "rect": [
         0,
-        12,
+        5,
         17,
         6
       ],
@@ -40,7 +40,7 @@
               "name": "Reception",
               "at": [
                 1,
-                13
+                6
               ],
               "inline": {
                 "id": "office.small.1.tight",
@@ -191,7 +191,7 @@
               "name": "Waiting room",
               "at": [
                 9,
-                13
+                6
               ],
               "inline": {
                 "id": "common_room.medium.2.roomy",
@@ -330,11 +330,11 @@
               "cells": [
                 [
                   7,
-                  15
+                  8
                 ],
                 [
                   8,
-                  15
+                  8
                 ]
               ]
             },
@@ -344,7 +344,7 @@
               "cells": [
                 [
                   16,
-                  15
+                  8
                 ]
               ]
             }
@@ -359,8 +359,8 @@
       "rect": [
         18,
         0,
-        6,
-        14
+        16,
+        7
       ],
       "storeys": [
         {
@@ -369,10 +369,10 @@
               "name": "Consultation room",
               "at": [
                 19,
-                8
+                1
               ],
               "inline": {
-                "id": "clinic.small.1.roomy",
+                "id": "clinic.medium.1.roomy",
                 "family": "clinic",
                 "clearance": "roomy",
                 "style": "flush",
@@ -380,21 +380,35 @@
                   "wealthy"
                 ],
                 "size": [
-                  4,
+                  9,
                   5
                 ],
                 "pieces": [
                   {
-                    "role": "seat",
+                    "role": "med.supply",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      2,
+                      0,
                       0
                     ],
-                    "group": "med.station.seat.light.big.opt",
+                    "group": "med.supply.single",
+                    "optional": false,
+                    "back": "west"
+                  },
+                  {
+                    "role": "med.screen",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      0
+                    ],
+                    "group": "med.station.med.screen",
                     "optional": false
                   },
                   {
@@ -404,37 +418,12 @@
                       2
                     ],
                     "at": [
-                      3,
+                      5,
                       0
                     ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": false
-                  },
-                  {
-                    "role": "light.big",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      2,
-                      1
-                    ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": true
-                  },
-                  {
-                    "role": "wash.basin",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      0,
-                      4
-                    ],
-                    "group": "wash.basin.single.clinic1",
-                    "optional": false
+                    "group": "med.station.med.screen",
+                    "optional": false,
+                    "back": "north"
                   },
                   {
                     "role": "med.supply",
@@ -443,65 +432,127 @@
                       1
                     ],
                     "at": [
-                      3,
-                      4
+                      8,
+                      1
                     ],
                     "group": "med.supply.single",
                     "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "seat",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      0,
+                      4
+                    ],
+                    "group": "desk.seat2",
+                    "optional": false
+                  },
+                  {
+                    "role": "desk",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      2,
+                      4
+                    ],
+                    "group": "desk.seat2",
+                    "optional": false,
                     "back": "south"
+                  },
+                  {
+                    "role": "seat",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      4
+                    ],
+                    "group": "desk.seat2",
+                    "optional": false
+                  },
+                  {
+                    "role": "wash.basin",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      7,
+                      4
+                    ],
+                    "group": "wash.basin.single.clinic1",
+                    "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "clinic.small.a",
+                "recipe": "clinic.medium.c",
                 "doors": {
                   "north": [
-                    0,
-                    1
+                    2,
+                    3,
+                    4,
+                    6,
+                    7,
+                    8
                   ],
                   "south": [
-                    1,
-                    2
+                    5,
+                    6,
+                    8
                   ],
                   "west": [
-                    0,
                     1,
                     2,
                     3
                   ],
                   "east": [
+                    0,
                     2,
-                    3
+                    3,
+                    4
                   ]
                 },
                 "sleeps": {
                   "singles": 0,
                   "couples": 0
                 },
-                "sizeBand": "small",
+                "sizeBand": "medium",
                 "stretch": {
                   "x": [
-                    3,
-                    4
+                    2,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
                   ],
                   "y": [
-                    0,
                     2,
                     3,
                     4
                   ]
                 }
               },
-              "use": "surgery"
+              "use": "consulting"
             },
             {
               "name": "Treatment room",
               "at": [
-                19,
+                30,
                 1
               ],
               "inline": {
-                "id": "clinic.small.1.roomy",
+                "id": "clinic.small.5.roomy",
                 "family": "clinic",
                 "clearance": "roomy",
                 "style": "flush",
@@ -509,48 +560,36 @@
                   "wealthy"
                 ],
                 "size": [
-                  4,
+                  3,
                   5
                 ],
                 "pieces": [
                   {
-                    "role": "seat",
+                    "role": "med.supply",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
                       2,
-                      0
+                      3
                     ],
-                    "group": "med.station.seat.light.big.opt",
+                    "group": "med.station.med.supply.med.screen",
                     "optional": false
                   },
                   {
                     "role": "med.station",
                     "size": [
-                      1,
-                      2
-                    ],
-                    "at": [
-                      3,
-                      0
-                    ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": false
-                  },
-                  {
-                    "role": "light.big",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
                       2,
                       1
                     ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": true
+                    "at": [
+                      1,
+                      4
+                    ],
+                    "group": "med.station.med.supply.med.screen",
+                    "optional": false,
+                    "back": "east"
                   },
                   {
                     "role": "wash.basin",
@@ -559,48 +598,48 @@
                       1
                     ],
                     "at": [
-                      0,
-                      4
+                      1,
+                      0
                     ],
                     "group": "wash.basin.single.clinic1",
                     "optional": false
                   },
                   {
-                    "role": "med.supply",
+                    "role": "med.screen",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      3,
-                      4
+                      1,
+                      3
                     ],
-                    "group": "med.supply.single",
-                    "optional": false,
-                    "back": "south"
+                    "group": "med.station.med.supply.med.screen",
+                    "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "clinic.small.a",
+                "recipe": "clinic.small.c",
                 "doors": {
-                  "north": [
+                  "east": [
                     0,
-                    1
-                  ],
-                  "south": [
                     1,
                     2
+                  ],
+                  "south": [
+                    0
                   ],
                   "west": [
                     0,
                     1,
                     2,
-                    3
+                    3,
+                    4
                   ],
-                  "east": [
-                    2,
-                    3
+                  "north": [
+                    0,
+                    2
                   ]
                 },
                 "sleeps": {
@@ -609,19 +648,17 @@
                 },
                 "sizeBand": "small",
                 "stretch": {
-                  "x": [
-                    3,
-                    4
-                  ],
                   "y": [
                     0,
+                    1,
                     2,
                     3,
-                    4
+                    4,
+                    5
                   ]
                 }
               },
-              "use": "surgery"
+              "use": "treatment"
             }
           ],
           "doors": [
@@ -630,32 +667,32 @@
               "b": "Treatment room",
               "cells": [
                 [
-                  20,
-                  7
+                  28,
+                  3
                 ],
                 [
-                  20,
+                  29,
+                  3
+                ]
+              ]
+            },
+            {
+              "a": "Consultation room",
+              "b": null,
+              "cells": [
+                [
+                  23,
+                  0
+                ]
+              ]
+            },
+            {
+              "a": "Consultation room",
+              "b": null,
+              "cells": [
+                [
+                  25,
                   6
-                ]
-              ]
-            },
-            {
-              "a": "Consultation room",
-              "b": null,
-              "cells": [
-                [
-                  18,
-                  10
-                ]
-              ]
-            },
-            {
-              "a": "Consultation room",
-              "b": null,
-              "cells": [
-                [
-                  20,
-                  13
                 ]
               ]
             }
@@ -669,9 +706,9 @@
       "part": "clinic.care 2",
       "rect": [
         18,
-        17,
-        6,
-        14
+        10,
+        16,
+        7
       ],
       "storeys": [
         {
@@ -680,10 +717,10 @@
               "name": "Consultation room",
               "at": [
                 19,
-                18
+                11
               ],
               "inline": {
-                "id": "clinic.small.1.roomy",
+                "id": "clinic.medium.1.roomy",
                 "family": "clinic",
                 "clearance": "roomy",
                 "style": "flush",
@@ -691,21 +728,35 @@
                   "wealthy"
                 ],
                 "size": [
-                  4,
+                  9,
                   5
                 ],
                 "pieces": [
                   {
-                    "role": "seat",
+                    "role": "med.station",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      0,
+                      0
+                    ],
+                    "group": "med.station.med.screen",
+                    "optional": false,
+                    "back": "west"
+                  },
+                  {
+                    "role": "med.screen",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      2,
+                      4,
                       0
                     ],
-                    "group": "med.station.seat.light.big.opt",
+                    "group": "med.station.med.screen",
                     "optional": false
                   },
                   {
@@ -715,36 +766,38 @@
                       2
                     ],
                     "at": [
-                      3,
+                      5,
                       0
                     ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": false
+                    "group": "med.station.med.screen",
+                    "optional": false,
+                    "back": "north"
                   },
                   {
-                    "role": "light.big",
+                    "role": "med.supply",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      2,
-                      1
+                      8,
+                      0
                     ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": true
+                    "group": "med.supply.single",
+                    "optional": false,
+                    "back": "east"
                   },
                   {
-                    "role": "wash.basin",
+                    "role": "med.screen",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
                       0,
-                      4
+                      1
                     ],
-                    "group": "wash.basin.single.clinic1",
+                    "group": "med.station.med.screen",
                     "optional": false
                   },
                   {
@@ -754,76 +807,39 @@
                       1
                     ],
                     "at": [
-                      3,
+                      0,
                       4
                     ],
                     "group": "med.supply.single",
                     "optional": false,
                     "back": "south"
-                  }
-                ],
-                "outdoor": false,
-                "symmetric": false,
-                "recipe": "clinic.small.a",
-                "doors": {
-                  "north": [
-                    0,
-                    1
-                  ],
-                  "south": [
-                    1,
-                    2
-                  ],
-                  "west": [
-                    0,
-                    1,
-                    2,
-                    3
-                  ],
-                  "east": [
-                    2,
-                    3
-                  ]
-                },
-                "sleeps": {
-                  "singles": 0,
-                  "couples": 0
-                },
-                "sizeBand": "small",
-                "stretch": {
-                  "x": [
-                    3,
-                    4
-                  ],
-                  "y": [
-                    0,
-                    2,
-                    3,
-                    4
-                  ]
-                }
-              },
-              "use": "surgery"
-            },
-            {
-              "name": "Treatment room",
-              "at": [
-                19,
-                25
-              ],
-              "inline": {
-                "id": "clinic.small.1.roomy",
-                "family": "clinic",
-                "clearance": "roomy",
-                "style": "flush",
-                "wealth": [
-                  "wealthy"
-                ],
-                "size": [
-                  4,
-                  5
-                ],
-                "pieces": [
+                  },
+                  {
+                    "role": "computer",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      4
+                    ],
+                    "group": "desk.seat.computer.opt",
+                    "optional": true
+                  },
+                  {
+                    "role": "desk",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      4
+                    ],
+                    "group": "desk.seat.computer.opt",
+                    "optional": false
+                  },
                   {
                     "role": "seat",
                     "size": [
@@ -831,37 +847,106 @@
                       1
                     ],
                     "at": [
-                      1,
+                      6,
                       4
                     ],
-                    "group": "med.station.seat.light.big.opt",
+                    "group": "desk.seat.computer.opt",
                     "optional": false
-                  },
+                  }
+                ],
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "clinic.medium.b",
+                "doors": {
+                  "north": [
+                    2,
+                    3,
+                    6,
+                    7
+                  ],
+                  "south": [
+                    1,
+                    2,
+                    7,
+                    8
+                  ],
+                  "west": [
+                    2,
+                    3
+                  ],
+                  "east": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "sizeBand": "medium",
+                "stretch": {
+                  "x": [
+                    2,
+                    3,
+                    4,
+                    6
+                  ],
+                  "y": [
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              },
+              "use": "consulting"
+            },
+            {
+              "name": "Treatment room",
+              "at": [
+                30,
+                11
+              ],
+              "inline": {
+                "id": "clinic.small.5.roomy",
+                "family": "clinic",
+                "clearance": "roomy",
+                "style": "flush",
+                "wealth": [
+                  "wealthy"
+                ],
+                "size": [
+                  3,
+                  5
+                ],
+                "pieces": [
                   {
-                    "role": "med.station",
-                    "size": [
-                      1,
-                      2
-                    ],
-                    "at": [
-                      0,
-                      3
-                    ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": false
-                  },
-                  {
-                    "role": "light.big",
+                    "role": "med.supply",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      1,
+                      2,
                       3
                     ],
-                    "group": "med.station.seat.light.big.opt",
-                    "optional": true
+                    "group": "med.station.med.supply.med.screen",
+                    "optional": false
+                  },
+                  {
+                    "role": "med.station",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      4
+                    ],
+                    "group": "med.station.med.supply.med.screen",
+                    "optional": false,
+                    "back": "east"
                   },
                   {
                     "role": "wash.basin",
@@ -870,47 +955,47 @@
                       1
                     ],
                     "at": [
-                      3,
+                      1,
                       0
                     ],
                     "group": "wash.basin.single.clinic1",
                     "optional": false
                   },
                   {
-                    "role": "med.supply",
+                    "role": "med.screen",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      0,
-                      0
+                      1,
+                      3
                     ],
-                    "group": "med.supply.single",
-                    "optional": false,
-                    "back": "north"
+                    "group": "med.station.med.supply.med.screen",
+                    "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "clinic.small.a",
+                "recipe": "clinic.small.c",
                 "doors": {
                   "east": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "south": [
+                    0
+                  ],
+                  "west": [
+                    0,
                     1,
                     2,
                     3,
                     4
                   ],
-                  "south": [
-                    2,
-                    3
-                  ],
-                  "west": [
-                    1,
-                    2
-                  ],
                   "north": [
-                    1,
+                    0,
                     2
                   ]
                 },
@@ -920,19 +1005,17 @@
                 },
                 "sizeBand": "small",
                 "stretch": {
-                  "x": [
-                    0,
-                    1
-                  ],
                   "y": [
+                    0,
                     1,
                     2,
                     3,
+                    4,
                     5
                   ]
                 }
               },
-              "use": "surgery"
+              "use": "treatment"
             }
           ],
           "doors": [
@@ -941,12 +1024,12 @@
               "b": "Treatment room",
               "cells": [
                 [
-                  21,
-                  23
+                  28,
+                  13
                 ],
                 [
-                  21,
-                  24
+                  29,
+                  13
                 ]
               ]
             },
@@ -955,8 +1038,8 @@
               "b": null,
               "cells": [
                 [
-                  20,
-                  17
+                  25,
+                  10
                 ]
               ]
             }
@@ -969,19 +1052,19 @@
       "wing": "clinic.service",
       "part": "clinic.service",
       "rect": [
-        25,
-        2,
-        7,
-        12
+        35,
+        1,
+        16,
+        6
       ],
       "storeys": [
         {
           "rooms": [
             {
-              "name": "Waiting room",
+              "name": "Staff room",
               "at": [
-                26,
-                9
+                40,
+                2
               ],
               "inline": {
                 "id": "common_room.small.1.roomy",
@@ -1098,11 +1181,11 @@
             {
               "name": "Stores",
               "at": [
-                26,
-                3
+                47,
+                2
               ],
               "inline": {
-                "id": "storage.small.1.roomy",
+                "id": "storage.small.4.roomy",
                 "family": "storage",
                 "clearance": "roomy",
                 "style": "flush",
@@ -1110,23 +1193,10 @@
                   "wealthy"
                 ],
                 "size": [
-                  5,
+                  3,
                   4
                 ],
                 "pieces": [
-                  {
-                    "role": "storage.bulk",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      0,
-                      0
-                    ],
-                    "group": "storage.bulk.single.storage",
-                    "optional": false
-                  },
                   {
                     "role": "shelving",
                     "size": [
@@ -1134,25 +1204,12 @@
                       1
                     ],
                     "at": [
-                      3,
+                      0,
                       0
                     ],
                     "group": "shelving.single.storage1",
                     "optional": false,
                     "back": "north"
-                  },
-                  {
-                    "role": "storage.bulk",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      0,
-                      3
-                    ],
-                    "group": "storage.bulk.single.storage",
-                    "optional": false
                   },
                   {
                     "role": "storage.small",
@@ -1161,33 +1218,33 @@
                       1
                     ],
                     "at": [
-                      4,
+                      0,
                       3
                     ],
-                    "group": "storage.small.single.storage2",
+                    "group": "storage.small.single.storage3",
                     "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "storage.small.b",
+                "recipe": "storage.tiny.a",
                 "doors": {
                   "north": [
-                    1,
                     2
                   ],
                   "south": [
                     1,
-                    2,
-                    3
+                    2
                   ],
                   "west": [
                     1,
                     2
                   ],
                   "east": [
+                    0,
                     1,
-                    2
+                    2,
+                    3
                   ]
                 },
                 "sleeps": {
@@ -1197,11 +1254,7 @@
                 "sizeBand": "small",
                 "stretch": {
                   "x": [
-                    0,
-                    1,
-                    2,
-                    3,
-                    5
+                    0
                   ],
                   "y": [
                     1,
@@ -1212,40 +1265,65 @@
                 }
               },
               "use": "storage"
+            },
+            {
+              "name": "WC",
+              "at": [
+                36,
+                2
+              ],
+              "room": "privy.small.a.tight.flush",
+              "turn": 3,
+              "mirror": false,
+              "use": "water_closet"
             }
           ],
           "doors": [
             {
-              "a": "Waiting room",
+              "a": "Staff room",
               "b": "Stores",
               "cells": [
                 [
-                  28,
-                  8
+                  45,
+                  4
                 ],
                 [
-                  28,
-                  7
-                ]
-              ]
-            },
-            {
-              "a": "Waiting room",
-              "b": null,
-              "cells": [
-                [
-                  28,
-                  13
-                ]
-              ]
-            },
-            {
-              "a": "Stores",
-              "b": null,
-              "cells": [
-                [
-                  25,
+                  46,
                   4
+                ]
+              ]
+            },
+            {
+              "a": "Staff room",
+              "b": "WC",
+              "cells": [
+                [
+                  39,
+                  4
+                ],
+                [
+                  38,
+                  4
+                ]
+              ]
+            },
+            {
+              "a": "Staff room",
+              "b": null,
+              "cells": [
+                [
+                  42,
+                  1
+                ]
+              ]
+            },
+            {
+              "a": "Staff room",
+              "b": null,
+              "cells": [
+                [
+                  42,
+                  6
                 ]
               ]
             }
@@ -1259,8 +1337,8 @@
     {
       "rect": [
         17,
-        14,
-        16,
+        7,
+        35,
         3
       ],
       "wall": "timber",

@@ -1016,6 +1016,81 @@
       ]
     }
   },
+  "consulting": {
+    "furnishOwn": true,
+    "roles": {
+      "med.station": [
+        "medical.exam_table",
+        "medical.herbalist_table",
+        "medical"
+      ],
+      "desk": [
+        "desk",
+        "table.round_small"
+      ],
+      "seat": [
+        "chair"
+      ],
+      "med.supply": [
+        "cabinet.medicine",
+        "medical.trolley",
+        "cabinet"
+      ]
+    }
+  },
+  "treatment": {
+    "furnishOwn": true,
+    "roles": {
+      "med.station": [
+        "medical.treatment_table",
+        "medical.operating_table",
+        "medical.exam_table"
+      ],
+      "med.supply": [
+        "medical.trolley",
+        "cabinet.medicine",
+        "medical.iv_stand",
+        "medical.autoclave",
+        "cabinet"
+      ],
+      "wash.basin": [
+        "sink"
+      ],
+      "table.work": [
+        "counter",
+        "table"
+      ]
+    }
+  },
+  "medbay": {
+    "furnishOwn": true,
+    "roles": {
+      "med.station": [
+        "medical.autodoc",
+        "medical.treatment_table",
+        "medical.exam_table",
+        "medical.operating_table"
+      ],
+      "med.supply": [
+        "medical.trolley",
+        "cabinet.medicine",
+        "medical.iv_stand",
+        "medical.autoclave",
+        "cabinet"
+      ],
+      "med.bed": [
+        "hospital_bed",
+        "bed"
+      ],
+      "wash.basin": [
+        "sink"
+      ],
+      "table.work": [
+        "counter",
+        "table"
+      ]
+    }
+  },
   "cell": {
     "roles": {}
   },
@@ -1218,20 +1293,24 @@
         "feed",
         "sack",
         "crate",
-        "barrel"
+        "barrel",
+        "!feed.stall"
       ],
       "work.material": [
         "feed",
-        "firewood"
+        "firewood",
+        "!feed.stall"
       ],
       "animal": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "machine": [
         "farm_machine"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ]
     }
   },
@@ -1388,13 +1467,15 @@
       "animal": [
         "feed",
         "coop",
-        "crate"
+        "crate",
+        "!feed.stall"
       ],
       "animal.pen": [
         "pen"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.bulk": [
         "barrel",
@@ -1421,7 +1502,8 @@
     "roles": {
       "animal": [
         "feed",
-        "crate"
+        "crate",
+        "!feed.stall"
       ],
       "animal.pen": [
         "pen"
@@ -1543,7 +1625,8 @@
         "farm_machine"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.bulk": [
         "sack",
@@ -1562,7 +1645,8 @@
         "farm_machine"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "work.tool": [
         "rack",
@@ -1580,7 +1664,8 @@
         "chest"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ]
     }
   },
@@ -1598,18 +1683,21 @@
         "sack"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ]
     }
   },
   "hayloft": {
     "roles": {
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.bulk": [
         "feed",
-        "sack"
+        "sack",
+        "!feed.stall"
       ],
       "machine": [
         "farm_machine"
@@ -1689,12 +1777,110 @@
       ],
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "storage.cold": [
         "fridge",
         "barrel",
         "chest"
+      ]
+    }
+  },
+  "livestock_barn": {
+    "roles": {
+      "animal.stall": [
+        "feed.stall",
+        "crate"
+      ],
+      "animal": [
+        "feed.trough",
+        "feed.tube_feeder",
+        "feed.hay_rack",
+        "pen"
+      ],
+      "storage.hay": [
+        "feed.hay_bale",
+        "feed.loft_stack",
+        "feed.rick",
+        "feed.hay_rack",
+        "crate"
+      ],
+      "storage.bulk": [
+        "sack",
+        "feed.hay_bale",
+        "crate"
+      ],
+      "work.tool": [
+        "rack.tool",
+        "rack",
+        "chest"
+      ],
+      "waste": [
+        "muck",
+        "bin"
+      ],
+      "animal.pen": [
+        "pen",
+        "crate"
+      ]
+    }
+  },
+  "calving_pen": {
+    "roles": {
+      "animal.pen": [
+        "pen",
+        "crate"
+      ],
+      "animal": [
+        "feed.trough",
+        "feed.tube_feeder",
+        "feed.hay_rack",
+        "pen"
+      ],
+      "storage.hay": [
+        "feed.hay_bale",
+        "feed.loft_stack",
+        "feed.rick",
+        "feed.hay_rack",
+        "crate"
+      ],
+      "storage.bulk": [
+        "sack",
+        "feed.hay_bale",
+        "crate"
+      ],
+      "work.tool": [
+        "rack.tool",
+        "rack",
+        "chest"
+      ],
+      "waste": [
+        "muck",
+        "bin"
+      ],
+      "animal.stall": [
+        "pen",
+        "feed.trough",
+        "crate"
+      ]
+    }
+  },
+  "feed_store": {
+    "furnishOwn": true,
+    "roles": {
+      "storage.bulk": [
+        "sack.grain",
+        "feed.hay_bale",
+        "granary",
+        "crate"
+      ],
+      "table.work": [
+        "table",
+        "workbench"
+      ],
+      "shelving": [
+        "shelf"
       ]
     }
   },
@@ -1734,14 +1920,16 @@
     "roles": {
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
         "bin"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ]
     }
   },
@@ -1749,14 +1937,16 @@
     "roles": {
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
         "bin"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ]
     }
   },
@@ -1768,10 +1958,12 @@
         "coop.dovecote",
         "coop.perch_rack",
         "coop.nest_box",
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
@@ -1787,10 +1979,12 @@
         "coop.dovecote",
         "coop.perch_rack",
         "coop.nest_box",
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
@@ -1806,10 +2000,12 @@
         "coop.dovecote",
         "coop.perch_rack",
         "coop.nest_box",
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
@@ -1824,10 +2020,12 @@
       ],
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
@@ -1842,10 +2040,12 @@
       ],
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",
@@ -1860,10 +2060,12 @@
       ],
       "animal": [
         "feed",
-        "pen"
+        "pen",
+        "!feed.stall"
       ],
       "storage.hay": [
-        "feed"
+        "feed",
+        "!feed.stall"
       ],
       "waste": [
         "muck",

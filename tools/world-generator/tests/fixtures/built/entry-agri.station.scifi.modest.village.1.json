@@ -8,7 +8,7 @@
   "source": "freeze",
   "shape": "spine",
   "footprint": [
-    63,
+    54,
     23
   ],
   "sleeps": {
@@ -17,7 +17,7 @@
   },
   "entrance": {
     "part": "agri.station gate",
-    "room": "Grow bay",
+    "room": "Airlock",
     "cell": [
       0,
       14
@@ -25,100 +25,126 @@
   },
   "wings": [
     {
-      "wing": "agri.dome",
+      "wing": "station.entry",
       "part": "agri.station gate",
       "rect": [
         0,
-        3,
-        23,
-        16
+        12,
+        14,
+        6
       ],
       "storeys": [
         {
           "rooms": [
             {
-              "name": "Grow bay",
+              "name": "Airlock",
               "at": [
                 1,
-                9
-              ],
-              "room": "greenhouse.large.a.roomy.flush",
-              "turn": 0,
-              "mirror": false,
-              "use": "hydroponics_bay"
-            },
-            {
-              "name": "Vat farm",
-              "at": [
-                17,
                 13
               ],
-              "room": "greenhouse.medium.b.roomy.flush",
-              "turn": 0,
-              "mirror": false,
-              "use": "vat_farm"
-            },
-            {
-              "name": "Seed lab",
-              "at": [
-                17,
-                4
-              ],
               "inline": {
-                "id": "laboratory.small.6.roomy",
-                "family": "laboratory",
+                "id": "passage.small.1.roomy",
+                "family": "passage",
                 "clearance": "roomy",
                 "style": "flush",
                 "wealth": [
                   "wealthy"
                 ],
                 "size": [
-                  5,
-                  7
+                  3,
+                  4
                 ],
                 "pieces": [
                   {
-                    "role": "work.secondary",
+                    "role": "storage.big",
                     "size": [
-                      1,
+                      2,
                       1
                     ],
                     "at": [
-                      4,
-                      2
+                      0,
+                      0
                     ],
-                    "group": "work.primary.work.secondary.seat",
-                    "optional": false
-                  },
-                  {
-                    "role": "work.primary",
-                    "size": [
-                      1,
-                      2
-                    ],
-                    "at": [
-                      4,
-                      4
-                    ],
-                    "group": "work.primary.work.secondary.seat",
+                    "group": "storage.big.single.passage",
                     "optional": false,
-                    "back": "east"
+                    "back": "north"
                   },
                   {
-                    "role": "seat",
+                    "role": "light.small",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      4,
-                      6
+                      0,
+                      3
                     ],
-                    "group": "work.primary.work.secondary.seat",
+                    "group": "light.small.single.passage",
                     "optional": false
-                  },
+                  }
+                ],
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "passage.medium.b",
+                "doors": {
+                  "north": [
+                    2
+                  ],
+                  "south": [
+                    1,
+                    2
+                  ],
+                  "west": [
+                    1,
+                    2
+                  ],
+                  "east": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "sizeBand": "small",
+                "stretch": {
+                  "x": [
+                    0
+                  ],
+                  "y": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              },
+              "use": "airlock"
+            },
+            {
+              "name": "Hub",
+              "at": [
+                6,
+                13
+              ],
+              "inline": {
+                "id": "passage.medium.6.roomy",
+                "family": "passage",
+                "clearance": "roomy",
+                "style": "flush",
+                "wealth": [
+                  "wealthy"
+                ],
+                "size": [
+                  7,
+                  4
+                ],
+                "pieces": [
                   {
-                    "role": "wash.basin",
+                    "role": "coat",
                     "size": [
                       1,
                       1
@@ -127,345 +153,125 @@
                       0,
                       0
                     ],
-                    "group": "wash.basin.single.laboratory",
+                    "group": "coat.single.passage",
                     "optional": false
                   },
                   {
-                    "role": "shelving",
+                    "role": "seat.long",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      0
+                    ],
+                    "group": "seat.long.table.small.opt",
+                    "optional": false,
+                    "back": "north"
+                  },
+                  {
+                    "role": "light.small",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      0,
-                      4
+                      1,
+                      3
                     ],
-                    "group": "shelving.single.laboratory",
-                    "optional": false,
-                    "back": "west"
+                    "group": "light.small.single.passage",
+                    "optional": false
+                  },
+                  {
+                    "role": "decor.floor",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      3
+                    ],
+                    "group": "decor.floor.single.passage3",
+                    "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "laboratory.small.a",
+                "recipe": "passage.small.b",
                 "doors": {
-                  "east": [
-                    0,
-                    1
+                  "north": [
+                    1,
+                    2,
+                    3,
+                    6
                   ],
                   "south": [
                     0,
                     2,
-                    3
-                  ],
-                  "west": [
-                    1,
-                    2,
+                    3,
                     5,
                     6
                   ],
-                  "north": [
+                  "west": [
+                    1,
                     2,
-                    3,
-                    4
+                    3
+                  ],
+                  "east": [
+                    0,
+                    1,
+                    2,
+                    3
                   ]
                 },
                 "sleeps": {
                   "singles": 0,
                   "couples": 0
                 },
-                "sizeBand": "small",
+                "sizeBand": "medium",
                 "stretch": {
                   "x": [
+                    0,
+                    1,
                     2,
                     3,
                     4
                   ],
                   "y": [
+                    1,
+                    2,
+                    3,
                     4
                   ]
                 }
               },
-              "use": "laboratory"
-            },
-            {
-              "name": "Nutrient store",
-              "at": [
-                1,
-                4
-              ],
-              "inline": {
-                "id": "storage.small.2.roomy",
-                "family": "storage",
-                "clearance": "roomy",
-                "style": "flush",
-                "wealth": [
-                  "wealthy"
-                ],
-                "size": [
-                  6,
-                  3
-                ],
-                "pieces": [
-                  {
-                    "role": "shelving",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      0,
-                      1
-                    ],
-                    "group": "shelving.single.storage6",
-                    "optional": true,
-                    "back": "west"
-                  },
-                  {
-                    "role": "storage.bulk",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      4,
-                      1
-                    ],
-                    "group": "storage.bulk.single.storage",
-                    "optional": false
-                  }
-                ],
-                "outdoor": false,
-                "symmetric": false,
-                "recipe": "storage.tiny.c",
-                "doors": {
-                  "north": [
-                    0,
-                    2,
-                    3,
-                    4,
-                    5
-                  ],
-                  "south": [
-                    0,
-                    2,
-                    3,
-                    4,
-                    5
-                  ],
-                  "west": [
-                    0,
-                    2
-                  ],
-                  "east": [
-                    0,
-                    1,
-                    2
-                  ]
-                },
-                "sleeps": {
-                  "singles": 0,
-                  "couples": 0
-                },
-                "sizeBand": "small",
-                "stretch": {
-                  "x": [
-                    2,
-                    3,
-                    4
-                  ],
-                  "y": []
-                }
-              },
-              "use": "storage"
-            },
-            {
-              "name": "Store",
-              "at": [
-                9,
-                4
-              ],
-              "synthetic": true,
-              "inline": {
-                "id": "storage.small.2.tight",
-                "family": "storage",
-                "clearance": "tight",
-                "style": "flush",
-                "wealth": [
-                  "poor",
-                  "modest"
-                ],
-                "size": [
-                  6,
-                  3
-                ],
-                "pieces": [
-                  {
-                    "role": "shelving",
-                    "size": [
-                      1,
-                      2
-                    ],
-                    "at": [
-                      0,
-                      0
-                    ],
-                    "group": "shelving.single.storage1",
-                    "optional": false,
-                    "back": "west"
-                  },
-                  {
-                    "role": "shelving",
-                    "size": [
-                      3,
-                      1
-                    ],
-                    "at": [
-                      2,
-                      0
-                    ],
-                    "group": "shelving.single.storage5",
-                    "optional": false
-                  },
-                  {
-                    "role": "storage.bulk",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      2,
-                      2
-                    ],
-                    "group": "storage.bulk.single.storage",
-                    "optional": false
-                  },
-                  {
-                    "role": "storage.bulk",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      4,
-                      2
-                    ],
-                    "group": "storage.bulk.single.storage",
-                    "optional": false
-                  }
-                ],
-                "outdoor": false,
-                "symmetric": false,
-                "recipe": "storage.medium.b",
-                "doors": {
-                  "north": [
-                    1,
-                    3,
-                    5
-                  ],
-                  "south": [
-                    0,
-                    1,
-                    3,
-                    5
-                  ],
-                  "west": [
-                    2
-                  ],
-                  "east": [
-                    0,
-                    1,
-                    2
-                  ]
-                },
-                "sleeps": {
-                  "singles": 0,
-                  "couples": 0
-                },
-                "sizeBand": "small",
-                "stretch": {
-                  "x": [],
-                  "y": [
-                    0
-                  ]
-                }
-              }
+              "use": "lobby"
             }
           ],
           "doors": [
             {
-              "a": "Grow bay",
-              "b": "Vat farm",
+              "a": "Airlock",
+              "b": "Hub",
               "cells": [
                 [
-                  15,
-                  15
-                ],
-                [
-                  16,
-                  15
-                ]
-              ]
-            },
-            {
-              "a": "Grow bay",
-              "b": "Seed lab",
-              "cells": [
-                [
-                  15,
-                  10
-                ],
-                [
-                  16,
-                  10
-                ]
-              ]
-            },
-            {
-              "a": "Grow bay",
-              "b": "Nutrient store",
-              "cells": [
-                [
-                  5,
-                  8
+                  4,
+                  14
                 ],
                 [
                   5,
-                  7
+                  14
                 ]
               ]
             },
             {
-              "a": "Seed lab",
-              "b": "Store",
-              "cells": [
-                [
-                  16,
-                  5
-                ],
-                [
-                  15,
-                  5
-                ]
-              ]
-            },
-            {
-              "a": "Vat farm",
+              "a": "Hub",
               "b": null,
               "cells": [
                 [
-                  22,
+                  13,
                   15
-                ]
-              ]
-            },
-            {
-              "a": "Store",
-              "b": null,
-              "cells": [
-                [
-                  12,
-                  3
                 ]
               ]
             }
@@ -478,10 +284,10 @@
       "wing": "agri.dome",
       "part": "agri.dome",
       "rect": [
-        24,
-        3,
+        15,
+        2,
         29,
-        11
+        12
       ],
       "storeys": [
         {
@@ -489,24 +295,13 @@
             {
               "name": "Grow bay",
               "at": [
-                31,
-                4
-              ],
-              "room": "greenhouse.large.a.roomy.flush",
-              "turn": 0,
-              "mirror": false,
-              "use": "hydroponics_bay"
-            },
-            {
-              "name": "Vat farm",
-              "at": [
-                47,
-                4
+                22,
+                3
               ],
               "inline": {
-                "id": "greenhouse.medium.a.roomy.flush",
+                "id": "greenhouse.large.a.roomy.flush",
                 "family": "greenhouse",
-                "sizeBand": "medium",
+                "sizeBand": "large",
                 "clearance": "roomy",
                 "style": "flush",
                 "wealth": [
@@ -515,8 +310,8 @@
                   "wealthy"
                 ],
                 "size": [
-                  5,
-                  9
+                  14,
+                  10
                 ],
                 "sleeps": {
                   "singles": 0,
@@ -524,55 +319,55 @@
                 },
                 "pieces": [
                   {
-                    "role": "grow",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      3,
-                      8
-                    ],
-                    "group": "grow.single.greenhouse7",
-                    "optional": true
-                  },
-                  {
-                    "role": "grow",
+                    "role": "work.material",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
                       0,
-                      8
+                      1
                     ],
-                    "group": "grow.single.greenhouse7",
+                    "group": "work.material.single",
                     "optional": true
                   },
                   {
-                    "role": "storage.small",
+                    "role": "grow",
                     "size": [
                       1,
-                      1
+                      2
                     ],
                     "at": [
                       3,
-                      5
+                      1
                     ],
-                    "group": "storage.small.single.greenhouse",
+                    "group": "grow.single",
                     "optional": false
                   },
                   {
-                    "role": "work.tool",
+                    "role": "grow",
                     "size": [
                       1,
+                      2
+                    ],
+                    "at": [
+                      6,
+                      1
+                    ],
+                    "group": "grow.single",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      2,
                       1
                     ],
                     "at": [
-                      0,
-                      5
+                      9,
+                      1
                     ],
-                    "group": "work.tool.single.greenhouse",
+                    "group": "grow.single",
                     "optional": false
                   },
                   {
@@ -582,8 +377,8 @@
                       1
                     ],
                     "at": [
-                      4,
-                      2
+                      13,
+                      1
                     ],
                     "group": "utility.single.greenhouse",
                     "optional": true
@@ -591,74 +386,216 @@
                   {
                     "role": "grow",
                     "size": [
-                      2,
+                      1,
                       2
                     ],
                     "at": [
                       0,
+                      4
+                    ],
+                    "group": "grow.single.greenhouse2",
+                    "optional": true
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      10,
+                      4
+                    ],
+                    "group": "grow.single",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      3,
+                      5
+                    ],
+                    "group": "grow.single",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      2,
                       1
                     ],
-                    "group": "grow.single.greenhouse9",
+                    "at": [
+                      6,
+                      5
+                    ],
+                    "group": "grow.single",
+                    "optional": false
+                  },
+                  {
+                    "role": "storage.small",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      13,
+                      5
+                    ],
+                    "group": "storage.small.single.greenhouse",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      6,
+                      8
+                    ],
+                    "group": "grow.single.greenhouse",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      13,
+                      8
+                    ],
+                    "group": "grow.single.greenhouse1",
+                    "optional": true
+                  },
+                  {
+                    "role": "table.work",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      9
+                    ],
+                    "group": "table.work.work.tool",
+                    "optional": false,
+                    "back": "south"
+                  },
+                  {
+                    "role": "work.tool",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      9
+                    ],
+                    "group": "table.work.work.tool",
+                    "optional": false
+                  },
+                  {
+                    "role": "grow",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      9,
+                      9
+                    ],
+                    "group": "grow.single.greenhouse",
                     "optional": false
                   }
                 ],
                 "doors": {
-                  "east": [
-                    1,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8
-                  ],
-                  "south": [
+                  "north": [
                     1,
                     2,
-                    4
+                    4,
+                    5,
+                    7,
+                    8,
+                    11,
+                    12
+                  ],
+                  "south": [
+                    0,
+                    4,
+                    5,
+                    7,
+                    8,
+                    11,
+                    12
                   ],
                   "west": [
+                    2,
+                    3,
+                    6,
+                    7,
+                    8,
+                    9
+                  ],
+                  "east": [
+                    2,
                     3,
                     4,
                     6,
                     7
-                  ],
-                  "north": [
-                    2,
-                    3,
-                    4
                   ]
                 },
                 "stretch": {
                   "x": [
                     0,
-                    2,
-                    3,
-                    4,
-                    5
-                  ],
-                  "y": [
                     1,
                     3,
                     4,
                     5,
                     6,
-                    7,
                     8,
-                    9
+                    9,
+                    11,
+                    12,
+                    13,
+                    14
+                  ],
+                  "y": [
+                    1,
+                    3,
+                    4,
+                    7,
+                    8
                   ]
                 },
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "greenhouse.small.b"
+                "recipe": "greenhouse.large.a"
               },
+              "use": "hydroponics_bay"
+            },
+            {
+              "name": "Vat farm",
+              "at": [
+                38,
+                8
+              ],
+              "room": "greenhouse.medium.b.roomy.flush",
+              "turn": 0,
+              "mirror": false,
               "use": "vat_farm"
             },
             {
               "name": "Seed lab",
               "at": [
-                25,
-                9
+                16,
+                3
               ],
               "inline": {
                 "id": "laboratory.small.1.roomy",
@@ -670,36 +607,9 @@
                 ],
                 "size": [
                   4,
-                  4
+                  7
                 ],
                 "pieces": [
-                  {
-                    "role": "work.secondary",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      0,
-                      0
-                    ],
-                    "group": "work.primary.work.secondary.seat",
-                    "optional": false
-                  },
-                  {
-                    "role": "work.primary",
-                    "size": [
-                      2,
-                      1
-                    ],
-                    "at": [
-                      1,
-                      0
-                    ],
-                    "group": "work.primary.work.secondary.seat",
-                    "optional": false,
-                    "back": "north"
-                  },
                   {
                     "role": "seat",
                     "size": [
@@ -707,24 +617,25 @@
                       1
                     ],
                     "at": [
-                      3,
-                      0
+                      0,
+                      1
                     ],
-                    "group": "work.primary.work.secondary.seat",
+                    "group": "work.primary.seat",
                     "optional": false
                   },
                   {
-                    "role": "wash.basin",
+                    "role": "work.primary",
                     "size": [
                       1,
-                      1
+                      2
                     ],
                     "at": [
                       0,
-                      3
+                      2
                     ],
-                    "group": "wash.basin.single.laboratory",
-                    "optional": false
+                    "group": "work.primary.seat",
+                    "optional": false,
+                    "back": "west"
                   },
                   {
                     "role": "shelving",
@@ -733,28 +644,60 @@
                       1
                     ],
                     "at": [
-                      3,
-                      3
+                      0,
+                      6
                     ],
                     "group": "shelving.single.laboratory",
                     "optional": false,
                     "back": "south"
+                  },
+                  {
+                    "role": "work.secondary",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      3,
+                      1
+                    ],
+                    "group": "work.secondary.single",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "wash.basin",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      5
+                    ],
+                    "group": "wash.basin.single.laboratory",
+                    "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "laboratory.small.a",
+                "recipe": "laboratory.medium.a",
                 "doors": {
-                  "north": [],
+                  "east": [
+                    3,
+                    4,
+                    6
+                  ],
                   "south": [
                     1,
-                    2
+                    2,
+                    3
                   ],
                   "west": [
-                    1,
-                    2
+                    4,
+                    5
                   ],
-                  "east": [
+                  "north": [
                     1,
                     2
                   ]
@@ -766,15 +709,15 @@
                 "sizeBand": "small",
                 "stretch": {
                   "x": [
-                    0,
-                    1,
-                    3,
-                    4
-                  ],
-                  "y": [
                     1,
                     2,
                     3
+                  ],
+                  "y": [
+                    1,
+                    4,
+                    5,
+                    6
                   ]
                 }
               },
@@ -783,11 +726,11 @@
             {
               "name": "Nutrient store",
               "at": [
-                25,
-                4
+                38,
+                3
               ],
               "inline": {
-                "id": "storage.small.1.roomy",
+                "id": "storage.small.4.roomy",
                 "family": "storage",
                 "clearance": "roomy",
                 "style": "flush",
@@ -795,7 +738,7 @@
                   "wealthy"
                 ],
                 "size": [
-                  4,
+                  5,
                   3
                 ],
                 "pieces": [
@@ -803,33 +746,91 @@
                     "role": "shelving",
                     "size": [
                       1,
-                      1
+                      2
                     ],
                     "at": [
-                      0,
-                      1
+                      4,
+                      0
                     ],
-                    "group": "shelving.single.storage6",
-                    "optional": true,
-                    "back": "west"
+                    "group": "shelving.single.storage1",
+                    "optional": false,
+                    "back": "east"
                   },
                   {
-                    "role": "storage.bulk",
+                    "role": "storage.small",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      3,
-                      1
+                      1,
+                      0
                     ],
-                    "group": "storage.bulk.single.storage",
+                    "group": "storage.small.single.storage3",
                     "optional": false
                   }
                 ],
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "storage.tiny.c",
+                "recipe": "storage.tiny.a",
+                "doors": {
+                  "east": [
+                    2
+                  ],
+                  "south": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "west": [
+                    1,
+                    2
+                  ],
+                  "north": [
+                    2,
+                    3
+                  ]
+                },
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "sizeBand": "small",
+                "stretch": {
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "y": [
+                    0
+                  ]
+                }
+              },
+              "use": "storage"
+            },
+            {
+              "name": "Store",
+              "at": [
+                16,
+                12
+              ],
+              "synthetic": true,
+              "inline": {
+                "size": [
+                  4,
+                  1
+                ],
+                "pieces": [],
+                "family": "storage",
+                "clearance": "tight",
+                "style": "flush",
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
                 "doors": {
                   "north": [
                     0,
@@ -844,30 +845,13 @@
                     3
                   ],
                   "west": [
-                    0,
-                    2
+                    0
                   ],
                   "east": [
-                    0,
-                    2
+                    0
                   ]
-                },
-                "sleeps": {
-                  "singles": 0,
-                  "couples": 0
-                },
-                "sizeBand": "small",
-                "stretch": {
-                  "x": [
-                    1,
-                    2,
-                    3,
-                    4
-                  ],
-                  "y": []
                 }
-              },
-              "use": "storage"
+              }
             }
           ],
           "doors": [
@@ -876,11 +860,11 @@
               "b": "Vat farm",
               "cells": [
                 [
-                  45,
+                  36,
                   10
                 ],
                 [
-                  46,
+                  37,
                   10
                 ]
               ]
@@ -890,12 +874,12 @@
               "b": "Seed lab",
               "cells": [
                 [
-                  30,
-                  11
+                  21,
+                  9
                 ],
                 [
-                  29,
-                  11
+                  20,
+                  9
                 ]
               ]
             },
@@ -904,42 +888,398 @@
               "b": "Nutrient store",
               "cells": [
                 [
-                  30,
-                  6
+                  36,
+                  5
                 ],
                 [
+                  37,
+                  5
+                ]
+              ]
+            },
+            {
+              "a": "Seed lab",
+              "b": "Store",
+              "cells": [
+                [
+                  17,
+                  10
+                ],
+                [
+                  17,
+                  11
+                ]
+              ]
+            },
+            {
+              "a": "Grow bay",
+              "b": null,
+              "cells": [
+                [
                   29,
-                  6
-                ]
-              ]
-            },
-            {
-              "a": "Grow bay",
-              "b": null,
-              "cells": [
-                [
-                  38,
-                  3
-                ]
-              ]
-            },
-            {
-              "a": "Grow bay",
-              "b": null,
-              "cells": [
-                [
-                  38,
                   13
                 ]
               ]
+            }
+          ],
+          "stairs": {}
+        }
+      ]
+    },
+    {
+      "wing": "station.support",
+      "part": "station.support",
+      "rect": [
+        15,
+        17,
+        21,
+        6
+      ],
+      "storeys": [
+        {
+          "rooms": [
+            {
+              "name": "Galley",
+              "at": [
+                21,
+                18
+              ],
+              "inline": {
+                "id": "kitchen.medium.2.roomy",
+                "family": "kitchen",
+                "clearance": "roomy",
+                "style": "flush",
+                "wealth": [
+                  "wealthy"
+                ],
+                "size": [
+                  7,
+                  4
+                ],
+                "pieces": [
+                  {
+                    "role": "counter.prep",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      0
+                    ],
+                    "group": "cook.counter.prep2.kitchen",
+                    "optional": false,
+                    "back": "north"
+                  },
+                  {
+                    "role": "cook",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      2,
+                      0
+                    ],
+                    "group": "cook.counter.prep2.kitchen",
+                    "optional": false,
+                    "back": "north"
+                  },
+                  {
+                    "role": "counter.prep",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      0
+                    ],
+                    "group": "cook.counter.prep2.kitchen",
+                    "optional": false,
+                    "back": "north"
+                  },
+                  {
+                    "role": "bake",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      6,
+                      0
+                    ],
+                    "group": "bake.single.kitchen",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "storage.cold",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      0,
+                      3
+                    ],
+                    "group": "storage.cold.single.kitchen",
+                    "optional": false,
+                    "back": "west"
+                  },
+                  {
+                    "role": "counter.prep",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      3
+                    ],
+                    "group": "counter.prep.wash.basin",
+                    "optional": false,
+                    "back": "south"
+                  },
+                  {
+                    "role": "wash.basin",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      5,
+                      3
+                    ],
+                    "group": "counter.prep.wash.basin",
+                    "optional": false,
+                    "back": "south"
+                  }
+                ],
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "kitchen.small.b",
+                "doors": {
+                  "north": [
+                    0,
+                    4,
+                    5
+                  ],
+                  "south": [
+                    1,
+                    2,
+                    6
+                  ],
+                  "west": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "east": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "sizeBand": "medium",
+                "stretch": {
+                  "x": [
+                    1,
+                    2,
+                    3,
+                    5,
+                    6
+                  ],
+                  "y": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              "use": "galley"
             },
             {
-              "a": "Vat farm",
+              "name": "Hygiene",
+              "at": [
+                16,
+                18
+              ],
+              "room": "washroom.small.b.tight.flush",
+              "turn": 0,
+              "mirror": false,
+              "use": "washroom"
+            },
+            {
+              "name": "Medbay",
+              "at": [
+                30,
+                18
+              ],
+              "inline": {
+                "id": "clinic.small.1.roomy",
+                "family": "clinic",
+                "clearance": "roomy",
+                "style": "flush",
+                "wealth": [
+                  "wealthy"
+                ],
+                "size": [
+                  5,
+                  4
+                ],
+                "pieces": [
+                  {
+                    "role": "seat",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      0,
+                      1
+                    ],
+                    "group": "med.station.seat.light.big.opt",
+                    "optional": false
+                  },
+                  {
+                    "role": "med.station",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      0,
+                      0
+                    ],
+                    "group": "med.station.seat.light.big.opt",
+                    "optional": false
+                  },
+                  {
+                    "role": "light.big",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      1
+                    ],
+                    "group": "med.station.seat.light.big.opt",
+                    "optional": true
+                  },
+                  {
+                    "role": "wash.basin",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      3
+                    ],
+                    "group": "wash.basin.single.clinic1",
+                    "optional": false
+                  },
+                  {
+                    "role": "med.supply",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      0
+                    ],
+                    "group": "med.supply.single",
+                    "optional": false,
+                    "back": "east"
+                  }
+                ],
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "clinic.small.a",
+                "doors": {
+                  "east": [
+                    1,
+                    2
+                  ],
+                  "south": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "west": [
+                    2,
+                    3
+                  ],
+                  "north": [
+                    2,
+                    3
+                  ]
+                },
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "sizeBand": "small",
+                "stretch": {
+                  "x": [
+                    0,
+                    2,
+                    3,
+                    4
+                  ],
+                  "y": [
+                    0,
+                    1
+                  ]
+                }
+              },
+              "use": "medbay"
+            }
+          ],
+          "doors": [
+            {
+              "a": "Galley",
+              "b": "Hygiene",
+              "cells": [
+                [
+                  20,
+                  20
+                ],
+                [
+                  19,
+                  20
+                ]
+              ]
+            },
+            {
+              "a": "Galley",
+              "b": "Medbay",
+              "cells": [
+                [
+                  28,
+                  21
+                ],
+                [
+                  29,
+                  21
+                ]
+              ]
+            },
+            {
+              "a": "Galley",
               "b": null,
               "cells": [
                 [
-                  49,
-                  3
+                  25,
+                  17
                 ]
               ]
             }
@@ -952,7 +1292,7 @@
       "wing": "station.quarters",
       "part": "station.quarters",
       "rect": [
-        54,
+        45,
         0,
         8,
         14
@@ -963,7 +1303,7 @@
             {
               "name": "Crew quarters",
               "at": [
-                55,
+                46,
                 7
               ],
               "inline": {
@@ -1140,7 +1480,7 @@
             {
               "name": "Captain's berth",
               "at": [
-                55,
+                46,
                 1
               ],
               "room": "bedroom.master.small.d.tight.flush",
@@ -1155,11 +1495,11 @@
               "b": "Captain's berth",
               "cells": [
                 [
-                  57,
+                  48,
                   6
                 ],
                 [
-                  57,
+                  48,
                   5
                 ]
               ]
@@ -1169,18 +1509,8 @@
               "b": null,
               "cells": [
                 [
-                  57,
+                  48,
                   13
-                ]
-              ]
-            },
-            {
-              "a": "Captain's berth",
-              "b": null,
-              "cells": [
-                [
-                  54,
-                  1
                 ]
               ]
             }
@@ -1193,7 +1523,7 @@
   "corridors": [
     {
       "rect": [
-        23,
+        14,
         14,
         40,
         3
@@ -1206,11 +1536,11 @@
     {
       "name": "Grow terrace",
       "at": [
-        41,
-        18
+        4,
+        2
       ],
       "purpose": "garden",
-      "room": "garden.small.a.roomy.flush",
+      "room": "garden.medium.a.tight.flush",
       "turn": 0,
       "mirror": false
     }

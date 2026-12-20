@@ -213,6 +213,7 @@ class BuildingDesign:
     residents: int = 0                                 # P1: people sleeping here
     guests: int = 0                                    # rl-12: traveller beds a lodging promised
     wealth: str = ""                                   # P1: poor/modest/wealthy/elite
+    programme_tier: str = ""                           # the building tier a wing's rooms were cut at
     condition: str = ""                                # P1: kept/worn/...
     status: str = ""                                   # P1b: home, staffed, vacant...
     upper: list = field(default_factory=list)          # [UpperStorey]
