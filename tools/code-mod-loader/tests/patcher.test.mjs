@@ -269,6 +269,56 @@ test('every patch matches exactly once on the 1.6 bundle', { skip: !fs.existsSyn
   }
 });
 
+// Anywhere RPG 1.8: its snapshot, or ARPG_BUNDLE_18.
+const BUNDLE_18 = process.env.ARPG_BUNDLE_18 ??
+  'E:/Misc Projects/Anywhere RPG builds/1.8-build27427328/resources/app/dist/assets/index-CzMAEq-c.js';
+
+test('every patch matches exactly once on the 1.8 bundle', { skip: !fs.existsSync(BUNDLE_18) && 'no 1.8 bundle here' }, () => {
+  const src = fs.readFileSync(BUNDLE_18, 'utf8');
+  assert.equal(gameVersion(src), '1.8');
+  for (const p of PATCHES) assert.equal([...src.matchAll(p.find)].length, 1, p.name);
+  const out = patchBundle(src);
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-')), 'bundle.mjs');
+  try {
+    fs.writeFileSync(tmp, out);
+    execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+  } finally {
+    fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+  }
+});
+
+test('region-same-room: 1.6\'s inline test and 1.8\'s own function both ask sameRegion', () => {
+  const { find, replace } = PATCHES.find(p => p.name === 'region-same-room');
+  const shapes = {
+    '1.6': 'function near(e,i){const M=Kn(e,Ee(i)),R=ae=>Kn(e,Ee(ae))===M;return R}',
+    '1.8': 'function near(e){const t=Kn(e,Ee(Le(e)));return n=>Kn(e,Ee(n))===t}',
+  };
+  for (const [version, src] of Object.entries(shapes)) {
+    assert.equal([...src.matchAll(find)].length, 1, version);
+    const ctx = vm.createContext({ Ee: x => x.at, Le: w => w.player, Kn: (w, at) => w.rooms[at] });
+    ctx.globalThis = ctx;
+    vm.runInContext(src.replace(find, replace), ctx);
+    const world = { player: { at: 0 }, rooms: ['hall', 'hall', 'wing', 'shed'] };
+    const same = () => { const f = ctx.near(world, world.player); return [1, 2, 3].map(at => f({ at })); };
+    assert.deepEqual(same(), [true, false, false], `${version}: the game's own answer without the hook`);
+    ctx.__arpg = { sameRegion: (_w, a, b) => a === 'wing' && b === 'hall' };
+    assert.deepEqual(same(), [true, true, false], `${version}: a grouped region counts as the same room`);
+  }
+});
+
+test('sight-blockers: 1.8\'s builder, with every edge of a wide door, reaches mods unchanged', () => {
+  const { find, replace } = PATCHES.find(p => p.name === 'sight-blockers');
+  const src = 'function j4(e){const t=new Set;for(const n of e.entities)if(!(!qi(n)||n.dead||!rye[n.objectTemplate.door]||sz(e,n)))for(const i of sf(n))t.add(i);return{walls:GG(e),shut:t}}' +
+    'function Yye(e,t){const n=Hx(t),i=new Set;for(const a of e.entities)if(!(!qi(a)||a.dead||!ct(a,"locked")||pg(e,n,a)))for(const d of sf(a))i.add(d);return{walls:GG(e),shut:i}}';
+  assert.equal([...src.matchAll(find)].length, 1, 'the sight builder, not the locked-door one beside it');
+  const ctx = vm.createContext({ __arpg: { game: {} }, qi: () => true, rye: { door: true }, sz: (_w, d) => !!d.held, sf: d => d.edges, GG: w => w.regions });
+  ctx.globalThis = ctx;
+  vm.runInContext(src.replace(find, replace), ctx);
+  const door = (edges, more) => ({ edges, objectTemplate: { door: 'door' }, ...more });
+  const got = ctx.__arpg.game.sightBlockers({ regions: ['r'], entities: [door(['a', 'b']), door(['c'], { held: true })] });
+  assert.deepEqual([...got.shut], ['a', 'b']);
+});
+
 test('the prompt hook carries a third builder argument through, and none when there is none', () => {
   const gm = PATCHES.find(p => p.name === 'gm-prompt');
   const two = 'const{head:i,sections:a,tail:d}=PIe(e,t),r=[]';
@@ -319,9 +369,9 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
       { env, encoding: 'utf8' });
 
     const out = run('install');
-    assert.match(out, /code-mod loader 2\.5\.0/);
+    assert.match(out, /code-mod loader 2\.6\.0/);
     assert.match(out, /Anywhere RPG 1\.5\)/);
-    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.6, not 1\.5/);
+    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.8, not 1\.5/);
     assert.match(out, /stale backup.*index-Bl4RUoVm/);
     const page = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
     assert.match(page, /arpg-mods\/loader\.js[\s\S]*arpg-mods\/lights\.js[\s\S]*index-YCqgO0Eu/);
@@ -368,7 +418,7 @@ test('install then uninstall on a copy of 1.0, with 0.18 leftovers', { skip: !fs
 
     const out = run('install');
     assert.match(out, /Anywhere RPG 1\.0\)/);
-    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.6, not 1\.0/);
+    assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.8, not 1\.0/);
     assert.match(out, /skipped: portals/);
     assert.match(out, /stale backup.*index-DSU_zx7g/);
     assert.match(out, /stale pack layer.*index-DSU_zx7g/);
