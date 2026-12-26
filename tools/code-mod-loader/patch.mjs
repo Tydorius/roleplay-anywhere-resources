@@ -33,8 +33,8 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.5.0';
-const TESTED = '1.6';
+const LOADER_VERSION = '2.6.0';
+const TESTED = '1.8';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
 // Retired on main because Anywhere RPG 1.0 does them natively; they stay on the 0.18 branch.
@@ -121,10 +121,17 @@ export const PATCHES = [
   {
     name: 'region-same-room',
     // The GM prompt's "in the same space as the player" test compares walled rooms by identity.
-    find: /const ([\w$]+)=([\w$]+)\(([\w$]+),([\w$]+)\(([\w$]+)\)\),([\w$]+)=([\w$]+)=>\2\(\3,\4\(\7\)\)===\1/g,
-    replace: (_m, room, walled, t, cellOf, player, test, other) =>
-      `const ${room}=${walled}(${t},${cellOf}(${player})),${test}=${other}=>{const __arpgG=${walled}(${t},${cellOf}(${other}));` +
-      `return __arpgG===${room}||!!(globalThis.__arpg&&globalThis.__arpg.sameRegion&&globalThis.__arpg.sameRegion(${t},__arpgG,${room}))}`,
+    // Up to 1.6 the test is written out inside the prompt builder. 1.8 moved it into a function of
+    // its own, `gz(e)`, which returns the test and also picks the prompt's nearby characters.
+    find: /const ([\w$]+)=([\w$]+)\(([\w$]+),([\w$]+)\(([\w$]+)\)\),([\w$]+)=([\w$]+)=>\2\(\3,\4\(\7\)\)===\1|const ([\w$]+)=([\w$]+)\(([\w$]+),([\w$]+)\(([\w$]+\(\10\))\)\);return ([\w$]+)=>\9\(\10,\11\(\13\)\)===\8/g,
+    replace: (_m, ...g) => {
+      const inline = g[0] !== undefined;
+      const [room, walled, t, cellOf, player] = inline ? g : g.slice(7);
+      const other = inline ? g[6] : g[12];
+      return `const ${room}=${walled}(${t},${cellOf}(${player}))${inline ? `,${g[5]}=` : ';return '}` +
+        `${other}=>{const __arpgG=${walled}(${t},${cellOf}(${other}));` +
+        `return __arpgG===${room}||!!(globalThis.__arpg&&globalThis.__arpg.sameRegion&&globalThis.__arpg.sameRegion(${t},__arpgG,${room}))}`;
+    },
   },
   {
     name: 'sim-tick',
@@ -168,8 +175,9 @@ export const PATCHES = [
     name: 'sight-blockers',
     // The blockers that test takes: the world's wall regions plus the door edges nobody is
     // holding open. Identified by its scan of the world's entities for shut, sight-blocking
-    // doors (bars and gates are see-through).
-    find: /function ([\w$]+)\(([\w$]+)\)\{const ([\w$]+)=new Set;for\(const ([\w$]+) of \2\.entities\)\{if\(![\w$]+\(\4\)\|\|\4\.dead\|\|![\w$]+\[\4\.objectTemplate\.door\]\|\|[\w$]+\(\2,\4\)\)continue;(?=[^]{0,120}?return\{walls:[\w$]+\(\2\),shut:\3\}\})/g,
+    // doors (bars and gates are see-through). 1.8 adds every edge of a door wider than one cell,
+    // in a nested loop where 1.6 had a `continue`; both shapes match.
+    find: /function ([\w$]+)\(([\w$]+)\)\{const ([\w$]+)=new Set;for\(const ([\w$]+) of \2\.entities\)(?:\{if\(![\w$]+\(\4\)\|\|\4\.dead\|\|![\w$]+\[\4\.objectTemplate\.door\]\|\|[\w$]+\(\2,\4\)\)continue;|if\(!\(![\w$]+\(\4\)\|\|\4\.dead\|\|![\w$]+\[\4\.objectTemplate\.door\]\|\|[\w$]+\(\2,\4\)\)\)for\()(?=[^]{0,120}?return\{walls:[\w$]+\(\2\),shut:\3\}\})/g,
     // Mods get the builder, as __arpg.game.sightBlockers (see the loader's sightBlockers).
     replace: (_m, fn) =>
       `globalThis.__arpg&&globalThis.__arpg.game&&(globalThis.__arpg.game.sightBlockers=${fn});${_m}`,
