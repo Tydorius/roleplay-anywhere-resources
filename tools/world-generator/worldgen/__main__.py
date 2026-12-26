@@ -194,9 +194,10 @@ def main(argv=None):
                      help="freeze: show how each wing was assembled")
     pla = sub.add_parser("places", help="build a place pack: buildings the game itself puts "
                                         "down as an open world is explored")
-    pla.add_argument("action", choices=["build", "add", "check"],
+    pla.add_argument("action", choices=["build", "add", "check", "art"],
                      help="build: a pack of the library's own buildings; add: one region of a "
-                          "scenario zip, into a new or existing pack; check: validate a pack")
+                          "scenario zip, into a new or existing pack; check: validate a pack; art: the library's "
+                          "pictures, for the library-art mod")
     pla.add_argument("--out", required=True, help="the pack's folder")
     pla.add_argument("--builds", default=None, metavar="DIR",
                      help="build: the folder \"library freeze --out DIR\" kept its builds in; "
@@ -211,6 +212,12 @@ def main(argv=None):
     pla.add_argument("--kind", action="append",
                      help="add: what a place of this sort is called (repeatable)")
     args = ap.parse_args(argv)
+
+    if args.command == "places" and args.action == "art":
+        from worldgen import art_pack
+        n, m = art_pack.write(args.out)
+        print(f"art: {n} object pictures, {m} item pictures")
+        return 0
 
     if args.command == "places":
         from worldgen import places

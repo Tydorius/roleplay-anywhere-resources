@@ -1,7 +1,10 @@
 # place-packs
 
-In an open world, Anywhere RPG draws up a place when you come near it: its model is asked for every
-wall, door, table and chair. This mod puts a ready-made building there instead, built and furnished
+Anywhere RPG asks its model for every wall, door, table and chair of a new world, then draws a
+picture of each kind. This mod uses ready-made, furnished buildings instead: in **AI-Generate World**,
+and in the places you come across in an open world.
+
+In an open world, the game draws up a place when you come near it. This mod puts a ready-made building there, built and furnished
 by this repository's [world generator](../../../world-generator). The model is still asked who
 lives there, so the people, their work and their days fit your world.
 
@@ -13,7 +16,22 @@ lives there, so the people, their work and their days fit your world.
 - A village or town gets several buildings: its trades and some homes.
 - What you find in chests and cupboards is still up to the game.
 
-**Needs Anywhere RPG 1.8** and a world with an open map. Other worlds don't change.
+**Needs Anywhere RPG 1.8.** Use it with [`library-art`](../library-art/README.md), which covers the
+pictures of everything else.
+
+## AI-Generate World
+
+The mod reads the name and description you type. Ask for "an old castle in a medieval city" and you
+get the castle with houses, workshops and a tavern round it; "a lonely roadside inn" gives just the
+inn. An empty description gives a small town. The model still writes the background, the people and
+the open ground: streets, squares, gardens, wells and stalls.
+
+A description with no settlement and no building the packs have (a dungeon, a ruin, a ship) is left
+to the game. So is one written in another language than English, unless you leave it empty.
+
+On the Official service the map request has a fixed price that this mod can't lower. What it saves is
+most of the pictures and the requests that describe furniture and rooms. Portraits and perk icons are
+still drawn.
 
 ## Which places it takes
 
@@ -26,6 +44,9 @@ It leaves a place to the game when:
 
 If something goes wrong while a building goes in, the game lays that place out itself on its next
 try. Places you have already visited never change.
+
+The mod also asks the game to put more inhabited places in the land around you, of the kinds it has
+buildings for. Ruins, towers and standing stones still turn up, and those are the game's own.
 
 ## Cost
 

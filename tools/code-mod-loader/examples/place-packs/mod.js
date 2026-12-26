@@ -29,33 +29,11 @@
   const NOT_BUILT = ['ruin', 'ruined', 'abandoned', 'collapsed', 'burnt', 'burned', 'derelict', 'sunken',
     'overgrown', 'crumbling', 'camp', 'encampment', 'cave', 'cavern', 'grave', 'graveyard', 'cemetery'];
   const SETTLEMENTS = ['hamlet', 'village', 'town', 'township', 'settlement', 'colony', 'thorp'];
-  const BANDS = {
-    scifi: ['spaceship', 'starship', 'space station', 'orbital', 'android', 'hyperspace', 'galactic',
-      'galaxy', 'terraformed', 'cyberpunk', 'planetary', 'spaceport', 'sci fi', 'science fiction'],
-    modern: ['smartphone', 'internet', 'modern day', 'cell phone', 'highway', 'suburb', 'television',
-      'present day', '21st century', '20th century', 'zombie', 'automobile', 'supermarket'],
-    industrial: ['steam engine', 'steam powered', 'locomotive', 'railway', 'railroad', 'steampunk', 'victorian', 'factory', 'factories',
-      'wild west', 'frontier town', 'revolver', 'telegraph', '19th century', 'saloon', 'gunslinger'],
-  };
-  // Words that speak for the default: another era has to outweigh them.
-  const MEDIEVAL = ['medieval', 'feudal', 'baron', 'barony', 'kingdom', 'crown', 'knight', 'castle', 'duchy',
-    'peasant', 'wizard', 'sorcerer', 'mage', 'elf', 'elves', 'dwarves', 'sword', 'enchanted', 'tavern'];
   const RICH = ['wealthy', 'rich', 'grand', 'opulent', 'lavish', 'noble', 'prosperous', 'fine', 'luxurious'];
   const POOR = ['poor', 'shabby', 'humble', 'ramshackle', 'run down', 'squalid', 'impoverished', 'meagre',
     'meager', 'crude', 'lonely', 'isolated', 'cramped'];
 
-  // The era of a world: what its scenario says, else the words of its background.
-  function bandOf(world) {
-    const own = world?.arpgMods?.placePacks?.band;
-    if (own) return own;
-    const text = words(world?.worldBackground);
-    let best = 'medieval', most = MEDIEVAL.filter(w => says(text, w)).length;
-    for (const [band, list] of Object.entries(BANDS)) {
-      const n = list.filter(w => says(text, w)).length;
-      if (n > most) [best, most] = [band, n];
-    }
-    return best;
-  }
+  const bandOf = world => arpg.eraOf(world);
 
   function wealthOf(place) {
     const text = words(`${place.kind} ${place.summary}`);
@@ -117,7 +95,9 @@
   }
 
   // Which buildings go where: [{pack, b, at}], empty when the pack has nothing for this place.
-  function arrange(packs, place, band, ground) {
+  // A starting map brings `first`, the sorts of building its player asked for (each a list to
+  // choose from), and `most`, how many buildings to stop at.
+  function arrange(packs, place, band, ground, { first = null, fill = true, most: cap = 0 } = {}) {
     const site = [place.tiles[0] * CELLS, place.tiles[1] * CELLS];
     const blocked = new Uint8Array(site[0] * site[1]);
     for (let y = 0; y < site[1]; y++) {
@@ -138,7 +118,7 @@
       }
       return { ...x, at };
     };
-    if (!isSettlement(place)) {
+    if (!first && !isSettlement(place)) {
       for (const x of suited(packs, place, band)) {
         const got = put(x);
         if (got) return [got];
@@ -156,11 +136,21 @@
       if (!trades.has(key)) trades.set(key, x);
     }
     const homes = order(all.filter(home), place);
-    const most = Math.max(3, Math.round(site[0] * site[1] / 420));
+    const most = cap || Math.max(3, Math.round(site[0] * site[1] / 420));
     const out = [];
+    for (const group of first ?? []) {
+      for (const x of group) {
+        const got = put(x);
+        if (!got) continue;
+        out.push(got);
+        trades.delete(x.b.kinds[0]);
+        break;
+      }
+    }
+    if (!fill) return out;
     const roll = rng(`${place.id}|${place.name}`);
     const line = [...trades.values()].map(x => [roll(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
-    const big = place.tiles[0] >= 3 ? order(all.filter(x => x.b.kinds.includes('inn')), place)[0] : null;
+    const big = !first?.length && place.tiles[0] >= 3 ? order(all.filter(x => x.b.kinds.includes('inn')), place)[0] : null;
     const queue = big ? [big] : [];
     while (line.length || homes.length) {
       if (line.length) queue.push(line.shift());
@@ -174,7 +164,161 @@
       const got = put(x);
       if (got) out.push(got);
     }
-    return out.length >= 2 ? out : [];
+    return out.length >= (first?.length ? 1 : 2) ? out : [];
+  }
+
+  // ---- AI-Generate World: the starting map
+
+  const TOWNISH = [...SETTLEMENTS, 'city', 'cities', 'street', 'streets', 'district', 'neighbourhood', 'neighborhood', 'community', 'marketplace', 'market', 'suburb'];
+  // Kinds too common in a sentence to be a wish for that building.
+  const WEAK = new Set(['house', 'home', 'dwelling', 'store', 'shop', 'post', 'habitat', 'estate', 'unit']);
+  const WORLD_TILES = 3;
+
+  // What the player typed as buildings: {band, first, fill, most, text}, or null when nothing in it
+  // is a settlement or a building there is a pack for. An empty box is a small town, as in the game.
+  function wishes(packs, inputs, seed) {
+    const typed = `${inputs.name ?? ''} . ${inputs.instructions ?? ''}`;
+    const text = words(typed);
+    const band = arpg.eraOf({ worldBackground: typed });
+    const spoilt = k => NOT_BUILT.some(w => text.includes(` ${w}${words(k)}`));
+    const groups = new Map();
+    for (const p of packs) {
+      for (const b of p.places) {
+        if (b.band !== band) continue;
+        const n = Math.max(0, ...b.kinds.filter(k => !WEAK.has(k) && says(text, k) && !spoilt(k)).map(k => text.split(words(k).trimEnd()).length - 1));
+        if (!n) continue;
+        const key = b.kinds[0];
+        if (!groups.has(key)) groups.set(key, { n, list: [] });
+        groups.get(key).list.push({ pack: p, b });
+      }
+    }
+    const like = { name: seed, kind: '', summary: typed };
+    const area = g => Math.max(...g.list.map(x => x.b.size[0] * x.b.size[1]));
+    const first = [...groups.values()].sort((a, b) => b.n - a.n || area(b) - area(a)).map(g => order(g.list, like));
+    const town = !String(inputs.instructions ?? '').trim() || TOWNISH.some(w => says(text, w));
+    if (!first.length && !town) return null;
+    const people = Number(inputs.maxNpcs) || 20;
+    return { band, first, fill: town, most: Math.max(first.length, Math.min(14, Math.max(5, Math.round(people / 2) + 2))), text: typed };
+  }
+
+  // The chosen buildings as [{id, at}], which is all a world has to remember.
+  function worldPieces(packs, inputs, seed) {
+    const w = wishes(packs, inputs, seed);
+    if (!w) return null;
+    const place = { id: seed, name: seed, kind: '', summary: w.text, tile: [0, 0], tiles: [WORLD_TILES, WORLD_TILES] };
+    const pieces = arrange(packs, place, w.band, () => ({}), w);
+    return pieces.length ? { band: w.band, pieces: pieces.map(p => ({ id: p.b.id, at: p.at })) } : null;
+  }
+
+  function worldPlan(packs, kept, name) {
+    const pieces = kept.pieces.map(({ id, at }) => {
+      for (const pack of packs) {
+        const b = pack.places.find(x => x.id === id);
+        if (b) return { pack, b, at };
+      }
+      throw new Error(`no building ${id} in the packs`);
+    });
+    return compose({ name: name || 'The Old House', tiles: [WORLD_TILES, WORLD_TILES] }, pieces, []);
+  }
+
+  const cutsInto = (a, b) => a.position[0] < b.position[0] + b.size[0] && b.position[0] < a.position[0] + a.size[0]
+    && a.position[1] < b.position[1] + b.size[1] && b.position[1] < a.position[1] + a.size[1];
+  const holds = (a, b) => a.position[0] <= b.position[0] && a.position[1] <= b.position[1]
+    && a.position[0] + a.size[0] >= b.position[0] + b.size[0] && a.position[1] + a.size[1] >= b.position[1] + b.size[1];
+  const pair = v => Array.isArray(v) && v.length >= 2 && v.slice(0, 2).every(n => Number.isFinite(Number(n))) ? [Math.round(v[0]), Math.round(v[1])] : null;
+
+  // The open-air part of the model's answer that leaves the buildings and their doors alone.
+  function outdoors(answer, plan, site) {
+    const built = plan.regions.filter(r => r.level === 0);
+    const inside = r => r.position[0] >= 0 && r.position[1] >= 0 && r.position[0] + r.size[0] <= site[0] && r.position[1] + r.size[1] <= site[1];
+    const names = new Set(plan.regions.map(r => r.name.toLowerCase()));
+    const regions = [];
+    for (const r of Array.isArray(answer?.regions) ? answer.regions : []) {
+      const position = pair(r?.position), size = pair(r?.size), name = String(r?.name ?? '').trim();
+      if (!position || !size || size[0] < 2 || size[1] < 2 || !name || names.has(name.toLowerCase()) || regions.length >= 10) continue;
+      const box = { position, size };
+      if (!inside(box) || built.some(b => cutsInto(box, b) && !holds(box, b))) continue;
+      names.add(name.toLowerCase());
+      const { floors, openings, keyHolders, walled, wall, ...rest } = r;
+      regions.push({ ...rest, name, position, size, walled: false });
+    }
+    const down = built.map(b => ({ position: [b.position[0] - 1, b.position[1] - 1], size: [b.size[0] + 2, b.size[1] + 2] }));
+    const things = [];
+    for (const t of Array.isArray(answer?.objectTemplates) ? answer.objectTemplates : []) {
+      const size = pair(t?.size) ?? [1, 1], name = String(t?.name ?? '').trim();
+      if (!name || size.some(n => n < 1 || n > 12) || things.length >= 16) continue;
+      const positions = [];
+      for (const at of Array.isArray(t.positions) ? t.positions : []) {
+        const box = { position: pair(at), size };
+        if (!box.position || !inside(box) || down.some(d => cutsInto(box, d)) || positions.length >= 40) continue;
+        positions.push(box.position);
+        down.push(box);
+      }
+      if (positions.length) things.push({ ...t, name, size, positions });
+    }
+    return { regions, things };
+  }
+
+  // The biggest rectangles of ground at least a cell clear of every building, largest first, and
+  // clear of each other: models are poor at finding these for themselves.
+  function clearings(plan, site, most = 7) {
+    const [W, H] = site;
+    const taken = new Uint8Array(W * H);
+    const fill = (at, size, by) => {
+      for (let y = Math.max(0, at[1] - by); y < Math.min(H, at[1] + size[1] + by); y++) {
+        for (let x = Math.max(0, at[0] - by); x < Math.min(W, at[0] + size[0] + by); x++) taken[y * W + x] = 1;
+      }
+    };
+    for (const r of plan.regions) if (r.level === 0) fill(r.position, r.size, 1);
+    const out = [];
+    while (out.length < most) {
+      let best = null;
+      const high = new Array(W).fill(0);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) high[x] = taken[y * W + x] ? 0 : high[x] + 1;
+        for (let x = 0; x < W; x++) {
+          let h = Infinity;
+          for (let w = 1; x + w <= W && high[x + w - 1]; w++) {
+            h = Math.min(h, high[x + w - 1]);
+            if (w >= 5 && h >= 5 && w * h > (best?.area ?? 59)) best = { area: w * h, position: [x, y - h + 1], size: [w, h] };
+          }
+        }
+      }
+      if (!best) break;
+      fill(best.position, best.size, 0);
+      out.push({ position: best.position, size: best.size });
+    }
+    return out;
+  }
+
+  // Outdoor things there is art for, so a new world needs less drawing.
+  const OUTDOOR_ART = {
+    medieval: 'Well, Market stall table, Hay cart, Wagon, Hay bale, Barrel, Crate, Stone bench, Plank bench, Notice board, Banner stand, Basin fountain, Water trough, Hitching rail, Woodpile, Beehive, Chicken coop',
+    industrial: 'Well, Hay cart, Wagon, Hay bale, Barrel, Crate, Bench, Notice board, Fountain, Water trough, Hitching rail, Woodpile, Beehive, Chicken coop',
+    modern: 'Bench, Notice board, Fountain, Dumpster, Trash can, Crate, Barrel, Potted shrub',
+    scifi: 'Bench, Notice board, Crate, Barrel, Potted shrub',
+  };
+
+  function worldPrompt(prompt, plan, band) {
+    return `${prompt}
+
+---
+CHANGE TO THE TASK ABOVE. The buildings of this map are already built and furnished; their regions, floors and objects are final. Do not return any of them. Return the same JSON object, with "worldBackground", "placeName", "defaultTile", "weather", "npcs", "hostiles" and "populations" filled in by the rules above, and only these two lists changed:
+- "regions": only new open-air regions, 3 to 8 of them, each "walled": false and with no "floors": the streets, squares, gardens, woods or water between the buildings. Use the free ground below, whole or in part, and name each for this world
+- "objectTemplates": 4 to 10 kinds of outdoor object with their "positions", all of them on the free ground below, several positions each. Where they suit, use these names: ${OUTDOOR_ART[band] ?? OUTDOOR_ART.medieval}
+
+The finished buildings (name, bottom-left cell, size):
+${rowsOf(plan)}
+
+The free ground (bottom-left cell, size):
+${clearings(plan, [WORLD_TILES * CELLS, WORLD_TILES * CELLS]).map(c => `- [${c.position}] size [${c.size}]`).join('\n')}
+
+- Every "location" and "region" is a finished building or room above, exactly as written, or one of your own open-air regions. "hostiles" and "populations" only use names that have cells
+- A "position" is a cell inside a region that has cells
+${bedRule(plan)}
+- The player's character lives in one of these buildings unless the instructions say otherwise
+- Fit each person's work to the rooms that are really there, and write as many characters as the task asks for
+- Never copy a finished building or room into "regions", or furniture into "objectTemplates": the game already has them`;
   }
 
   let serial = 0;
@@ -194,7 +338,7 @@
     };
     const plan = { regions: [], objects: [], animals: [] };
     let planeAt = place.tiles[0] * CELLS + PLANE_GAP;
-    for (const { pack, b, at } of pieces) {
+    for (const [piece, { pack, b, at }] of pieces.entries()) {
       const frames = [{ x: 0, y: 0, w: b.size[0], h: b.size[1], dx: at[0], dy: at[1] }];
       for (const r of b.regions) {
         if (!r.pocket) continue;
@@ -206,16 +350,18 @@
       const main = b.regions[0];
       // one building is the place itself; in a settlement each one goes by its own name
       const whole = pieces.length === 1 ? place.name : null;
+      // a castle or an inn among other buildings is called that, not by its yard
+      const sort = b.kinds?.[0] && /^grounds$/i.test(main.name) ? b.kinds[0][0].toUpperCase() + b.kinds[0].slice(1) : null;
       const title = whole ?? main.name;
       let own = null;
       for (const r of b.regions) {
         const f = frameOf(r.position[0], r.position[1]);
         const low = r.name[0].toLowerCase() + r.name.slice(1);
-        const name = r === main ? unique(whole, whole ? `${whole} grounds` : main.name, main.name)
-          : pieces.length > 1 ? unique(`${own} ${low}`) : unique(r.name, `${title} ${low}`);
-        if (r === main) own = name;
+        const name = r === main ? unique(whole, whole ? `${whole} grounds` : sort ? `${sort} grounds` : main.name, main.name)
+          : pieces.length > 1 ? unique(`${own} ${sort && low.startsWith(`${sort.toLowerCase()} `) ? low.slice(sort.length + 1) : low}`) : unique(r.name, `${title} ${low}`);
+        if (r === main) own = !whole && sort ? name.replace(/ grounds\b/, '') : name;
         const out = { ...r, id: newId('rgn'), name, position: [r.position[0] + f.dx, r.position[1] + f.dy],
-          openings: (r.openings ?? []).map(o => [o[0] + f.dx, o[1] + f.dy, ...o.slice(2)]), level: f === frames[0] ? 0 : null };
+          openings: (r.openings ?? []).map(o => [o[0] + f.dx, o[1] + f.dy, ...o.slice(2)]), level: f === frames[0] ? 0 : null, piece };
         local.set(r.id, out);
         plan.regions.push(out);
       }
@@ -255,30 +401,37 @@
     return new Map(plan.regions.filter(r => r.wall && inner(r)).map(r => [r, beds(r)]).filter(([, b]) => b.length));
   }
 
-  // What the model is told of the finished layout, after the game's own prompt.
-  function peoplePrompt(prompt, plan) {
+  function rowsOf(plan) {
     const rooms = bedrooms(plan);
-    const rows = plan.regions.filter(r => !/ path( \d+)?$/i.test(` ${r.name}`)).map(r => {
+    return plan.regions.filter(r => !/ path( \d+)?$/i.test(` ${r.name}`)).map(r => {
       const n = rooms.get(r)?.length ?? 0;
       return `- "${r.name}"${floorWord(r.level)}: ${r.level === 0 ? `[${r.position}] size [${r.size}]` : 'no cells to give'}${r.wall ? '' : ', open air'}${n ? `, ${n} bed${n > 1 ? 's' : ''}` : ''}`;
-    });
-    const total = [...rooms.values()].reduce((n, b) => n + b.length, 0);
+    }).join('\n');
+  }
+
+  function bedRule(plan) {
+    const total = [...bedrooms(plan).values()].reduce((n, b) => n + b.length, 0);
+    return `- Sleep blocks use a region with beds, no more sleepers there than its beds hold (a double bed holds two). There are ${total} beds in all: at most ${Math.max(1, Math.ceil(total * 1.5))} residents`;
+  }
+
+  // What the model is told of the finished layout, after the game's own prompt.
+  function peoplePrompt(prompt, plan) {
     return `${prompt}
 
 ---
 CHANGE TO THE TASK ABOVE. This place is already built and furnished; its regions, floors and objects are final. Leave out everything about regions, floors and object templates: return "regions": [] and "objectTemplates": []. Return the same JSON object with only the people and creatures filled in: "npcs", "hostiles" and "populations", by the rules above.
 
 The finished place (name, bottom-left cell, size):
-${rows.join('\n')}
+${rowsOf(plan)}
 
 - Every "location" and "region" is one of the names above, exactly as written. "hostiles" and "populations" only use names that have cells
 - A "position" is a cell inside a region above that has cells
-- Sleep blocks use a region with beds, no more sleepers there than its beds hold (a double bed holds two). There are ${total} beds in all: at most ${Math.max(1, Math.ceil(total * 1.5))} residents
+${bedRule(plan)}
 - Fit each person's work to the rooms this place really has`;
   }
 
   // The model's people, in a layout the game's parser can check them against.
-  function readAnswer(answer, plan, site) {
+  function readAnswer(answer, plan, site, world = false) {
     const ground = plan.regions.filter(r => r.level === 0);
     const kinds = new Map();
     for (const o of plan.objects) {
@@ -289,10 +442,12 @@ ${rows.join('\n')}
     }
     const list = k => Array.isArray(answer?.[k]) ? answer[k].filter(x => x && typeof x === 'object') : [];
     const animals = plan.animals.map(a => ({ name: a.name, description: a.description, physicalDescription: a.physicalDescription, gender: a.gender, stance: a.stance, level: a.level, region: a.region, count: a.count }));
+    const own = world ? outdoors(answer, plan, site) : { regions: [], things: [] };
     return {
+      ...(world ? { worldBackground: answer?.worldBackground, placeName: answer?.placeName, defaultTile: answer?.defaultTile, weather: answer?.weather } : {}),
       gridSize: site,
-      regions: ground.map(r => ({ name: r.name, walled: !!r.wall, position: r.position, size: r.size, openings: r.openings })),
-      objectTemplates: [...kinds.values()],
+      regions: [...own.regions, ...ground.map(r => ({ name: r.name, walled: !!r.wall, position: r.position, size: r.size, openings: r.openings }))],
+      objectTemplates: [...kinds.values(), ...own.things],
       npcs: list('npcs'), hostiles: list('hostiles'), populations: [...list('populations'), ...animals],
     };
   }
@@ -300,6 +455,12 @@ ${rows.join('\n')}
   // Puts the pack's regions and objects where the parser's stand-ins are.
   function build(scenario, answer, plan, place) {
     const real = new Map(plan.regions.map(r => [r.name.toLowerCase(), r]));
+    // A starting map also has the open-air regions and outdoor things the model gave it.
+    const openAir = scenario.regions.filter(r => !real.has(r.name.toLowerCase()));
+    const anywhere = new Map([...openAir.map(r => [r.name.toLowerCase(), r]), ...real]);
+    const stands = new Set(plan.objects.filter(o => o.level === 0).map(o => `${o.template.name}|${o.size}`)).size;
+    const outside = new Set(scenario.objectTemplates.slice(stands));
+    const things = scenario.entities.filter(e => e.type === 'object' && outside.has(e.objectTemplate));
     const ids = new Map();
     for (const r of scenario.regions) {
       const mine = real.get(r.name.toLowerCase());
@@ -307,7 +468,7 @@ ${rows.join('\n')}
       ids.set(r.id, mine.id);
       if (r.hostile) mine.hostile = true;
     }
-    const people = scenario.entities.filter(e => e.type === 'npc');
+    const people = scenario.entities.filter(e => e.type === 'npc' || e.type === 'player');
     for (const e of people) if (e.npcHome) e.npcHome = ids.get(e.npcHome) ?? e.npcHome;
     for (const t of scenario.npcTemplates ?? []) {
       for (const h of t.homes ?? []) h.regionId = ids.get(h.regionId) ?? h.regionId;
@@ -325,7 +486,7 @@ ${rows.join('\n')}
       const blocks = (Array.isArray(n.schedule) ? n.schedule : []).filter(b => b && b.start && b.end && b.location);
       if (!e?.schedule || blocks.length !== e.schedule.length) return;
       let bed = null;
-      const asked = b => real.get(String(b.location).trim().toLowerCase());
+      const asked = b => anywhere.get(String(b.location).trim().toLowerCase());
       if (blocks.some(b => b.role === 'sleep')) {
         const own = blocks.filter(b => b.role === 'sleep').map(asked).find(r => rooms.has(r));
         bed = own ?? [...free].find(([, n]) => n > 0)?.[0] ?? null;
@@ -337,7 +498,10 @@ ${rows.join('\n')}
       });
     });
     const owned = place.inhabited !== false;
-    scenario.regions = plan.regions.map(({ level, ...r }) => ({ ...r, ...(owned && r.wall && !r.hostile ? { takingIsTheft: true } : {}) }));
+    // Nothing is stolen in the building the player sleeps in.
+    const own = people.find(e => e.type === 'player')?.schedule?.find(b => b.role === 'sleep')?.location.toLowerCase();
+    const home = own === undefined ? undefined : real.get(own)?.piece;
+    scenario.regions = [...openAir, ...plan.regions.map(({ level, piece, ...r }) => ({ ...r, ...(owned && r.wall && !r.hostile && piece !== home ? { takingIsTheft: true } : {}) }))];
     const templates = new Map();
     const objects = plan.objects.map(o => {
       let t = templates.get(o.template.name.toLowerCase());
@@ -357,8 +521,8 @@ ${rows.join('\n')}
       delete t.source;
       return template.sprite && { id: t.id, name: t.name, pack, sprite: template.sprite };
     }).filter(Boolean);
-    scenario.objectTemplates = [...templates.values()];
-    scenario.entities = [...objects, ...people];
+    scenario.objectTemplates = [...templates.values(), ...outside];
+    scenario.entities = [...objects, ...things, ...people];
     return art;
   }
 
@@ -384,7 +548,7 @@ ${rows.join('\n')}
   const off = world => world?.arpgMods?.placePacks?.off === true;
 
   arpg.registerMod(MOD);
-  loadPacks().then(p => { packs = p; });
+  const loading = loadPacks().then(p => { packs = p; });
 
   arpg.onPlaceSize((ask, tiles, world) => packs && !off(world) ? tilesFor(packs, ask, tiles, bandOf(world)) : undefined);
 
@@ -413,5 +577,69 @@ ${rows.join('\n')}
     };
   });
 
-  arpg.placePacks = { get packs() { return packs; }, internals: { bandOf, wealthOf, suited, tilesFor, arrange, compose, peoplePrompt, readAnswer, build } };
+  // One picture for an object kind: it goes in as the kind's own, so the game draws none.
+  const pictures = new WeakMap();
+  arpg.onArt?.(async ({ type, subject, world }) => {
+    if (type !== 'sprite' || !packs || !world?.arpgMods?.placePacks) return null;
+    let file = pictures.get(subject);
+    if (!file) {
+      // a world saved and loaded again: the kind's name in its own era says which it was
+      const era = bandOf(world), name = subject.name.toLowerCase();
+      for (const p of packs) {
+        if (!p.places.some(b => b.band === era)) continue;
+        const t = p.templates.find(x => x.sprite && x.name.toLowerCase() === name && x.size.join() === subject.size.join());
+        if (t) file = `${p.dir}sprites/${t.sprite}`;
+      }
+    }
+    return file ? new Blob([await arpg.loadData(MOD, file)], { type: 'image/webp' }) : null;
+  }, { order: -10 });
+
+  arpg.onWorld?.(MOD, {
+    async start(inputs, { id, prompt }) {
+      await loading;
+      const kept = worldPieces(packs, inputs, String(id));
+      if (!kept) return null;
+      console.info(`[place-packs] new world "${inputs.name}": ${kept.pieces.map(p => p.id).join(', ')}`);
+      return { prompt: worldPrompt(prompt, worldPlan(packs, kept, inputs.name), kept.band), plan: kept };
+    },
+    async finish(kept, answer) {
+      await loading;
+      return worldRead(packs, kept, answer);
+    },
+  });
+
+  function worldRead(packs, kept, answer) {
+    const plan = worldPlan(packs, kept, answer?.placeName);
+    return {
+      input: readAnswer(answer, plan, [WORLD_TILES * CELLS, WORLD_TILES * CELLS], true),
+      build(scenario) {
+        const art = build(scenario, answer, plan, {});
+        const byId = new Map(art.map(a => [a.id, a]));
+        for (const t of scenario.objectTemplates) {
+          const a = byId.get(t.id);
+          if (a) pictures.set(t, `${a.pack.dir}sprites/${a.sprite}`);
+          if (a && t.description) arpg.markFinished(t);
+        }
+        const mine = new Set(plan.regions.map(r => r.id));
+        for (const r of scenario.regions) if (mine.has(r.id)) arpg.markFinished(r);
+        scenario.arpgMods = { ...scenario.arpgMods, placePacks: { ...scenario.arpgMods?.placePacks, band: kept.band } };
+      },
+    };
+  }
+
+  // What to put in the land beyond the map: places there are buildings for.
+  function landPrompt(prompt, packs, band) {
+    const kinds = [...new Set(packs.flatMap(p => p.places.filter(b => b.band === band).map(b => b.kinds[0])))];
+    if (!kinds.length) return prompt;
+    return `${prompt}
+
+About "places": this is country people live in. Give most of the areas a place, and make at least two in three of those lived in: a village or hamlet (size_m 60 to 95), or a building of its own. For these write the "kind" with one of these words: village, hamlet, ${kinds.join(', ')}. Pick what suits the land and the story, a different kind each time. Ruins, markers, graves and camps are the exception.`;
+  }
+  arpg.onAreaPrompt?.((prompt, ask) => packs && !off(arpg.lastWorld) ? landPrompt(prompt, packs, areaEra(ask)) : prompt);
+  const areaEra = ask => {
+    const w = arpg.lastWorld;
+    return w && w.worldBackground === ask.background ? bandOf(w) : arpg.eraOf({ worldBackground: ask.background });
+  };
+
+  arpg.placePacks = { get packs() { return packs; }, internals: { bandOf, wealthOf, suited, tilesFor, arrange, compose, peoplePrompt, readAnswer, build, wishes, worldPieces, worldPlan, worldPrompt, worldRead, outdoors, clearings, landPrompt } };
 })();

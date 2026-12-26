@@ -16,6 +16,10 @@
   const doorwayHooks = [];
   const placeSizeHooks = [];
   const placeHooks = [];
+  const artHooks = [];
+  const newWorldHooks = new Map();
+  const areaHooks = [];
+  const finished = new WeakSet();
   // places whose mod layout failed: the game lays these out itself on its next try
   const placeFailed = new Set();
   const dataWaiting = new Map();
@@ -34,6 +38,33 @@
 
   // The render hooks run per chunk and per sync, so a failing one is logged once, not on
   // every call.
+  const words = s => ` ${String(s ?? '').toLowerCase().replace(/[’']s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const says = (text, word) => text.includes(words(word)) || text.includes(`${words(word).trimEnd()}s `);
+
+  const BANDS = {
+    scifi: ['spaceship', 'starship', 'space station', 'orbital', 'android', 'hyperspace', 'galactic',
+      'galaxy', 'terraformed', 'cyberpunk', 'planetary', 'spaceport', 'sci fi', 'science fiction'],
+    modern: ['smartphone', 'internet', 'modern day', 'cell phone', 'highway', 'suburb', 'television',
+      'present day', 'university campus', 'laptop', 'nightclub', 'airport', 'skyscraper', '21st century', '20th century', 'zombie', 'automobile', 'supermarket'],
+    industrial: ['steam engine', 'steam powered', 'locomotive', 'railway', 'railroad', 'steampunk', 'victorian', 'factory', 'factories',
+      'wild west', 'frontier town', 'revolver', 'telegraph', '19th century', 'saloon', 'gunslinger'],
+  };
+  // Words that speak for the default: another era has to outweigh them.
+  const MEDIEVAL = ['medieval', 'feudal', 'baron', 'barony', 'kingdom', 'crown', 'knight', 'castle', 'duchy',
+    'peasant', 'wizard', 'sorcerer', 'mage', 'elf', 'elves', 'dwarves', 'sword', 'enchanted', 'tavern'];
+  // The era of a world: what its scenario says, else the words of its background.
+  function eraOf(world) {
+    const own = world?.arpgMods?.era ?? world?.arpgMods?.placePacks?.band;
+    if (own) return own;
+    const text = words(world?.worldBackground);
+    let best = 'medieval', most = MEDIEVAL.filter(w => says(text, w)).length;
+    for (const [band, list] of Object.entries(BANDS)) {
+      const n = list.filter(w => says(text, w)).length + (band === 'modern' && /\b(19[3-9]|20[0-6])\d\b/.test(text) ? 2 : 0);
+      if (n > most) [best, most] = [band, n];
+    }
+    return best;
+  }
+
   function warnOnce(kind, hook, err) {
     if (hook.arpgWarned) return;
     hook.arpgWarned = true;
@@ -295,6 +326,67 @@
         throw e;
       }
     },
+    // Asked by the image queue before it draws anything. A picture from a hook is stored as the
+    // owner's own, so the game never asks again.
+    async artFor(job) {
+      const open = arpg.game.artWorld?.() ?? null;
+      const world = job.world ? job.world.arpgWorld ?? null : open;
+      const gone = () => job.world ? job.world.cancelled : (arpg.game.artWorld?.() ?? null) !== open;
+      for (const hook of artHooks) {
+        try {
+          const blob = await hook({ type: job.type, subject: job.subject, aspect: job.aspect, world });
+          if (!blob) continue;
+          if (gone()) return false;
+          if (job.world) await arpg.game.putMedia(job.ownerId, job.type, blob, job.world.root);
+          else {
+            await arpg.game.putMedia(job.ownerId, job.type, blob);
+            arpg.game.artLanded?.(`${job.ownerId}/${job.type}`);
+          }
+          return true;
+        } catch (e) {
+          warnOnce('art', hook, e);
+        }
+      }
+      return false;
+    },
+    // "AI-Generate World": the prompt to send for the starting map. A mod's plan is kept with the
+    // world's inputs, which the game saves, so a restart halfway loses nothing.
+    async worldStart(inputs, id, prompt) {
+      for (const [mod, hook] of newWorldHooks) {
+        try {
+          const r = await hook.start(inputs, { id, prompt });
+          if (!r || typeof r.prompt !== 'string') continue;
+          inputs.arpgWorld = { mod, plan: r.plan };
+          return r.prompt;
+        } catch (e) {
+          console.error(`[arpg] ${mod} could not plan the world; the game draws it`, e);
+        }
+      }
+      delete inputs.arpgWorld;
+      return prompt;
+    },
+    // Its answer, before the game's parser: {input, build(scenario)}, or null for the game's own.
+    async worldRead(inputs, answer) {
+      const kept = inputs?.arpgWorld;
+      if (!kept) return null;
+      const hook = newWorldHooks.get(kept.mod);
+      if (!hook) throw new Error(`this world was planned by the ${kept.mod} mod, which is not installed`);
+      const r = await hook.finish(kept.plan, answer);
+      return r && { input: r.input, build: async scenario => { await r.build(scenario); } };
+    },
+    isFinished(thing) { return finished.has(thing); },
+    areaPrompt(prompt, ask) {
+      let text = prompt;
+      for (const hook of areaHooks) {
+        try {
+          const r = hook(text, ask);
+          if (typeof r === 'string') text = r;
+        } catch (e) {
+          warnOnce('area-prompt', hook, e);
+        }
+      }
+      return text;
+    },
     // The scripts `install` wrapped a mod's data files in call this.
     dataLoaded(mod, file, body) {
       const key = `${mod}/${file}`;
@@ -401,6 +493,28 @@
     // game merges into the world: cells count from the place's corner, storeys lie anywhere outside
     // it. `ground(x, y)` → {wet, path} for a cell of the place.
     onPlace(hook) { placeHooks.push(hook); },
+    // A world's era: "medieval", "industrial", "modern" or "scifi", from `arpgMods.era` in its
+    // scenario or else the words of its background.
+    eraOf,
+    // hook({type, subject, aspect, world}) → a WebP Blob, or nothing to let the game draw. Asked
+    // once for every picture a world lacks: `type` is "sprite" (an object kind), "item",
+    // "portrait" or "perk", `subject` the thing itself. `world` is a scenario while a generated
+    // world is being prepared, and may be null. `order` (default 0) sorts hooks, lower asked first.
+    onArt(hook, { order = 0 } = {}) {
+      hook.arpgOrder = order;
+      artHooks.push(hook);
+      artHooks.sort((x, y) => x.arpgOrder - y.arpgOrder);
+    },
+    // {start(inputs, {id, prompt}) → {prompt, plan} | nothing, finish(plan, answer) →
+    // {input, build(scenario)} | nothing}, for the menu's AI-Generate World. `inputs` is what the
+    // player typed. `prompt` goes out instead of the game's; `plan` must survive JSON. `input` is
+    // what the game's parser takes, `build` may then change the parsed scenario.
+    onWorld(mod, hook) { newWorldHooks.set(mod, hook); },
+    // Object kinds and regions of a new world that need no describing: the game leaves them out
+    // of the calls that write their details.
+    markFinished(thing) { finished.add(thing); },
+    // hook(prompt, {background, ...}) → the prompt for the land beyond the map; runs per call.
+    onAreaPrompt(hook) { areaHooks.push(hook); },
     // The files in a mod's `data` folder, as `install` found them.
     dataFiles(mod) { return arpg.dataIndex?.[mod] ?? []; },
     // One of them: parsed JSON, or a Uint8Array for any other file.
