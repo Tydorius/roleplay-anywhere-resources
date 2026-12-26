@@ -86,7 +86,7 @@ def choose(ctx, zone, compound, designs, wingmap, recipe):
     """``(entry, part map, None)`` for the first built entry that fits the
     expanded recipe compound, or ``(None, None, reason)``. Fits: the
     recipe, band, the gate's wealth tier and the zone's settlement match;
-    the entry sleeps every resident; its gate opens on the side the recipe
+    the entry sleeps every resident and guest; its gate opens on the side the recipe
     puts the gate; and its wings map onto the compound's parts."""
     key = (getattr(zone, "name", ""), compound.name, recipe["id"])
     cache = getattr(ctx, "stamp_choice", None)
@@ -123,13 +123,14 @@ def _choose(ctx, zone, compound, designs, wingmap, recipe):
     if not pool:
         return None, None, (f"no built entry for {recipe['id']} "
                             f"{ctx.band} {wealth} in a {settlement}")
-    residents = sum(d.residents or 0 for d in designs.values())
+    sleepers = sum((d.residents or 0) + (getattr(d, "guests", 0) or 0)
+                   for d in designs.values())
     reasons = []
     for e in pool:
         try:
-            if _capacity(e) < residents:
-                raise StampMiss(f"sleeps {_capacity(e)}, the residents are "
-                                f"{residents}")
+            if _capacity(e) < sleepers:
+                raise StampMiss(f"sleeps {_capacity(e)}, the residents and "
+                                f"guests are {sleepers}")
             pmap = _part_map(e, compound, wingmap)
             epart = e["entrance"]["part"]
             gname = next((n for n, w in pmap.items() if w["part"] == epart), None)
