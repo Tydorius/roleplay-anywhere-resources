@@ -1,4 +1,4 @@
-# Code-mod loader 2.6.0
+# Code-mod loader 2.7.0
 
 Adds JavaScript mods to Anywhere RPG, beyond what config packs can do: for example new GM API
 calls, or changes to the prompts the game builds. It works like BepInEx does for Unity games,
@@ -15,6 +15,7 @@ once; otherwise it stops and changes nothing. **Playing 0.18?** Use loader 1.0.0
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.7.0 | 2026-12-26 | Places of an open world: `onPlaceSize` and `onPlace` let a mod size and lay out the places the game draws up as you explore, on four new patches (25 in all, each verified on 1.8, 1.6, 1.5, 1.1 and 1.0). A mod may ship a `data` folder, read with `dataFiles` and `loadData`. New bundled mod: `place-packs`, ready-made buildings for open worlds. Fixed: while the game checked a new place, `lastWorld` pointed at a throwaway world instead of the one being played. |
 | 2.6.0 | 2026-12-26 | For Anywhere RPG 1.8. 1.8 moved the GM prompt's same-room test into a function of its own (`region-same-room` missed) and gives a wide doorway one wide door, so its sight builder adds every edge of a door (`sight-blockers` missed): both anchors now match the old and the new shape. No mod needed a change. All 21 anchors verified on 1.8, 1.6, 1.5, 1.1 and 1.0. 1.8 also checks its own files: with the loader installed, the game's feedback form says that a mod changes its code. That is true, so the loader leaves the check alone. Not play-tested on 1.8 at release. |
 | 2.5.0 | 2026-12-12 | For Anywhere RPG 1.5 and 1.6. 1.5's simulation step gained one call before the paused check, which made the `sim-tick` anchor miss: the anchor now matches both shapes and keeps the call. 1.6 passes the GM prompt builder a third argument, which made the `gm-prompt` anchor miss: it now carries that argument through. No mod needed a change. All 21 anchors verified on 1.6 and 1.5, and still on 1.0 and 1.1. Not play-tested on 1.6 at release: run one session before relying on it. |
 | 2.4.0 | 2026-11-15 | Third-party packs: a pack that ships its own replacement game file (SMAQ is the first) is layered *under* the loader's patches instead of fighting over the file, and its config mods go into the game's mods folder (`pack`, `pack-remove`). Two anchors (perception, pointer-hits) also match the shapes SMAQ edits, so its fog and our `onPerceive`/`onHidden` compose. Install now checks for conflicts and reports them (see [Conflict detection](#conflict-detection)). Anchors verified on 1.2. |
@@ -157,6 +158,12 @@ Softer findings are printed as `warning:` lines and install goes ahead:
   `scenario.json`. See [its README](examples/lorebooks/README.md) for the format.
   **Works on 1.0.**
 
+- `examples/place-packs` puts ready-made, furnished buildings (cottages, smithies, inns, castles,
+  stations, whole villages) down as you explore an open world, where the game would have had its
+  model draw every room. **For 1.8, and any world with an open map.** It adds about 18 MB to the
+  game folder. A few places take more ground than the game would have given them, which costs
+  more on the Official service: see [its README](examples/place-packs/README.md).
+
 Tests: `node --test tests/*.test.mjs` in this folder. They patch the real bundles when they find
 copies (set `ARPG_BUNDLE_10`, `ARPG_BUNDLE_12`, `ARPG_BUNDLE_15`, `ARPG_BUNDLE_16` or `ARPG_BUNDLE_18` to the 1.0, 1.2, 1.5, 1.6 or 1.8 bundle
 and `ARPG_SMAQ_DIR` to an extracted SMAQ release); otherwise those are skipped.
@@ -183,10 +190,10 @@ game file is kept as `*.arpg-pack` (+ its `.json` metadata) and layered under th
 
 | File | Change |
 |---|---|
-| `resources/app/dist/assets/index-*.js` | Twenty-one small patches, each found by its content (see the next table) — applied over the pack layer when one is installed. |
+| `resources/app/dist/assets/index-*.js` | Twenty-five small patches, each found by its content (see the next table) — applied over the pack layer when one is installed. |
 | `resources/app/dist/assets/index-*.js.arpg-pack` | The pack's replacement game file, when a pack is layered in (`pack`/`pack-remove` manage it). |
 | `resources/app/dist/index.html` | `<script>` tags for `arpg-mods/loader.js` and each mod, placed before the game bundle. |
-| `resources/app/dist/arpg-mods/` | The loader and the copied mods. |
+| `resources/app/dist/arpg-mods/` | The loader and the copied mods, with each mod's data files (`<mod>.data/`). |
 
 The bundle patches. Each must match exactly once, or install stops and changes nothing. Two of
 them (`perception`, `pointer-hits`) also carry an anchor for the edited shape SMAQ leaves at that
@@ -215,6 +222,10 @@ site, so they match its replacement file too.
 | `door-pass-nav` | The per-walker door pass test at the end of the movement grid builder | `__arpg.doorPasses` (`onDoor`): decide, per walker, which doors become blocked edges for walking. |
 | `door-pass-swing` | The door swing test ("does this person hold it open?"; shut doors block sight) | `__arpg.doorPasses` again: the same per-walker say for door swing. |
 | `gm-doorways` | The GM's doorway list, behind the GM prompt's door details | `__arpg.doorwayShown` (`onDoorway`): drop doorways from the GM's list. |
+| `place-size` | An open world marking a new place on its map | `__arpg.placeSize` (`onPlaceSize`). |
+| `place-layout` | The model call that lays a place out when the player comes near, and the parser behind it | `__arpg.placeStart` and `placeDone` (`onPlace`). |
+| `place-ground` | The terrain sampler | `__arpg.game.tileGround`, behind `onPlace`'s `ground`. |
+| `media-store` | The writer of a world's own pictures | `__arpg.game.putMedia(ownerId, type, blob)`: the game draws no picture for an owner that has one. |
 
 ## Writing a mod
 
@@ -237,6 +248,9 @@ A mod is a plain script that runs before the game bundle. It uses `globalThis.__
 | `onWallRegions((regions, world) => regions, {order})` | Runs before wall edges are derived, for every wall-drawing path (walls, wall-caster shadows, door info, the minimap). Return an array of regions to replace the list (each hook gets the previous hook's result; `world` is the last world the loader has seen), anything else to keep it. This only changes what is drawn, never where anyone can walk. |
 | `onDoor({gated(world, door) => boolean, passes(world, door, walker, native) => boolean \| undefined}, {order})` | Decides doors per character. `gated` puts an otherwise-unlocked door on the list of doors that may stop someone. `passes` answers, per walker, whether a door passes — walking (the movement grid's shut doors) and door swing (shut doors block sight) ask the same question — where `native` is the answer so far (the game's own: unlocked, or the walker's keys open it). Return a boolean to replace it, `undefined` to keep it. `walker` is unset for queries that aren't walks. |
 | `onDoorway((world, doorway) => boolean, {order})` | Filters the GM's doorway list (each doorway is `{crossings, room, doors}`). Return false to drop a doorway from the GM prompt's door details; anything else keeps it. |
+| `onPlaceSize((ask, tiles, world) => 1 \| 2 \| 3 \| undefined)` | Runs when an open world marks a place on its map. `ask` is `{name, kind, summary, sizeM, …}`, `tiles` the tiles a side the game chose (a tile is 32×32 cells). Another number makes the place that size; the Official service charges for a place by its tiles. |
+| `onPlace((world, place, {prompt, ground}) => {prompt, read, build} \| undefined)` | Runs when the player comes near a place that isn't laid out yet; may be async. The first hook to answer takes the place. Its `prompt` goes to the model instead of the game's; `read(answer)` turns the model's JSON into what the game's own parser takes; `build(scenario, answer)` may then change the parsed scenario before the game merges it into the world. Cells count from the place's corner, an opening needs its side (`[x, y, "n"]`), and storeys lie anywhere outside the place. `ground(x, y)` gives `{wet, path}` for a cell. If `read` or `build` throws, the game lays that place out itself on its next try. |
+| `dataFiles(mod)`, `loadData(mod, file)` | The files in the mod's `data` folder, and a promise of one of them: parsed JSON for `.json`, a `Uint8Array` for anything else. `install` copies them in, so run it again after changing one. |
 | `hasMechanic(entity, type)` | The game's own status test: does the entity carry a mechanic of this type? A door is locked exactly when `hasMechanic(door, "locked")`. |
 | `sightBlockers(world)` | The walls and shut doors 1.0's own sight test takes (the world's wall regions, plus the door edges nobody holds open). Building it scans every entity, so hold on to the result when testing many lines. |
 | `lineOfSight(world, from, to, blockers?)` | 1.0 stealth's line-of-sight test: walls and shut doors block, bars, gates and open doorways don't. Points are continuous (an entity's centre is `[pos[0]+size[0]/2, pos[1]+size[1]/2]`); pass `blockers` when testing many lines. |

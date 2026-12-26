@@ -86,7 +86,7 @@ def choose(ctx, zone, compound, designs, wingmap, recipe):
     """``(entry, part map, None)`` for the first built entry that fits the
     expanded recipe compound, or ``(None, None, reason)``. Fits: the
     recipe, band, the gate's wealth tier and the zone's settlement match;
-    the entry sleeps every resident; its gate opens on the side the recipe
+    the entry sleeps every resident and guest; its gate opens on the side the recipe
     puts the gate; and its wings map onto the compound's parts."""
     key = (getattr(zone, "name", ""), compound.name, recipe["id"])
     cache = getattr(ctx, "stamp_choice", None)
@@ -123,13 +123,14 @@ def _choose(ctx, zone, compound, designs, wingmap, recipe):
     if not pool:
         return None, None, (f"no built entry for {recipe['id']} "
                             f"{ctx.band} {wealth} in a {settlement}")
-    residents = sum(d.residents or 0 for d in designs.values())
+    sleepers = sum((d.residents or 0) + (getattr(d, "guests", 0) or 0)
+                   for d in designs.values())
     reasons = []
     for e in pool:
         try:
-            if _capacity(e) < residents:
-                raise StampMiss(f"sleeps {_capacity(e)}, the residents are "
-                                f"{residents}")
+            if _capacity(e) < sleepers:
+                raise StampMiss(f"sleeps {_capacity(e)}, the residents and "
+                                f"guests are {sleepers}")
             pmap = _part_map(e, compound, wingmap)
             epart = e["entrance"]["part"]
             gname = next((n for n, w in pmap.items() if w["part"] == epart), None)
@@ -370,10 +371,7 @@ def wing_layout(ctx, design, ewing, origin, side, entrance=None, by_id=None,
         owner.doors.add(cell)
         asm.entrance = cell
     else:
-        # a wing with no outside door of its own: the build-time door the
-        # assembler would open is the middle of its entrance wall, kept on
-        # the layout for the builder (the auto-connect opens the real ones)
-        asm.entrance = _side_cell(Rect(0, 0, rw, rh), side)
+        asm.entrance = _own_door(ground, Rect(0, 0, rw, rh), side)
     stairs = storeys[0].get("stairs") or {}
     if stairs.get("up"):
         asm.stair_cell = (stairs["up"][0] - off[0], stairs["up"][1] - off[1])
@@ -448,6 +446,21 @@ def ensure_templates(ctx, names, templates):
 def _side_cell(rect, side):
     from .layout_building import _entrance_cell
     return _entrance_cell(rect, side)
+
+
+def _own_door(rooms, rect, side):
+    """The door a wing that is not the gate was built with: of the cells its
+    rooms open on the wing's own ring, the one nearest the middle of its
+    entrance wall, or of any wall when that one has none. The entry's rooms
+    hold it, so their pieces keep clear of it; opening any other cell — the
+    wall's middle, whatever stands there — would put a second way in behind
+    the furniture. A wing with no such door keeps the middle cell."""
+    mid = _side_cell(rect, side)
+    ring = {c for p in rooms for c in p.doors if _on_ring(rect, c)}
+    wall = {c for c in ring
+            if (c[1] == mid[1] if side in ("north", "south") else c[0] == mid[0])}
+    return min(wall or ring or {mid},
+               key=lambda c: (abs(c[0] - mid[0]) + abs(c[1] - mid[1]), c))
 
 
 # ------------------------------------------------------------------ cellar

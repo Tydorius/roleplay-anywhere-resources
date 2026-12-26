@@ -769,6 +769,7 @@
     "roles": {}
   },
   "forge": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "forge"
@@ -794,6 +795,7 @@
     }
   },
   "carpentry": {
+    "furnishOwn": true,
     "roles": {
       "work.secondary": [
         "lathe",
@@ -811,6 +813,7 @@
     }
   },
   "tailor": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "loom",
@@ -836,6 +839,7 @@
     }
   },
   "pottery": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "kiln",
@@ -858,6 +862,7 @@
     }
   },
   "brewery": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "still"
@@ -879,6 +884,7 @@
     }
   },
   "bakery": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "oven"
@@ -903,6 +909,7 @@
     }
   },
   "butchery": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "butcher"
@@ -921,6 +928,7 @@
     }
   },
   "printshop": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "press"
@@ -940,6 +948,7 @@
     }
   },
   "garage": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "workbench",
@@ -961,6 +970,7 @@
     }
   },
   "fabricator": {
+    "furnishOwn": true,
     "roles": {
       "work.primary": [
         "lathe",

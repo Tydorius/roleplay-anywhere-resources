@@ -3,8 +3,7 @@
 checker carries what a real build has — parts and rects, inline rooms,
 doors inside the storey they open, outward doors, the basement's own frame
 — and seven entries read off real builds of this code check clean. The
-shipped library itself ships no built folder yet — bl-02b-2 writes the
-entries."""
+entries the library ships are checked too."""
 import contextlib
 import copy
 import io
@@ -461,9 +460,13 @@ class TestShippedRecipe(unittest.TestCase):
              if x.startswith("built ")]
         self.assertEqual(e, [], "\n".join(e))
 
-    def test_the_shipped_library_has_no_built_entries(self):
+    def test_the_shipped_entries_check_clean_in_every_band(self):
         lib = shipped()
-        self.assertEqual(lib.built, {})
+        self.assertEqual({e["band"] for e in lib.built.values()},
+                         {"medieval", "industrial", "modern", "scifi"})
+        e = [x for x in L.check(lib, sources_path=None)[0]
+             if x.startswith("built ")]
+        self.assertEqual(e, [], "\n".join(e))
 
 
 class TestRealEntries(unittest.TestCase):

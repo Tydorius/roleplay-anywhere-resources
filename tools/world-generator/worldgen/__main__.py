@@ -192,7 +192,32 @@ def main(argv=None):
                           "the folder whose content differs")
     lib.add_argument("--verbose", action="store_true",
                      help="freeze: show how each wing was assembled")
+    pla = sub.add_parser("places", help="build a place pack: buildings the game itself puts "
+                                        "down as an open world is explored")
+    pla.add_argument("action", choices=["build", "add", "check"],
+                     help="build: a pack of the library's own buildings; add: one region of a "
+                          "scenario zip, into a new or existing pack; check: validate a pack")
+    pla.add_argument("--out", required=True, help="the pack's folder")
+    pla.add_argument("--builds", default=None, metavar="DIR",
+                     help="build: the folder \"library freeze --out DIR\" kept its builds in; "
+                          "its inns, farms, manors and castles join the pack")
+    pla.add_argument("--band", action="append",
+                     help="build: only this band (repeatable); add: the building's band")
+    pla.add_argument("--wealth", action="append",
+                     help="build: only this wealth tier (repeatable); add: the building's tier")
+    pla.add_argument("--seed", type=int, action="append", help="build: a layout seed (repeatable)")
+    pla.add_argument("--scenario", default=None, help="add: the scenario zip")
+    pla.add_argument("--region", default=None, help="add: the building's or its grounds' name")
+    pla.add_argument("--kind", action="append",
+                     help="add: what a place of this sort is called (repeatable)")
     args = ap.parse_args(argv)
+
+    if args.command == "places":
+        from worldgen import places
+        return places.cli(args.action, args.out, builds=args.builds, bands=args.band,
+                          wealth=args.wealth, seeds=args.seed, scenario=args.scenario,
+                          region=args.region, kinds=args.kind, band=(args.band or [None])[0],
+                          tier=(args.wealth or [None])[0])
 
     if args.command == "library":
         if args.action == "items":

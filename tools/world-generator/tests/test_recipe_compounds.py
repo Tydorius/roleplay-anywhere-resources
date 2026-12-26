@@ -965,6 +965,11 @@ class TestTheInnsSleepersSplitByRole(unittest.TestCase):
                        "4 guests, 2 residents, 1 couple"),
                       self.world.failures, self.world.failures)
 
+    def test_a_built_inn_with_too_few_beds_is_not_stamped(self):
+        self.assertEqual(self.world.stamped, {})
+        self.assertIn("the residents and guests are 8",
+                      next(iter(self.world.stamp_misses.values())))
+
     def test_the_beds_total_what_the_inn_promised(self):
         from worldgen.model import bed_capacity
         beds = sum(bed_capacity(self.world.templates[t])

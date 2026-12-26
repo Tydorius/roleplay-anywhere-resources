@@ -5,7 +5,7 @@ builder and the validator. A clean recipe passes, a known gap fails (a
 compound wing falls back from wing mode and an upper floor is then
 unreachable on foot), the run trace pairs each attempt with its assembler
 context, and the command exits by what it judged. Nothing here freezes
-anything: library/built stays absent.
+anything: library/built stays as it is.
 
 A layout of one recipe world costs 13–25 seconds, so the pipeline runs few:
 the gate tests lay out two configurations, the command's own tests run over

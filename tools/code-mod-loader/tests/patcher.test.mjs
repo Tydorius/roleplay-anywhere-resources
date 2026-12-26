@@ -53,7 +53,7 @@ test('gameVersion reads 1.0\'s build flags and 0.18\'s constant before the log l
 
 test('portals, floors and performance are retired; the rest stay bundled', () => {
   const avail = bundledMods();
-  assert.deepEqual(avail, ['lights', 'lorebooks', 'memory-add', 'region-groups', 'secret-passages', 'smooth-edges', 'wall-aware-perception']);
+  assert.deepEqual(avail, ['lights', 'lorebooks', 'memory-add', 'place-packs', 'region-groups', 'secret-passages', 'smooth-edges', 'wall-aware-perception']);
 });
 
 test('add with no names (or "all") takes every bundled mod but the samples', () => {
@@ -81,7 +81,7 @@ test('the 0.18-only patches are gone', () => {
   assert.deepEqual(names, ['api-registry', 'config-reader', 'world-create', 'pathfinder', 'region-arrival',
     'region-destination', 'region-same-room', 'sim-tick', 'perception', 'line-of-sight', 'sight-blockers',
     'gm-prompt', 'liquid-canvas', 'ground-fade', 'wall-regions', 'entity-hidden', 'pointer-hits', 'door-list',
-    'door-pass-nav', 'door-pass-swing', 'gm-doorways']);
+    'door-pass-nav', 'door-pass-swing', 'gm-doorways', 'place-size', 'place-layout', 'place-ground', 'media-store']);
 });
 
 // Shapes copied from the 1.0 bundle (index-BrLojUrw.js), cut down to what each anchor needs.
@@ -364,12 +364,14 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
     const mods = path.join(tmp, 'appdata', 'Anywhere RPG', 'code-mods');
     fs.mkdirSync(path.join(mods, 'lights'), { recursive: true });
     fs.writeFileSync(path.join(mods, 'lights', 'mod.js'), '// lights');
+    fs.mkdirSync(path.join(mods, 'lights', 'data', 'p'), { recursive: true });
+    fs.writeFileSync(path.join(mods, 'lights', 'data', 'p', 'a.json'), '{ "x": 1 }');
     if (process.platform === 'darwin') return; // macOS keeps code-mods under ~/Library, which HOME already covers
     const run = cmd => execFileSync(process.execPath, [path.join(ROOT, 'patch.mjs'), cmd, '--game', path.join(tmp, 'game')],
       { env, encoding: 'utf8' });
 
     const out = run('install');
-    assert.match(out, /code-mod loader 2\.6\.0/);
+    assert.match(out, /code-mod loader 2\.7\.0/);
     assert.match(out, /Anywhere RPG 1\.5\)/);
     assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.8, not 1\.5/);
     assert.match(out, /stale backup.*index-Bl4RUoVm/);
@@ -377,9 +379,12 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
     assert.match(page, /arpg-mods\/loader\.js[\s\S]*arpg-mods\/lights\.js[\s\S]*index-YCqgO0Eu/);
     assert.equal(fs.readFileSync(path.join(dist, 'index.html.arpg-orig'), 'utf8'), html, 'the backup is 1.5\'s page now');
     assert.ok(fs.readFileSync(bundle, 'utf8').startsWith('/*arpg-modloader*/'));
-    assert.deepEqual(fs.readdirSync(path.join(dist, 'arpg-mods')).sort(), ['lights.js', 'loader.js'], 'only what the code-mods folder holds');
+    assert.deepEqual(fs.readdirSync(path.join(dist, 'arpg-mods')).sort(), ['lights.data', 'lights.js', 'loader.js'], 'only what the code-mods folder holds');
     assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'lights.js'), 'utf8'), '// lights');
-    assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'loader.js'), 'utf8'), fs.readFileSync(path.join(ROOT, 'runtime', 'loader.js'), 'utf8'));
+    assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'loader.js'), 'utf8'),
+      `${fs.readFileSync(path.join(ROOT, 'runtime', 'loader.js'), 'utf8')}\n__arpg.dataIndex = {"lights":["p/a.json"]};\n`);
+    assert.equal(fs.readFileSync(path.join(dist, 'arpg-mods', 'lights.data', 'p', 'a.json.js'), 'utf8'),
+      '__arpg.dataLoaded("lights","p/a.json",{"x":1});\n');
 
     run('uninstall');
     assert.equal(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'), html);

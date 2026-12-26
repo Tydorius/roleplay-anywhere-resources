@@ -181,7 +181,8 @@ The dialog's steps:
 Below those, **Use built buildings** (on by default, and only with the room assembler) places a
 library building such as an inn or a castle from its finished, built entry when the library has
 one that fits, its furniture picked fresh for the world; untick it to assemble every one from its
-wings. The library ships no built entries yet, so for now the tick changes nothing.
+wings. The library ships 43 of them: inns, castles, manors and merchant houses, and modern and
+sci-fi clinics, farms and stations.
 
 With those defaults, a generated village's rooms, wings and courtyards all come from the
 library — the inn's courtyard close-up shows the front range and taproom, the stables, the

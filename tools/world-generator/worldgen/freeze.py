@@ -10,7 +10,7 @@ attempt's world and assembler context (``api._layout_and_build``'s ``trace``),
 and ``diagnose`` reads both.
 
 This module writes nothing into the repository's own library: ``library/built/``
-stays absent until a person copies staged entries in, which is a reviewed
+changes only when a person copies staged entries in, which is a reviewed
 step. ``write`` stages the entries in a folder you name, and nothing changes
 at generation time. ``api`` and ``library`` are
 imported inside the functions: the package's ``__init__`` must never import
@@ -24,7 +24,7 @@ import tempfile
 _HOW = {True: "wing-mode", False: "fallback", None: "old method"}
 
 
-def freeze_plan(recipe, band, wealth, lib=None, settlement="village"):
+def freeze_plan(recipe, band, wealth, lib=None, settlement="village", built=False):
     """The smallest plan the pipeline builds a recipe from. A compound whose
     only P1 part is the gate makes every other wing a part of the library's
     own, and the recipe rewrites the compound's shape, sides and parts — so
@@ -39,7 +39,11 @@ def freeze_plan(recipe, band, wealth, lib=None, settlement="village"):
     The building stands in a ``settlement`` crossroads — a village unless
     asked otherwise: the height rules cap its wings by the size of the
     settlement they stand in, so the same recipe is built differently in a
-    town, and the entry carries the settlement it was built in."""
+    town, and the entry carries the settlement it was built in.
+
+    The recipe is assembled live even where the library holds a built entry
+    for it — an entry frozen from a stamped build would only be the old one
+    again. ``built=True`` lets the entry be stamped."""
     from worldgen import library as library_mod
     from worldgen.model import SETTLEMENT_SIZES
     if lib is None:
@@ -55,7 +59,7 @@ def freeze_plan(recipe, band, wealth, lib=None, settlement="village"):
              for r in (library_mod.wing_at_tier(entry_wing, wealth, lib.tiers)
                        .get("rooms") or [])]
     return {
-        "name": "Freezevale",
+        "name": "Freezevale", "built": bool(built),
         "worldBackground": "A crossroads kept quiet so one building may be "
                            "frozen exactly as it stands.",
         "mapSize": "medium",
@@ -470,7 +474,7 @@ def entry(world, recipe, band, wealth, seed, lib):
     return e, []
 
 
-def gate(recipe, band, wealth, seed, out_dir=None, settlement="village"):
+def gate(recipe, band, wealth, seed, out_dir=None, settlement="village", built=False):
     """One configuration through the real pipeline, its plan laid out once:
     the freeze plan through the builder and the validator, the layout's own
     world and assembler context read back from the build's trace. The result
@@ -492,7 +496,7 @@ def gate(recipe, band, wealth, seed, out_dir=None, settlement="village"):
     rd = lib.buildings.get(recipe)
     if rd is None:
         raise KeyError(f"no recipe {recipe!r} in the building library")
-    plan = freeze_plan(rd, band, wealth, lib=lib, settlement=settlement)
+    plan = freeze_plan(rd, band, wealth, lib=lib, settlement=settlement, built=built)
     result = {"recipe": rd["id"], "band": band, "wealth": wealth,
               "settlement": settlement, "seed": seed}
     lines, trace = [], []
@@ -501,7 +505,7 @@ def gate(recipe, band, wealth, seed, out_dir=None, settlement="village"):
     tmp = None if folder else tempfile.mkdtemp(prefix="worldgen-freeze-")
     try:
         summary = api._layout_and_build(plan, seed=seed, out_dir=folder or tmp,
-                                        extra_exts=("floors",),
+                                        extra_exts=("floors",), built=built,
                                         emit=lines.append, trace=trace)
         result["ok"] = bool(summary["ok"])
         result["validator_errors"] = summary["validator_errors"]
