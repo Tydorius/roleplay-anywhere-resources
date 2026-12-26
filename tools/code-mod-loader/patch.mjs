@@ -33,7 +33,7 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.6.0';
+const LOADER_VERSION = '2.7.0';
 const TESTED = '1.8';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
@@ -309,6 +309,46 @@ export const PATCHES = [
     replace: (_m, list, build, world, who, rooms) =>
       `let ${list}=${build}(${world},${who},${rooms});` +
       `if(globalThis.__arpg)${list}=${list}.filter(d=>globalThis.__arpg.doorwayShown(${world},d));`,
+  },
+  {
+    name: 'place-size',
+    // An open world turns "a farm some 60 m across, over there" into a stub of 1 to 3 tiles on a
+    // side. Mods see the ask and may give the place more tiles.
+    find: /(\.summary&&\(([\w$]+)\.summary=([\w$]+)\.summary\),\2;const [\w$]+=)([\w$]+\(\3\.sizeM\))/g,
+    replace: (_m, head, _known, ask, size) =>
+      `${head}(globalThis.__arpg&&globalThis.__arpg.placeSize?globalThis.__arpg.placeSize(${ask},${size}):${size})`,
+  },
+  {
+    name: 'place-layout',
+    // The call that lays a place out when the player comes near: prompt, answer, parser. A mod
+    // may take the place over: its own prompt goes out, it reads the answer before the game's
+    // parser does, and it rewrites the parsed place. The game's floor-plan call is skipped for
+    // such a place, whose storeys come drawn.
+    find: /const ([\w$]+)=await ([\w$]+)\(([\w$]+),([\w$]+)\),\{text:([\w$]+)\}=await ([\w$]+)\(\)\.complete\(\{task:"site_grid",messages:\[\{role:"user",content:\1\}\]([^{}]*)\}\),([\w$]+)=\[([^;]{0,60})\],\{scenario:([\w$]+),repairs:([\w$]+)\}=([\w$]+)\(([\w$]+)\(\5\),(\{name:\4\.name,playerInst:\4\.summary,site:\{size:\8\}\})\);([^]{0,160}?)\10\.regions\.some\(([\w$]+)=>\16\.pocket\)&&await/g,
+    replace: (_m, prompt, ask, world, place, text, client, rest, size, tiles, scn, reps, parse, json, opts, mid, r) =>
+      `const ${prompt}=await ${ask}(${world},${place}),` +
+      `__arpgP=globalThis.__arpg&&globalThis.__arpg.placeStart?await globalThis.__arpg.placeStart(${world},${place},${prompt}):null,` +
+      `{text:${text}}=await ${client}().complete({task:"site_grid",messages:[{role:"user",content:__arpgP?__arpgP.prompt:${prompt}}]${rest}}),` +
+      `${size}=[${tiles}],{scenario:${scn},repairs:${reps}}=__arpgP?` +
+      `await globalThis.__arpg.placeDone(__arpgP,()=>${json}(${text}),__arpgJ=>${parse}(__arpgJ,${opts})):` +
+      `${parse}(${json}(${text}),${opts});${mid}!__arpgP&&${scn}.regions.some(${r}=>${r}.pocket)&&await`,
+  },
+  {
+    name: 'place-ground',
+    // The terrain sampler, caught where the game lists what lies on a place's ground (which it
+    // does for every place's prompt, before `placeStart`): 32×32 cells a tile, `media[y*32+x]`
+    // non-zero on liquid, `paths` on roads.
+    find: /const ([\w$]+)=([\w$]+)\(([\w$]+),\[([\w$]+)\.tile\[0\]\+([\w$]+),\4\.tile\[1\]\+([\w$]+)\]\)(?=;for\(let ([\w$]+)=0;\7<[\w$]+;\7\+\+\)for\(let ([\w$]+)=0;\8<[\w$]+;\8\+\+\)\{const [\w$]+=\1\.media\[\7\*[\w$]+\+\8\];if\(![\w$]+\)continue;const\[)/g,
+    replace: (_m, out, fn, land, place, x, y) =>
+      `const ${out}=((globalThis.__arpg??={}).game??={},globalThis.__arpg.game.tileGround=${fn})(${land},[${place}.tile[0]+${x},${place}.tile[1]+${y}])`,
+  },
+  {
+    name: 'media-store',
+    // The writer of a world's own pictures (sprites, portraits, icons). The image queue draws
+    // nothing for an owner whose picture is already there.
+    find: /async function ([\w$]+)\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)=([\w$]+)\)\{(?=const ([\w$]+)=([\w$]+)\(\5,\2\),([\w$]+)=([\w$]+)\(\2,\3\);for\(const)/g,
+    replace: (_m, fn, owner, type, blob, root, def) =>
+      `((globalThis.__arpg??={}).game??={}).putMedia=${fn};async function ${fn}(${owner},${type},${blob},${root}=${def}){`,
   },
 ];
 
@@ -670,6 +710,25 @@ function dropStaleBackups(loc) {
   }
 }
 
+// The game's page is opened from disk, where a page may not read files: only scripts load. So a
+// mod's data folder goes in as one small script per file, which `arpg.loadData` runs on demand.
+// JSON goes in as it is, anything else as base64. Returns the files' paths, `/` between folders.
+export function wrapData(from, mod, to) {
+  if (!fs.existsSync(from)) return [];
+  const out = [];
+  for (const f of fs.readdirSync(from, { recursive: true, withFileTypes: true })) {
+    if (!f.isFile()) continue;
+    const file = path.join(f.parentPath ?? f.path, f.name);
+    const rel = path.relative(from, file).split(path.sep).join('/');
+    const raw = fs.readFileSync(file);
+    const body = rel.endsWith('.json') ? JSON.stringify(JSON.parse(raw.toString('utf8'))) : JSON.stringify(raw.toString('base64'));
+    fs.mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
+    fs.writeFileSync(path.join(to, `${rel}.js`), `__arpg.dataLoaded(${JSON.stringify(mod)},${JSON.stringify(rel)},${body});\n`);
+    out.push(rel);
+  }
+  return out.sort();
+}
+
 function install(loc) {
   dropStaleBackups(loc);
   const { stock, base, meta } = baseOf(loc);
@@ -684,6 +743,12 @@ function install(loc) {
   fs.copyFileSync(path.join(HERE, 'runtime', 'loader.js'), path.join(loc.modsOut, 'loader.js'));
   const { load: mods, retired } = splitRetired(listMods());
   for (const m of mods) fs.copyFileSync(path.join(MODS_DIR, m, 'mod.js'), path.join(loc.modsOut, `${m}.js`));
+  const index = {};
+  for (const m of mods) {
+    const files = wrapData(path.join(MODS_DIR, m, 'data'), m, path.join(loc.modsOut, `${m}.data`));
+    if (files.length) index[m] = files;
+  }
+  fs.appendFileSync(path.join(loc.modsOut, 'loader.js'), `\n__arpg.dataIndex = ${JSON.stringify(index)};\n`);
 
   // Classic scripts run before the module bundle, so the loader and every mod
   // have registered before the game builds its registry.

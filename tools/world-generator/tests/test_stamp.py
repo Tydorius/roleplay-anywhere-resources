@@ -35,10 +35,11 @@ _REAL_LOAD = L.load
 
 
 def with_built(*entries):
-    """``library.load`` patched to hold ``entries`` as built entries, the
-    way a shipped ``library/built`` folder would."""
+    """``library.load`` patched to hold ``entries``, and none of the shipped
+    ones, as its built entries."""
     def load(*a, **k):
         lib = _REAL_LOAD(*a, **k)
+        lib.built = {}
         for e in entries:
             lib.built[e["id"]] = copy.deepcopy(e)
         return lib
@@ -58,7 +59,7 @@ def stamp_gate(entry, seed=None, spy=None):
     with with_built(entry), mock.patch.object(layout_compound, "_place_built", place):
         r = freeze.gate(entry["recipe"], entry["band"], entry["wealth"],
                         entry["seed"] if seed is None else seed,
-                        settlement=entry["settlement"])
+                        settlement=entry["settlement"], built=True)
     r["stamped_calls"] = calls
     return r
 
@@ -138,7 +139,7 @@ class TestMisses(unittest.TestCase):
         e = fixture("clinic.spine.modern.modest.village.1")
         lib = L.load(L.LIB_DIR)
         plan = freeze.freeze_plan(lib.buildings[e["recipe"]], e["band"], e["wealth"],
-                                  lib=lib, settlement=e["settlement"])
+                                  lib=lib, settlement=e["settlement"], built=True)
         plan["built"] = False
         import worldgen
         from worldgen import layout_compound
@@ -157,7 +158,7 @@ class TestMisses(unittest.TestCase):
         e = fixture("clinic.spine.modern.modest.village.1")
         lib = L.load(L.LIB_DIR)
         plan = freeze.freeze_plan(lib.buildings[e["recipe"]], e["band"], e["wealth"],
-                                  lib=lib, settlement=e["settlement"])
+                                  lib=lib, settlement=e["settlement"], built=True)
         import worldgen
         with with_built(e):
             world = worldgen.run(copy.deepcopy(plan), seed=1, extensions=("floors",))
@@ -169,6 +170,29 @@ class TestMisses(unittest.TestCase):
         self.assertEqual(world.stamped, {})
         self.assertEqual(len(world.stamp_misses), 1)
         self.assertIn("no built entry", next(iter(world.stamp_misses.values())))
+
+
+def _shipped(entry):
+    def test(self):
+        from tests.test_compound_doors import door_problems
+        lib = L.load(L.LIB_DIR)
+        plan = freeze.freeze_plan(lib.buildings[entry["recipe"]], entry["band"],
+                                  entry["wealth"], lib=lib,
+                                  settlement=entry["settlement"], built=True)
+        world, _trace = freeze.layout(plan, entry["seed"])
+        self.assertEqual(list(world.stamped.values()), [entry["id"]])
+        self.assertEqual(door_problems(world), [])
+    return test
+
+
+# One class per recipe: every entry the library ships is stamped into its own
+# world, and every door it opens leads onto a room's free floor.
+for _e in L.load(L.LIB_DIR).built.values():
+    _name = "TestShipped_" + "".join(c if c.isalnum() else "_" for c in _e["recipe"])
+    if _name not in globals():
+        globals()[_name] = type(_name, (unittest.TestCase,), {})
+    setattr(globals()[_name], f"test_{_e['band']}_{_e['wealth']}", _shipped(_e))
+del _e
 
 
 class TestHelpers(unittest.TestCase):

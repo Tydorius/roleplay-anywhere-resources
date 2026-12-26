@@ -12,7 +12,7 @@ It runs on Python 3.8+ with the standard library only (Pillow is optional,
 just for map previews), and the scenario builder, validator and preview
 renderer are vendored — nothing outside this folder is needed.
 
-**Game version:** built for Anywhere RPG 1.0 (Steam alpha build 26557354). Its only contract with
+**Game version:** for Anywhere RPG 1.0 and later, last checked on 1.8 (Steam build 27427328). Its only contract with
 the game is the scenario format, which its validator checks against 1.0's rules (see
 `worldgen/vendor/README.md`). Every world gets 1.0's own features, with no mods needed:
 - floors and two-way stairs;
@@ -353,6 +353,20 @@ A 27B model on a Mac Studio took 3.5 hours; hosted free models took 35 minutes t
   "dropped/fixed": a hint outside the vocabulary, a yard the plan doesn't have,
   furniture nested in its rooms, too many starting items, residents on a unit
   building. Code also writes the couples' `partner` fields from the cast.
+
+## Buildings for the running game (`places`)
+
+`python -m worldgen places` packs finished buildings for the `place-packs` mod in
+`../code-mod-loader`, which puts them down as an open world is explored:
+
+- `places build --out DIR --band medieval` builds an era's small buildings (cottage, smithy,
+  tavern and so on) and packs them. `--wealth` and `--seed` can be given more than once.
+  `--builds DIR` also packs the compounds that `library freeze --out DIR` left there.
+- `places add --out DIR --scenario my-world.zip --region "Old Mill" --kind mill --band medieval`
+  adds one building from any scenario zip, for example one you drew in the Scenario Editor.
+- `places check --out DIR` checks a pack: doors, stairs, walls, sprites and names.
+
+No model is called. The mod's own README says how to install a pack.
 
 ## Extensions (floors on by default, the rest off)
 

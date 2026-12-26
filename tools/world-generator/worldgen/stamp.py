@@ -370,10 +370,7 @@ def wing_layout(ctx, design, ewing, origin, side, entrance=None, by_id=None,
         owner.doors.add(cell)
         asm.entrance = cell
     else:
-        # a wing with no outside door of its own: the build-time door the
-        # assembler would open is the middle of its entrance wall, kept on
-        # the layout for the builder (the auto-connect opens the real ones)
-        asm.entrance = _side_cell(Rect(0, 0, rw, rh), side)
+        asm.entrance = _own_door(ground, Rect(0, 0, rw, rh), side)
     stairs = storeys[0].get("stairs") or {}
     if stairs.get("up"):
         asm.stair_cell = (stairs["up"][0] - off[0], stairs["up"][1] - off[1])
@@ -448,6 +445,21 @@ def ensure_templates(ctx, names, templates):
 def _side_cell(rect, side):
     from .layout_building import _entrance_cell
     return _entrance_cell(rect, side)
+
+
+def _own_door(rooms, rect, side):
+    """The door a wing that is not the gate was built with: of the cells its
+    rooms open on the wing's own ring, the one nearest the middle of its
+    entrance wall, or of any wall when that one has none. The entry's rooms
+    hold it, so their pieces keep clear of it; opening any other cell — the
+    wall's middle, whatever stands there — would put a second way in behind
+    the furniture. A wing with no such door keeps the middle cell."""
+    mid = _side_cell(rect, side)
+    ring = {c for p in rooms for c in p.doors if _on_ring(rect, c)}
+    wall = {c for c in ring
+            if (c[1] == mid[1] if side in ("north", "south") else c[0] == mid[0])}
+    return min(wall or ring or {mid},
+               key=lambda c: (abs(c[0] - mid[0]) + abs(c[1] - mid[1]), c))
 
 
 # ------------------------------------------------------------------ cellar

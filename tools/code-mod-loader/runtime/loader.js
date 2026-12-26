@@ -14,6 +14,11 @@
   const wallRegionsHooks = [];
   const doorHooks = [];
   const doorwayHooks = [];
+  const placeSizeHooks = [];
+  const placeHooks = [];
+  // places whose mod layout failed: the game lays these out itself on its next try
+  const placeFailed = new Set();
+  const dataWaiting = new Map();
   let api = null;
 
   // A broken mod must never take the game down with it.
@@ -83,7 +88,10 @@
     // World editor's preview when `editing` is true).
     // Mod data in the scenario's `arpgMods` key is copied onto the world (and so into saves).
     worldCreated(world, scenario, editing) {
-      arpg.lastWorld = world;
+      // Laying out a place of an open world, the game builds a small world of just that place to
+      // check it in, with `editing` true: the one being played stays the last world.
+      const checking = editing && arpg.lastWorld?.unbounded?.sites?.some(s => s.state === 'realizing');
+      if (!checking) arpg.lastWorld = world;
       if (scenario && scenario.arpgMods && typeof scenario.arpgMods === 'object') {
         world.arpgMods = JSON.parse(JSON.stringify(scenario.arpgMods));
       }
@@ -239,6 +247,61 @@
       }
       return true;
     },
+    // Called when an open world marks a place on its map, with the ask {name, kind, summary,
+    // sizeM, …} and the tiles a side the game chose. Hooks may answer another whole number, 1-3.
+    placeSize(ask, tiles) {
+      let current = tiles;
+      for (const hook of placeSizeHooks) {
+        try {
+          const r = hook(ask, current, arpg.lastWorld);
+          if (Number.isInteger(r) && r >= 1 && r <= 3) current = r;
+        } catch (e) {
+          warnOnce('place-size', hook, e);
+        }
+      }
+      return current;
+    },
+    // Called with the prompt the game is about to send to lay a place out. The first hook that
+    // answers {prompt, read, build} takes the place; null leaves it to the game.
+    async placeStart(world, place, prompt) {
+      if (placeFailed.has(place.id)) return null;
+      const ground = (x, y) => {
+        const tile = [place.tile[0] + Math.floor(x / 32), place.tile[1] + Math.floor(y / 32)];
+        const g = arpg.game.tileGround(world.unbounded, tile);
+        const i = (y % 32) * 32 + (x % 32);
+        return { wet: !!g.media[i], path: !!g.paths[i] };
+      };
+      for (const hook of placeHooks) {
+        try {
+          const r = await hook(world, place, { prompt, ground });
+          if (r && typeof r.prompt === 'string') return { ...r, place };
+        } catch (e) {
+          console.error(`[arpg] place hook failed for ${place.name}; the game lays it out`, e);
+        }
+      }
+      return null;
+    },
+    // The answer to a mod's prompt: `json` reads it, `parse` is the game's own parser. A mod that
+    // fails here gives the place back: the game asks again later, by itself.
+    async placeDone(taken, json, parse) {
+      const answer = json();
+      try {
+        const parsed = parse(taken.read ? taken.read(answer) : answer);
+        if (taken.build) await taken.build(parsed.scenario, answer);
+        return parsed;
+      } catch (e) {
+        placeFailed.add(taken.place.id);
+        console.error(`[arpg] a mod's layout of ${taken.place.name} failed; the game lays it out next`, e);
+        throw e;
+      }
+    },
+    // The scripts `install` wrapped a mod's data files in call this.
+    dataLoaded(mod, file, body) {
+      const key = `${mod}/${file}`;
+      dataWaiting.get(key)?.resolve(file.endsWith('.json') ? body
+        : Uint8Array.from(atob(body), c => c.charCodeAt(0)));
+      dataWaiting.delete(key);
+    },
     // The mod-facing API.
     registerMod(name) { arpg.mods.push(name); },
     addCall,
@@ -327,6 +390,39 @@
       hook.arpgOrder = order;
       doorwayHooks.push(hook);
       doorwayHooks.sort((x, y) => x.arpgOrder - y.arpgOrder);
+    },
+    // hook(ask, tiles, world) → 1, 2 or 3 to give a place of an open world that many tiles (of 32
+    // cells) a side, before the game finds room for it; anything else keeps `tiles`.
+    onPlaceSize(hook) { placeSizeHooks.push(hook); },
+    // hook(world, place, {prompt, ground}) → {prompt, read(answer), build(scenario, answer)}, or
+    // nothing to leave the place alone; may be async. Runs once the player is near a place that is
+    // still a stub. `prompt` goes to the model instead of the game's; `read` turns the model's JSON
+    // into what the game's parser takes; `build` may then change the parsed scenario, which the
+    // game merges into the world: cells count from the place's corner, storeys lie anywhere outside
+    // it. `ground(x, y)` → {wet, path} for a cell of the place.
+    onPlace(hook) { placeHooks.push(hook); },
+    // The files in a mod's `data` folder, as `install` found them.
+    dataFiles(mod) { return arpg.dataIndex?.[mod] ?? []; },
+    // One of them: parsed JSON, or a Uint8Array for any other file.
+    loadData(mod, file) {
+      const key = `${mod}/${file}`;
+      const waiting = dataWaiting.get(key);
+      if (waiting) return waiting.promise;
+      const entry = {};
+      entry.promise = new Promise((resolve, reject) => {
+        entry.resolve = resolve;
+        const el = document.createElement('script');
+        el.src = `./arpg-mods/${mod}.data/${file}.js`;
+        el.onload = () => el.remove();
+        el.onerror = () => {
+          el.remove();
+          dataWaiting.delete(key);
+          reject(new Error(`${mod}: no data file ${file}`));
+        };
+        dataWaiting.set(key, entry);
+        document.head.append(el);
+      });
+      return entry.promise;
     },
     // Adds a header file to the GM's api-call list, after `after` (a header name) or at the end.
     addApiHeader(name, text, after) {
