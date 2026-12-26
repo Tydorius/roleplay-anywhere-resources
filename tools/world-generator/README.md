@@ -357,7 +357,7 @@ A 27B model on a Mac Studio took 3.5 hours; hosted free models took 35 minutes t
 ## Buildings for the running game (`places`)
 
 `python -m worldgen places` packs finished buildings for the `place-packs` mod in
-`../code-mod-loader`, which puts them down as an open world is explored:
+`../code-mod-loader`, which uses them in AI-Generate World and as an open world is explored:
 
 - `places build --out DIR --band medieval` builds an era's small buildings (cottage, smithy,
   tavern and so on) and packs them. `--wealth` and `--seed` can be given more than once.
@@ -365,6 +365,8 @@ A 27B model on a Mac Studio took 3.5 hours; hosted free models took 35 minutes t
 - `places add --out DIR --scenario my-world.zip --region "Old Mill" --kind mill --band medieval`
   adds one building from any scenario zip, for example one you drew in the Scenario Editor.
 - `places check --out DIR` checks a pack: doors, stairs, walls, sprites and names.
+- `places art --out DIR` writes the library's reviewed pictures for the `library-art` mod, which uses
+  them before the game draws its own. Run it again after adding art.
 
 No model is called. The mod's own README says how to install a pack.
 

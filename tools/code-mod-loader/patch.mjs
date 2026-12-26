@@ -33,7 +33,7 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.7.0';
+const LOADER_VERSION = '2.8.0';
 const TESTED = '1.8';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
@@ -349,6 +349,68 @@ export const PATCHES = [
     find: /async function ([\w$]+)\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)=([\w$]+)\)\{(?=const ([\w$]+)=([\w$]+)\(\5,\2\),([\w$]+)=([\w$]+)\(\2,\3\);for\(const)/g,
     replace: (_m, fn, owner, type, blob, root, def) =>
       `((globalThis.__arpg??={}).game??={}).putMedia=${fn};async function ${fn}(${owner},${type},${blob},${root}=${def}){`,
+  },
+  {
+    name: 'art-lookup',
+    // The image queue's "is this picture there already?", asked before anything is drawn (or
+    // written up to be drawn). A mod may put a picture there instead. A redraw the player asked
+    // for (`force`) never comes here.
+    find: /function ([\w$]+)\(([\w$]+)\)\{return \2\.force\?Promise\.resolve\(!1\):/g,
+    replace: (_m, fn, job) =>
+      `function ${fn}(${job}){return globalThis.__arpg&&globalThis.__arpg.artFor&&!${job}.force?` +
+      `${fn}__arpg(${job}).then(h=>h||globalThis.__arpg.artFor(${job})):${fn}__arpg(${job})}` +
+      `function ${fn}__arpg(${job}){return ${job}.force?Promise.resolve(!1):`,
+  },
+  {
+    name: 'art-world',
+    // The open world the queue draws for, and the call that tells the screen a picture landed.
+    find: /function ([\w$]+)\(([\w$]+)\)\{([\w$]+)=\2,([\w$]+)\(\2\)\}(?=function \4\([\w$]+,[\w$]+\)\{for\(const ([\w$]+) of [\w$]+\([\w$]+,!![\w$]+\)\)[\w$]+\(\5,\{world:)/g,
+    replace: (m, _fn, _arg, world) => `((globalThis.__arpg??={}).game??={}).artWorld=()=>${world};${m}`,
+  },
+  {
+    name: 'art-landed',
+    find: /function ([\w$]+)\(([\w$]+)\)\{for\(const ([\w$]+) of [\w$]+\)\3\(\2\)\}(?=function [\w$]+\(([\w$]+),([\w$]+)\)\{(?:[\w$]+\.delete\([\w$]+\(\4,\5\)\),[\w$]+\(\),)?\1\()/g,
+    replace: (m, fn) => `((globalThis.__arpg??={}).game??={}).artLanded=${fn};${m}`,
+  },
+  {
+    name: 'art-job',
+    // A generated world's art job knows its folder and image settings; mods also need the world.
+    find: /\{root:([\w$]+),settings:([\w$]+)\.imageSettings,/g,
+    replace: (_m, root, world) => `{root:${root},arpgWorld:${world},settings:${world}.imageSettings,`,
+  },
+  {
+    name: 'world-map',
+    // "AI-Generate World": the call that draws the starting map. A mod may send its own prompt.
+    find: /async function ([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\)\{((?:(?!async function)[^]){0,900}?)task:"world_grid",messages:\[\{role:"user",content:([\w$]+)\}\]/g,
+    replace: (_m, fn, inputs, count, opts, body, prompt) =>
+      `async function ${fn}(${inputs},${count},${opts}){${body}task:"world_grid",messages:[{role:"user",content:` +
+      `globalThis.__arpg&&globalThis.__arpg.worldStart?await globalThis.__arpg.worldStart(${inputs},${opts}.job&&${opts}.job.id,${prompt}):${prompt}}]`,
+  },
+  {
+    name: 'world-parse',
+    // The same world, answer in hand: parser, then the floor-plan call. A world a mod planned is
+    // read and finished by that mod, and its storeys come drawn.
+    find: /const ([\w$]+)=([\w$]+)\(([\w$]+)\),\{scenario:([\w$]+),repairs:([\w$]+)\}=([\w$]+)\(\1,(\{name:([\w$]+)\.name\.trim\(\)\|\|"New World"[^{}]*\})\);([^]{0,220}?)(\4\.regions\.some\(([\w$]+)=>\11\.pocket\)&&\([^;]{0,90}phase\.floors"\)\),await [\w$]+\(\4,[\w$]+\)\)),/g,
+    replace: (_m, ans, json, text, scn, reps, parse, opts, inputs, mid, floors) =>
+      `const ${ans}=${json}(${text}),__arpgW=globalThis.__arpg&&globalThis.__arpg.worldRead?await globalThis.__arpg.worldRead(${inputs},${ans}):null,` +
+      `{scenario:${scn},repairs:${reps}}=${parse}(__arpgW?__arpgW.input:${ans},${opts});${mid}` +
+      `(__arpgW?await __arpgW.build(${scn}):${floors}),`,
+  },
+  {
+    name: 'world-details',
+    // The calls that describe the new world's objects and rooms leave out what came finished.
+    find: /([\w$]+)\.objectTemplates\.filter\(([\w$]+)=>!\2\.door\)(\.map\(([\w$]+)=>\(\{name:\4\.name,size:\4\.size\}\)\),\[\],[\w$]+\),[\w$]+\([\w$]+,)\1\.regions\.map\(/g,
+    replace: (_m, scn, t, mid) => {
+      const open = x => `!(globalThis.__arpg&&globalThis.__arpg.isFinished&&globalThis.__arpg.isFinished(${x}))`;
+      return `${scn}.objectTemplates.filter(${t}=>!${t}.door&&${open(t)})${mid}${scn}.regions.filter(__arpgR=>${open('__arpgR')}).map(`;
+    },
+  },
+  {
+    name: 'area-prompt',
+    // The call that invents the land beyond the map, and at most one place in each area of it.
+    find: /task:"area_gen",messages:\[\{role:"user",content:([\w$]+)\(([\w$]+)\)\}\]/g,
+    replace: (_m, ask, area) =>
+      `task:"area_gen",messages:[{role:"user",content:globalThis.__arpg&&globalThis.__arpg.areaPrompt?globalThis.__arpg.areaPrompt(${ask}(${area}),${area}):${ask}(${area})}]`,
   },
 ];
 
