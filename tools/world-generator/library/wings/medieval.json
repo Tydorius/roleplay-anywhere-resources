@@ -182,7 +182,7 @@
     {
       "id": "castle.hall",
       "purpose": "common_rooms",
-      "kinds": ["castle", "keep", "fortress", "stronghold"],
+      "kinds": ["castle", "fortress", "stronghold"],
       "bands": ["medieval"],
       "storeys": 1,
       "entry": "south",
@@ -218,7 +218,7 @@
     {
       "id": "castle.kitchens",
       "purpose": "kitchen_storage",
-      "kinds": ["castle", "keep", "fortress", "stronghold"],
+      "kinds": ["castle", "fortress", "stronghold"],
       "bands": ["medieval"],
       "storeys": 1,
       "entry": "east",
@@ -234,7 +234,7 @@
     {
       "id": "castle.barracks",
       "purpose": "barracks",
-      "kinds": ["castle", "keep", "garrison", "barracks"],
+      "kinds": ["castle", "garrison", "barracks"],
       "bands": ["medieval"],
       "storeys": 1,
       "entry": "west",
@@ -249,6 +249,67 @@
                       ["Barracks room", "Barracks room 2"], ["Barracks room", "Guardroom"]],
       "entrance": {"room": "Barracks room"},
       "sleeps": "residents"
+    },
+    {
+      "id": "castle.gatehouse",
+      "purpose": "common_rooms",
+      "kinds": ["gatehouse"],
+      "bands": ["medieval"],
+      "storeys": 1,
+      "entry": "south",
+      "rooms": [
+        {"name": "Gate hall", "purpose": "hallway",   "share": "medium"},
+        {"name": "Gatehouse guardroom", "purpose": "guardroom", "share": "small"}
+      ],
+      "connections": [["Gate hall", "Gatehouse guardroom"]],
+      "entrance": {"room": "Gate hall"},
+      "sleeps": "none",
+      "wealth": "building"
+    },
+    {
+      "id": "castle.tower",
+      "purpose": "common_rooms",
+      "kinds": ["tower", "watchtower"],
+      "bands": ["medieval"],
+      "storeys": 1,
+      "entry": "south",
+      "rooms": [
+        {"name": "Tower guardroom", "purpose": "guardroom", "share": "small"}
+      ],
+      "connections": [],
+      "entrance": {"room": "Tower guardroom"},
+      "sleeps": "none"
+    },
+    {
+      "id": "castle.storetower",
+      "purpose": "kitchen_storage",
+      "kinds": ["tower"],
+      "bands": ["medieval"],
+      "storeys": 1,
+      "entry": "south",
+      "rooms": [
+        {"name": "Tower store", "purpose": "storage", "share": "small"}
+      ],
+      "connections": [],
+      "entrance": {"room": "Tower store"},
+      "sleeps": "none"
+    },
+    {
+      "id": "castle.lodgings",
+      "purpose": "servants",
+      "kinds": ["castle", "fortress", "stronghold"],
+      "bands": ["medieval"],
+      "storeys": 2,
+      "entry": "south",
+      "rooms": [
+        {"name": "Servants' hall", "purpose": "common_room", "share": "medium"},
+        {"name": "Steward's room", "purpose": "bedroom", "share": "small"},
+        {"name": "Maids' room", "purpose": "servants_room", "share": "small"},
+        {"name": "Servants' room", "purpose": "servants_room", "share": "small"}
+      ],
+      "connections": [["Servants' hall", "Steward's room"], ["Servants' hall", "Maids' room"], ["Servants' hall", "Servants' room"]],
+      "entrance": {"room": "Servants' hall"},
+      "sleeps": "staff"
     },
     {
       "id": "farm.house",

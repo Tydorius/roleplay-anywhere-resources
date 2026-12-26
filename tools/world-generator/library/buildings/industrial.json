@@ -10,6 +10,8 @@
         {"wing": "farm.house.industrial", "side": "south", "main": "Hall"},
         {"wing": "farm.sheds.industrial", "side": "east"}
       ],
+      "walls": "shared",
+      "yard": "small",
       "outdoor": [{"name": "Farmyard", "purpose": "farmyard", "between": "wings"}],
       "entrance": {"wing": "farm.house.industrial"}
     }

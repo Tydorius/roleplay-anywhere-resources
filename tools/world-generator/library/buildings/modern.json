@@ -24,6 +24,9 @@
         {"wing": "ranch.sheds",  "side": "east"},
         {"wing": "ranch.barn",   "side": "west"}
       ],
+      "walls": "walkable",
+      "passage": "Covered passage",
+      "yard": "small",
       "outdoor": [{"name": "Riding paddock", "purpose": "paddock", "between": "all"},
                   {"name": "Feed yard",      "purpose": "farmyard", "between": "wings"}],
       "entrance": {"wing": "ranch.house"}

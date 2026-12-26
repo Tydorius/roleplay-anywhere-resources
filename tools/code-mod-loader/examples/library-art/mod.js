@@ -29,7 +29,14 @@
     trunk: 'chest', strongbox: 'chest', footlocker: 'chest', cask: 'barrel', keg: 'barrel', hogshead: 'barrel', refrigerator: 'fridge',
     carpet: 'rug', cupboard: 'cabinet', lavatory: 'toilet', washtub: 'tub', bathtub: 'tub', cooker: 'stove', hearth: 'fireplace',
     settle: 'bench', pew: 'bench', bunk: 'bunk bed', fourposter: 'four poster bed', haybale: 'hay bale', woodpile: 'wood pile',
-    firewood: 'wood', trash: 'rubbish', garbage: 'rubbish', waste: 'rubbish', armour: 'armor', computer: 'computer', pc: 'computer', tv: 'television' };
+    firewood: 'wood', trash: 'rubbish', garbage: 'rubbish', waste: 'rubbish', armour: 'armor', pc: 'computer', tv: 'television',
+    pouch: 'purse', notebook: 'journal', doublet: 'tunic', rag: 'cloth scrap', skull: 'bone', medallion: 'medal', inkpot: 'inkwell' };
+
+  // An item's own words for a piece of something: "bread crust" is bread.
+  const PIECES = list(`crust heel scrap slice piece chunk strip offering portion morsel ration
+    coil tin jar bundle packet bottle`);
+  // Two words that are one thing: a key ring is no ring.
+  const PAIRS = /\b(key ring|rolling pin|playing card|water skin|spy glass)s?\b/g;
 
   const single = w => w.length < 4 || /(ss|us|is)$/.test(w) ? w : /ies$/.test(w) ? `${w.slice(0, -3)}y`
     : /(sh|ch|x|ss)es$/.test(w) ? w.slice(0, -2) : /lves$/.test(w) ? `${w.slice(0, -3)}f` : /s$/.test(w) ? w.slice(0, -1)
@@ -37,13 +44,14 @@
 
   function wordsOf(text) {
     return String(text ?? '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[’']s?\b/g, '')
+      .replace(PAIRS, m => m.replace(' ', ''))
       .replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean).map(single)
       .flatMap(w => (SAME[w] ?? w).split(' '));
   }
 
   // A name as its last word and the words before it. "Bin of coal" is a coal bin.
   function parse(name) {
-    const [first, ...rest] = String(name ?? '').split(/\s+(?:of|with|for|full of)\s+/i);
+    const [first, ...rest] = String(name ?? '').split(/\s+(?:of|with|for|from|in|full of)\s+/i);
     const w = wordsOf(first);
     const head = w.pop() ?? '';
     return { head, mods: [...new Set([...w, ...wordsOf(rest.join(' '))])].filter(x => x !== head), all: [...new Set([...w, head, ...wordsOf(rest.join(' '))])].sort().join(' ') };
@@ -53,35 +61,48 @@
     return rows.map(r => ({ ...r, parsed: r.names.map(parse), seen: new Set([...r.names.flatMap(wordsOf), ...wordsOf(r.looks)]) }));
   }
 
-  // How well a row's picture passes for `name`: 0 is not at all.
-  function score(ask, row) {
+  // How well a row's picture passes for `name`: 0 is not at all. An item is a small picture in a
+  // list, so `loose` takes one that differs in what the name adds, at a price; the nearest wins.
+  function score(ask, row, loose = false) {
     let best = 0;
     row.parsed.forEach((p, i) => {
       if (!p.head) return;
+      // a row's further names may be other things its picture only stands in for
+      const free = loose && (i === 0 || row.parsed[0].all.split(' ').includes(p.head));
       if (p.all === ask.all) best = Math.max(best, 100 - i);
       if (p.head !== ask.head) return;
       let n = 20 - i * 0.1;
       for (const m of ask.mods) {
         if (p.mods.includes(m)) n += 10;
         else if (MADE_OF.has(m)) {
-          if (!(row.seen.has(m) || [WOODS, STONES].some(k => k.has(m) && [...k].some(w => row.seen.has(w))))) return;
-          n += 5;
+          if (!(row.seen.has(m) || [WOODS, STONES].some(k => k.has(m) && [...k].some(w => row.seen.has(w))))) {
+            if (!free) return;
+            n -= 5;
+          } else n += 5;
         } else if (row.seen.has(m)) n += 4;
         else if (SOFT.has(m)) n -= 1;
-        else if (ANY.has(ask.head)) n -= 2;
+        else if (free || ANY.has(ask.head)) n -= 2;
         else return;
       }
       // what the picture adds that nobody asked for
-      for (const m of p.mods) if (!ask.mods.includes(m)) n -= SOFT.has(m) ? 1 : MADE_OF.has(m) ? 3 : 6;
+      for (const m of p.mods) if (!ask.mods.includes(m)) n -= SOFT.has(m) ? 1 : MADE_OF.has(m) ? 3 : free ? 4 : 6;
       best = Math.max(best, n);
     });
     return best >= 12 ? best : 0;
   }
 
-  // The best row for a name, in the world's era. `size` keeps a picture from being squashed.
-  function find(rows, name, era, size) {
+  // The best row for a name, in the world's era. `size` keeps an object's picture from being
+  // squashed; an item has none, and is matched loosely.
+  function find(rows, name, era, size = null, loose = !size) {
     const ask = parse(name);
     if (!ask.head) return null;
+    const row = nearest(rows, ask, era, size, loose);
+    if (row || !loose || !PIECES.has(ask.head) || !ask.mods.length) return row;
+    const mods = [...ask.mods];
+    return nearest(rows, { ...ask, head: mods.pop(), mods }, era, size, loose);
+  }
+
+  function nearest(rows, ask, era, size, loose) {
     let best = null, most = 0;
     for (const row of rows) {
       if (row.band ? row.band !== era : !row.bands.includes(era)) continue;
@@ -95,7 +116,7 @@
         }
         if (turn && !(BEDS.has(ask.head) && fits(row.size[1], row.size[0]))) continue;
       }
-      const n = score(ask, row);
+      const n = score(ask, row, loose);
       if (n > most) [best, most] = [turn || times > 1 ? { ...row, turn, times } : row, n];
     }
     return best;

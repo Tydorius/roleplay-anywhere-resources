@@ -1223,10 +1223,14 @@ def _build_world(plan, plan_data, seed, exts, weight_scale=None):
                     ground=g, ground_texture=tex,
                     ambience={"day": "nature_outdoors", "night": "crickets"},
                     description=f"The grounds of {comp.name}."))
+                # the passages of a library building are indoors, and paved
+                paved = comp.compound.shape == "enclosure" and \
+                    getattr(comp.compound, "from_recipe", None)
+                pg, ptex = ("stone", "flagstone-light") if paved else (g, tex)
                 for i, corridor in enumerate(comp.corridors):
                     world.regions.append(RegionOut(
                         corridor.name, corridor.rect, "building", parent=comp.name,
-                        wall=corridor.wall, ground=g, ground_texture=tex,
+                        wall=corridor.wall, ground=pg, ground_texture=ptex,
                         ambience={"day": "nature_outdoors", "night": "crickets"},
                         description=f"The wall of {comp.name}.",
                         doors=set(corridor.doors)))

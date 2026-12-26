@@ -8,7 +8,9 @@ pictures missing.
 - **956 object pictures and 429 item icons**, all reviewed, in four eras: medieval, industrial,
   modern and sci-fi.
 - It goes by name. "Canopy bed" finds the four-poster, "Produce crate" the wooden crate. A material
-  in the name has to match, and a thing it isn't sure of is left to the game.
+  in an object's name has to match, and a thing it isn't sure of is left to the game.
+- Items are matched more freely, since an icon is small: "Red orchard apple" is an apple and
+  "Leather-bound household ledger" a ledger. In one real castle world this covered 113 of 157 items.
 - A row of racks or shelves repeats one picture, and a bed is turned to fit its space.
 - Portraits and perk icons are always the game's.
 

@@ -12,6 +12,9 @@
         {"wing": "sleeping.inn",  "side": "west"},
         {"wing": "brew.house",    "side": "north"}
       ],
+      "walls": "walkable",
+      "passage": "Covered passage",
+      "yard": "small",
       "outdoor": [{"name": "Inn yard", "purpose": "courtyard", "between": "all"}],
       "basement": {
         "rooms": [
@@ -33,6 +36,8 @@
         {"wing": "merchant.shop",    "side": "south", "main": "Shop"},
         {"wing": "merchant.living",  "side": "east"}
       ],
+      "walls": "shared",
+      "yard": "small",
       "outdoor": [{"name": "Yard", "purpose": "yard", "between": "wings"}],
       "entrance": {"wing": "merchant.shop"}
     },
@@ -46,6 +51,8 @@
         {"wing": "manor.family",   "side": "west"},
         {"wing": "manor.service",  "side": "east"}
       ],
+      "walls": "shared",
+      "yard": "small",
       "outdoor": [{"name": "Garden", "purpose": "garden", "between": "all"}],
       "entrance": {"wing": "manor.hall"}
     },
@@ -58,6 +65,8 @@
         {"wing": "farm.house", "side": "south", "main": "Hall"},
         {"wing": "farm.barn",  "side": "east"}
       ],
+      "walls": "shared",
+      "yard": "small",
       "outdoor": [{"name": "Farmyard", "purpose": "yard", "between": "wings"}],
       "entrance": {"wing": "farm.house"}
     },
@@ -67,13 +76,23 @@
       "bands": ["medieval"],
       "shape": "courtyard",
       "wings": [
-        {"wing": "castle.hall",     "side": "south", "main": "Great hall"},
-        {"wing": "castle.keep",     "side": "north"},
-        {"wing": "castle.barracks", "side": "east"},
-        {"wing": "castle.kitchens", "side": "west"}
+        {"wing": "castle.gatehouse",  "side": "south"},
+        {"wing": "castle.hall",       "side": "north", "slot": "edge:north:start", "main": "Great hall"},
+        {"wing": "castle.lodgings",   "side": "north", "slot": "edge:north:end"},
+        {"wing": "castle.barracks",   "side": "east"},
+        {"wing": "castle.kitchens",   "side": "west"},
+        {"wing": "castle.keep",       "side": "south", "slot": "inside:center"},
+        {"wing": "castle.tower",      "side": "south", "slot": "corner:sw"},
+        {"wing": "castle.tower",      "side": "south", "slot": "corner:se"},
+        {"wing": "castle.storetower", "side": "south", "slot": "corner:nw"},
+        {"wing": "castle.tower",      "side": "south", "slot": "corner:ne"}
       ],
-      "outdoor": [{"name": "Castle yard", "purpose": "courtyard", "between": "all"}],
-      "entrance": {"wing": "castle.hall"}
+      "walls": "walkable",
+      "passage": "Wall passage",
+      "yard": "small",
+      "outdoor": [{"name": "Castle yard", "purpose": "courtyard", "between": "all"},
+                  {"name": "Kitchen garden", "purpose": "kitchen_garden", "between": "all"}],
+      "entrance": {"wing": "castle.gatehouse"}
     }
   ]
 }

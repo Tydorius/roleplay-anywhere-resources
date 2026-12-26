@@ -66,6 +66,8 @@ test('a castle among houses is called a castle, not its grounds', async () => {
   assert.ok(names.includes('Castle grounds'));
   assert.ok(names.some(n => /^Castle great hall/i.test(n)), names.join());
   assert.ok(!names.some(n => /castle castle/i.test(n)), names.join());
+  assert.ok(names.includes('Townhouse grounds') && names.includes('Townhouse 2 grounds'), 'houses of some size stand in a city');
+  assert.ok(names.some(n => /^Townhouse 2 shop/.test(n)) && !names.some(n => /^grounds/i.test(n)), names.join());
   assert.equal(new Set(names.map(n => n.toLowerCase())).size, names.length);
 });
 
@@ -162,6 +164,12 @@ test('art is found by what a thing is, and not by a word it shares', async () =>
   assert.equal(L.find(index.objects, "Captain's cot", 'medieval', [2, 1]).turn, true);
   for (const [name, size] of [['Planting bed', [3, 2]], ['Saddle rack', [2, 1]], ['Apple tree', [2, 2]], ['Iron bed frame rack', [2, 1]], ['Stone golem', [1, 1]], ['', [1, 1]]]) assert.equal(art(name, size), null, name);
   assert.equal(L.find(index.items, 'Rusty lantern', 'medieval').file, 'items/light.lantern.tin.webp');
+  // an item is matched loosely: what it is counts, not how the name dresses it up
+  const item = name => L.find(index.items, name, 'medieval')?.names[0] ?? null;
+  for (const [name, want] of [['Folded linen shirt', 'linen shirt'], ['Red orchard apple', 'apple'], ['Leather-bound household ledger', 'ledger'],
+    ['Iron household key ring', 'key ring'], ['Stolen bread crust', 'loaf of bread'], ['Sealed letter from Mirelle', 'letter'], ['Tarnished locket', 'locket']]) assert.equal(item(name), want, name);
+  // but another thing is another thing, though a picture stands in for its like
+  for (const name of ['Wooden rolling pin', 'Leather strap', 'Brass thimble', 'Wet pebble']) assert.equal(item(name), null, name);
   assert.equal(L.find(index.items, 'Smartphone', 'medieval'), null, 'another era');
 });
 
