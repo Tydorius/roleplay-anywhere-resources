@@ -259,6 +259,38 @@
     return { regions, things };
   }
 
+  // The biggest rectangles of ground at least a cell clear of every building, largest first, and
+  // clear of each other: models are poor at finding these for themselves.
+  function clearings(plan, site, most = 7) {
+    const [W, H] = site;
+    const taken = new Uint8Array(W * H);
+    const fill = (at, size, by) => {
+      for (let y = Math.max(0, at[1] - by); y < Math.min(H, at[1] + size[1] + by); y++) {
+        for (let x = Math.max(0, at[0] - by); x < Math.min(W, at[0] + size[0] + by); x++) taken[y * W + x] = 1;
+      }
+    };
+    for (const r of plan.regions) if (r.level === 0) fill(r.position, r.size, 1);
+    const out = [];
+    while (out.length < most) {
+      let best = null;
+      const high = new Array(W).fill(0);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) high[x] = taken[y * W + x] ? 0 : high[x] + 1;
+        for (let x = 0; x < W; x++) {
+          let h = Infinity;
+          for (let w = 1; x + w <= W && high[x + w - 1]; w++) {
+            h = Math.min(h, high[x + w - 1]);
+            if (w >= 5 && h >= 5 && w * h > (best?.area ?? 59)) best = { area: w * h, position: [x, y - h + 1], size: [w, h] };
+          }
+        }
+      }
+      if (!best) break;
+      fill(best.position, best.size, 0);
+      out.push({ position: best.position, size: best.size });
+    }
+    return out;
+  }
+
   // Outdoor things there is art for, so a new world needs less drawing.
   const OUTDOOR_ART = {
     medieval: 'Well, Market stall table, Hay cart, Wagon, Hay bale, Barrel, Crate, Stone bench, Plank bench, Notice board, Banner stand, Basin fountain, Water trough, Hitching rail, Woodpile, Beehive, Chicken coop',
@@ -272,17 +304,21 @@
 
 ---
 CHANGE TO THE TASK ABOVE. The buildings of this map are already built and furnished; their regions, floors and objects are final. Do not return any of them. Return the same JSON object, with "worldBackground", "placeName", "defaultTile", "weather", "npcs", "hostiles" and "populations" filled in by the rules above, and only these two lists changed:
-- "regions": 2 to 8 open-air regions, each "walled": false and with no "openings" or "floors": the streets, squares, yards, gardens, woods or water around the buildings. Each one either lies clear of every building or holds a building whole. Name them for this world
-- "objectTemplates": 4 to 10 kinds of outdoor object with their "positions", all on cells outside every building and at least 2 cells from one. Where they suit, use these names: ${OUTDOOR_ART[band] ?? OUTDOOR_ART.medieval}
+- "regions": only new open-air regions, 3 to 8 of them, each "walled": false and with no "floors": the streets, squares, gardens, woods or water between the buildings. Use the free ground below, whole or in part, and name each for this world
+- "objectTemplates": 4 to 10 kinds of outdoor object with their "positions", all of them on the free ground below, several positions each. Where they suit, use these names: ${OUTDOOR_ART[band] ?? OUTDOOR_ART.medieval}
 
 The finished buildings (name, bottom-left cell, size):
 ${rowsOf(plan)}
 
-- Every "location" and "region" is a name above, exactly as written, or one of your own open-air regions. "hostiles" and "populations" only use names that have cells
+The free ground (bottom-left cell, size):
+${clearings(plan, [WORLD_TILES * CELLS, WORLD_TILES * CELLS]).map(c => `- [${c.position}] size [${c.size}]`).join('\n')}
+
+- Every "location" and "region" is a finished building or room above, exactly as written, or one of your own open-air regions. "hostiles" and "populations" only use names that have cells
 - A "position" is a cell inside a region that has cells
 ${bedRule(plan)}
 - The player's character lives in one of these buildings unless the instructions say otherwise
-- Fit each person's work to the rooms that are really there`;
+- Fit each person's work to the rooms that are really there, and write as many characters as the task asks for
+- Never copy a finished building or room into "regions", or furniture into "objectTemplates": the game already has them`;
   }
 
   let serial = 0;
@@ -568,8 +604,6 @@ ${bedRule(plan)}
     },
     async finish(kept, answer) {
       await loading;
-      // a map asked for before the mod was there comes with buildings of its own
-      if ((answer?.regions ?? []).filter(r => r?.walled !== false && r?.openings?.length).length > 3) return null;
       return worldRead(packs, kept, answer);
     },
   });
@@ -607,5 +641,5 @@ About "places": this is country people live in. Give most of the areas a place, 
     return w && w.worldBackground === ask.background ? bandOf(w) : arpg.eraOf({ worldBackground: ask.background });
   };
 
-  arpg.placePacks = { get packs() { return packs; }, internals: { bandOf, wealthOf, suited, tilesFor, arrange, compose, peoplePrompt, readAnswer, build, wishes, worldPieces, worldPlan, worldPrompt, worldRead, outdoors, landPrompt } };
+  arpg.placePacks = { get packs() { return packs; }, internals: { bandOf, wealthOf, suited, tilesFor, arrange, compose, peoplePrompt, readAnswer, build, wishes, worldPieces, worldPlan, worldPrompt, worldRead, outdoors, clearings, landPrompt } };
 })();

@@ -120,16 +120,34 @@ test('a world through the loader: planned, read back after a restart, and finish
   for (const t of own) assert.equal(await arpg.artFor({ type: 'sprite', ownerId: t.id, subject: plain(t), world: { arpgWorld: scenario, root: 'r' } }), true, t.name);
 });
 
-test('a world of the game\'s own is left alone, and so is an answer from before the mod', async () => {
+test('a world of the game\'s own is left alone', async () => {
   const { arpg } = await load();
   const inputs = { name: '', instructions: 'a dungeon crawl', arpgWorld: { mod: 'place-packs', plan: {} } };
   assert.equal(await arpg.worldStart(inputs, 'j', 'P'), 'P');
   assert.equal(inputs.arpgWorld, undefined);
   assert.equal(await arpg.worldRead(inputs, {}), null);
-  const old = { regions: Array.from({ length: 6 }, (_, i) => ({ name: `R${i}`, walled: true, openings: [[1, 1]] })) };
+});
+
+test('a model that copies the buildings back changes nothing', async () => {
+  const { arpg, P, packs } = await load();
   const town = { name: '', instructions: 'a village' };
   await arpg.worldStart(town, 'j', 'P');
-  assert.equal(await arpg.worldRead(town, old), null);
+  const plan = P.worldPlan(packs, town.arpgWorld.plan, '');
+  const copied = plan.regions.map(r => ({ name: r.name, walled: true, position: r.position, size: r.size }));
+  const [a, b] = [await arpg.worldRead(town, { regions: copied }), await arpg.worldRead(town, {})];
+  assert.deepEqual(plain(a.input.regions.map(r => r.name)), plain(b.input.regions.map(r => r.name)));
+});
+
+test('the free ground offered to the model is clear, and the reader keeps it', async () => {
+  const { P, packs } = await load();
+  for (const text of ['an old castle in a city', 'a village', 'a lonely inn']) {
+    const plan = P.worldPlan(packs, P.worldPieces(packs, { name: '', instructions: text, maxNpcs: 30 }, 'k'), 'X');
+    const free = plain(P.clearings(plan, [96, 96]));
+    assert.ok(free.length >= 3, text);
+    const kept = P.outdoors({ regions: free.map((f, i) => ({ name: `Free ${i}`, ...f })),
+      objectTemplates: free.map((f, i) => ({ name: `Thing ${i}`, size: [2, 2], positions: [[f.position[0] + 1, f.position[1] + 1]] })) }, plan, [96, 96]);
+    assert.deepEqual([kept.regions.length, kept.things.length], [free.length, free.length], text);
+  }
 });
 
 test('art is found by what a thing is, and not by a word it shares', async () => {
