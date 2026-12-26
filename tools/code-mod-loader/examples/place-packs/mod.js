@@ -151,7 +151,17 @@
     const roll = rng(`${place.id}|${place.name}`);
     const line = [...trades.values()].map(x => [roll(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     const big = !first?.length && place.tiles[0] >= 3 ? order(all.filter(x => x.b.kinds.includes('inn')), place)[0] : null;
-    const queue = big ? [big] : [];
+    const queue = [];
+    const add = list => { for (const x of list) { const got = put(x); if (got) return out.push(got); } return 0; };
+    if (big) add([big]);
+    // On a map of nine tiles one or two houses of some size stand among the small ones.
+    if (place.tiles[0] >= 3) {
+      const text = words(`${place.kind} ${place.name} ${place.summary}`);
+      const urban = ['city', 'town', 'district', 'street', 'capital', 'port'].some(w => says(text, w));
+      for (const kind of urban ? ['townhouse', 'townhouse'] : ['farmstead']) {
+        if (out.length < most) add(order(all.filter(x => x.b.kinds.includes(kind) && !out.some(o => o.b === x.b)), place));
+      }
+    }
     while (line.length || homes.length) {
       if (line.length) queue.push(line.shift());
       if (homes.length) queue.push(homes[queue.length % homes.length]);
@@ -353,13 +363,16 @@ ${bedRule(plan)}
       // a castle or an inn among other buildings is called that, not by its yard
       const sort = b.kinds?.[0] && /^grounds$/i.test(main.name) ? b.kinds[0][0].toUpperCase() + b.kinds[0].slice(1) : null;
       const title = whole ?? main.name;
+      // the second one is "Townhouse 2", its yard "Townhouse 2 grounds"
+      let label = sort;
+      for (let i = 2; sort && taken.has(`${label} grounds`.toLowerCase()); i++) label = `${sort} ${i}`;
       let own = null;
       for (const r of b.regions) {
         const f = frameOf(r.position[0], r.position[1]);
         const low = r.name[0].toLowerCase() + r.name.slice(1);
-        const name = r === main ? unique(whole, whole ? `${whole} grounds` : sort ? `${sort} grounds` : main.name, main.name)
+        const name = r === main ? unique(whole, whole ? `${whole} grounds` : sort ? `${label} grounds` : main.name, main.name)
           : pieces.length > 1 ? unique(`${own} ${sort && low.startsWith(`${sort.toLowerCase()} `) ? low.slice(sort.length + 1) : low}`) : unique(r.name, `${title} ${low}`);
-        if (r === main) own = !whole && sort ? name.replace(/ grounds\b/, '') : name;
+        if (r === main) own = !whole && sort ? label : name;
         const out = { ...r, id: newId('rgn'), name, position: [r.position[0] + f.dx, r.position[1] + f.dy],
           openings: (r.openings ?? []).map(o => [o[0] + f.dx, o[1] + f.dy, ...o.slice(2)]), level: f === frames[0] ? 0 : null, piece };
         local.set(r.id, out);

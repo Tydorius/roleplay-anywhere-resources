@@ -333,7 +333,7 @@ class TestCourtyardInnFromRecipe(unittest.TestCase):
 
     def test_the_recipes_courtyard_shape_maps_onto_the_enclosure(self):
         self.assertEqual(self.comp.compound.shape, "enclosure")
-        self.assertEqual(self.comp.compound.walls, "none")
+        self.assertEqual(self.comp.compound.walls, "walkable")
 
 
 class TestMerchantsHouseFromRecipe(unittest.TestCase):
@@ -911,8 +911,8 @@ class TestTheKeepRisesFourStoreys(unittest.TestCase):
         self.assertEqual(part(self.comp, "Garrison Range").design.residents, 6)
         self.assertEqual(part(self.comp, "The Keep").design.residents, 3)
         self.assertIn(("compound Ironmoat Hold",
-                       "sleepers: The Keep 3 residents, 1 couple, "
-                       "Garrison Range 6 residents"),
+                       "sleepers: Garrison Range 6 residents, "
+                       "The Keep 3 residents, 1 couple"),
                       self.world.failures, self.world.failures)
 
     def test_the_checks_stay_clean(self):

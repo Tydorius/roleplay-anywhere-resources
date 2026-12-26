@@ -8,8 +8,8 @@
   "source": "freeze",
   "shape": "l",
   "footprint": [
-    45,
-    37
+    34,
+    20
   ],
   "sleeps": {
     "singles": 1,
@@ -19,7 +19,7 @@
     "part": "merchant.house gate",
     "room": "Shop",
     "cell": [
-      16,
+      9,
       0
     ]
   },
@@ -28,7 +28,7 @@
       "wing": "merchant.shop",
       "part": "merchant.house gate",
       "rect": [
-        7,
+        0,
         0,
         21,
         7
@@ -39,7 +39,7 @@
             {
               "name": "Shop",
               "at": [
-                14,
+                7,
                 1
               ],
               "inline": {
@@ -161,7 +161,7 @@
             {
               "name": "Counting room",
               "at": [
-                8,
+                1,
                 1
               ],
               "inline": {
@@ -306,7 +306,7 @@
             {
               "name": "Store room",
               "at": [
-                23,
+                16,
                 1
               ],
               "inline": {
@@ -398,11 +398,11 @@
               "b": "Counting room",
               "cells": [
                 [
-                  13,
+                  6,
                   4
                 ],
                 [
-                  12,
+                  5,
                   4
                 ]
               ]
@@ -412,11 +412,11 @@
               "b": "Store room",
               "cells": [
                 [
-                  21,
+                  14,
                   3
                 ],
                 [
-                  22,
+                  15,
                   3
                 ]
               ]
@@ -426,8 +426,18 @@
               "b": null,
               "cells": [
                 [
-                  17,
+                  10,
                   6
+                ]
+              ]
+            },
+            {
+              "a": "Store room",
+              "b": null,
+              "cells": [
+                [
+                  20,
+                  3
                 ]
               ]
             }
@@ -440,8 +450,8 @@
       "wing": "merchant.living",
       "part": "merchant.living",
       "rect": [
-        32,
-        11,
+        21,
+        0,
         13,
         19
       ],
@@ -451,8 +461,8 @@
             {
               "name": "Hall",
               "at": [
-                33,
-                17
+                22,
+                6
               ],
               "inline": {
                 "id": "common_room.medium.1.roomy",
@@ -638,8 +648,8 @@
             {
               "name": "Kitchen",
               "at": [
-                40,
-                17
+                29,
+                6
               ],
               "inline": {
                 "id": "kitchen.small.3.roomy",
@@ -788,8 +798,8 @@
             {
               "name": "Master bedchamber",
               "at": [
-                33,
-                12
+                22,
+                1
               ],
               "inline": {
                 "id": "bedroom.master.small.e.tight.flush",
@@ -899,8 +909,8 @@
             {
               "name": "Bedchamber",
               "at": [
-                33,
-                26
+                22,
+                15
               ],
               "room": "bedroom.small.c.tight.flush",
               "turn": 0,
@@ -910,8 +920,8 @@
             {
               "name": "Store",
               "at": [
-                41,
-                12
+                30,
+                1
               ],
               "synthetic": true,
               "inline": {
@@ -995,8 +1005,8 @@
             {
               "name": "Store 2",
               "at": [
-                41,
-                26
+                30,
+                15
               ],
               "synthetic": true,
               "inline": {
@@ -1084,12 +1094,12 @@
               "b": "Kitchen",
               "cells": [
                 [
-                  38,
-                  21
+                  27,
+                  10
                 ],
                 [
-                  39,
-                  21
+                  28,
+                  10
                 ]
               ]
             },
@@ -1098,12 +1108,12 @@
               "b": "Master bedchamber",
               "cells": [
                 [
-                  35,
-                  16
+                  24,
+                  5
                 ],
                 [
-                  35,
-                  15
+                  24,
+                  4
                 ]
               ]
             },
@@ -1112,12 +1122,12 @@
               "b": "Bedchamber",
               "cells": [
                 [
-                  35,
-                  24
+                  24,
+                  13
                 ],
                 [
-                  35,
-                  25
+                  24,
+                  14
                 ]
               ]
             },
@@ -1126,12 +1136,12 @@
               "b": "Store",
               "cells": [
                 [
-                  39,
-                  13
+                  28,
+                  2
                 ],
                 [
-                  40,
-                  13
+                  29,
+                  2
                 ]
               ]
             },
@@ -1140,12 +1150,12 @@
               "b": "Store 2",
               "cells": [
                 [
-                  39,
-                  27
+                  28,
+                  16
                 ],
                 [
-                  40,
-                  27
+                  29,
+                  16
                 ]
               ]
             },
@@ -1154,8 +1164,18 @@
               "b": null,
               "cells": [
                 [
-                  32,
-                  21
+                  21,
+                  10
+                ]
+              ]
+            },
+            {
+              "a": "Master bedchamber",
+              "b": null,
+              "cells": [
+                [
+                  21,
+                  3
                 ]
               ]
             }
@@ -1170,8 +1190,8 @@
     {
       "name": "Yard",
       "at": [
-        12,
-        15
+        5,
+        8
       ],
       "purpose": "yard",
       "room": "yard.large.a.roomy.flush",

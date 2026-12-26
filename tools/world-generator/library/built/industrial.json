@@ -10,8 +10,8 @@
       "source": "freeze",
       "shape": "l",
       "footprint": [
-        47,
-        41
+        36,
+        24
       ],
       "sleeps": {
         "singles": 1,
@@ -21,7 +21,7 @@
         "part": "farmstead.industrial gate",
         "room": "Hall",
         "cell": [
-          20,
+          13,
           0
         ]
       },
@@ -30,7 +30,7 @@
           "wing": "farm.house.industrial",
           "part": "farmstead.industrial gate",
           "rect": [
-            7,
+            0,
             0,
             23,
             7
@@ -41,7 +41,7 @@
                 {
                   "name": "Hall",
                   "at": [
-                    18,
+                    11,
                     1
                   ],
                   "inline": {
@@ -166,7 +166,7 @@
                 {
                   "name": "Kitchen",
                   "at": [
-                    13,
+                    6,
                     1
                   ],
                   "inline": {
@@ -294,7 +294,7 @@
                 {
                   "name": "Bedchamber",
                   "at": [
-                    26,
+                    19,
                     1
                   ],
                   "inline": {
@@ -381,7 +381,7 @@
                 {
                   "name": "Scullery",
                   "at": [
-                    8,
+                    1,
                     1
                   ],
                   "inline": {
@@ -513,11 +513,11 @@
                   "b": "Kitchen",
                   "cells": [
                     [
-                      17,
+                      10,
                       4
                     ],
                     [
-                      16,
+                      9,
                       4
                     ]
                   ]
@@ -527,11 +527,11 @@
                   "b": "Bedchamber",
                   "cells": [
                     [
-                      24,
+                      17,
                       4
                     ],
                     [
-                      25,
+                      18,
                       4
                     ]
                   ]
@@ -541,11 +541,11 @@
                   "b": "Scullery",
                   "cells": [
                     [
-                      12,
+                      5,
                       2
                     ],
                     [
-                      11,
+                      4,
                       2
                     ]
                   ]
@@ -555,8 +555,18 @@
                   "b": null,
                   "cells": [
                     [
-                      18,
+                      11,
                       6
+                    ]
+                  ]
+                },
+                {
+                  "a": "Bedchamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      22,
+                      4
                     ]
                   ]
                 }
@@ -569,8 +579,8 @@
           "wing": "farm.sheds.industrial",
           "part": "farm.sheds.industrial",
           "rect": [
-            34,
-            12,
+            23,
+            2,
             13,
             21
           ],
@@ -580,19 +590,154 @@
                 {
                   "name": "Threshing barn",
                   "at": [
-                    35,
-                    13
+                    24,
+                    3
                   ],
-                  "room": "barn.large.b.roomy.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "barn.large.b.roomy.flush",
+                    "family": "barn",
+                    "sizeBand": "large",
+                    "clearance": "roomy",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest",
+                      "wealthy"
+                    ],
+                    "size": [
+                      5,
+                      10
+                    ],
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "machine",
+                        "size": [
+                          2,
+                          2
+                        ],
+                        "at": [
+                          3,
+                          0
+                        ],
+                        "group": "machine.machine2",
+                        "optional": false
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          2,
+                          3
+                        ],
+                        "at": [
+                          0,
+                          5
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          5
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          6
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          7
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          0,
+                          8
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      }
+                    ],
+                    "doors": {
+                      "north": [],
+                      "south": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ],
+                      "west": [
+                        1,
+                        3,
+                        4
+                      ],
+                      "east": [
+                        2,
+                        3,
+                        4,
+                        8,
+                        9
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        0,
+                        3
+                      ],
+                      "y": [
+                        3,
+                        4,
+                        5
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "barn.machine_shed.a"
+                  },
                   "use": "barn"
                 },
                 {
                   "name": "Granary",
                   "at": [
-                    35,
-                    25
+                    24,
+                    15
                   ],
                   "inline": {
                     "id": "granary.medium.1.roomy",
@@ -764,8 +909,8 @@
                 {
                   "name": "Dairy",
                   "at": [
-                    42,
-                    13
+                    31,
+                    3
                   ],
                   "inline": {
                     "id": "dairy.medium.5.roomy",
@@ -899,8 +1044,8 @@
                 {
                   "name": "Byre",
                   "at": [
-                    42,
-                    21
+                    31,
+                    11
                   ],
                   "inline": {
                     "id": "stable.medium.1.roomy",
@@ -1022,8 +1167,8 @@
                 {
                   "name": "Store",
                   "at": [
-                    42,
-                    31
+                    31,
+                    21
                   ],
                   "synthetic": true,
                   "inline": {
@@ -1068,12 +1213,12 @@
                   "b": "Granary",
                   "cells": [
                     [
-                      37,
-                      23
+                      26,
+                      13
                     ],
                     [
-                      37,
-                      24
+                      26,
+                      14
                     ]
                   ]
                 },
@@ -1082,12 +1227,12 @@
                   "b": "Dairy",
                   "cells": [
                     [
-                      40,
-                      17
+                      29,
+                      7
                     ],
                     [
-                      41,
-                      17
+                      30,
+                      7
                     ]
                   ]
                 },
@@ -1096,12 +1241,12 @@
                   "b": "Byre",
                   "cells": [
                     [
-                      40,
-                      22
+                      29,
+                      12
                     ],
                     [
-                      41,
-                      22
+                      30,
+                      12
                     ]
                   ]
                 },
@@ -1110,12 +1255,12 @@
                   "b": "Store",
                   "cells": [
                     [
-                      40,
-                      31
+                      29,
+                      21
                     ],
                     [
-                      41,
-                      31
+                      30,
+                      21
                     ]
                   ]
                 },
@@ -1124,8 +1269,18 @@
                   "b": null,
                   "cells": [
                     [
-                      34,
-                      17
+                      23,
+                      4
+                    ]
+                  ]
+                },
+                {
+                  "a": "Threshing barn",
+                  "b": null,
+                  "cells": [
+                    [
+                      23,
+                      7
                     ]
                   ]
                 }
@@ -1140,8 +1295,8 @@
         {
           "name": "Farmyard",
           "at": [
-            13,
-            16
+            6,
+            9
           ],
           "purpose": "farmyard",
           "room": "yard.large.a.grand.flush",
@@ -1160,8 +1315,8 @@
       "source": "freeze",
       "shape": "l",
       "footprint": [
-        52,
-        40
+        41,
+        24
       ],
       "sleeps": {
         "singles": 1,
@@ -1171,7 +1326,7 @@
         "part": "farmstead.industrial gate",
         "room": "Hall",
         "cell": [
-          22,
+          15,
           0
         ]
       },
@@ -1180,7 +1335,7 @@
           "wing": "farm.house.industrial",
           "part": "farmstead.industrial gate",
           "rect": [
-            7,
+            0,
             0,
             28,
             6
@@ -1191,7 +1346,7 @@
                 {
                   "name": "Hall",
                   "at": [
-                    20,
+                    13,
                     1
                   ],
                   "inline": {
@@ -1343,7 +1498,7 @@
                 {
                   "name": "Kitchen",
                   "at": [
-                    14,
+                    7,
                     1
                   ],
                   "inline": {
@@ -1473,18 +1628,123 @@
                 {
                   "name": "Bedchamber",
                   "at": [
-                    30,
+                    23,
                     1
                   ],
-                  "room": "bedroom.small.b.tight.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "bedroom.small.b.tight.flush",
+                    "family": "bedroom",
+                    "sizeBand": "small",
+                    "clearance": "tight",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest"
+                    ],
+                    "size": [
+                      4,
+                      4
+                    ],
+                    "sleeps": {
+                      "singles": 1,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "sleep",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          1,
+                          0
+                        ],
+                        "group": "sleep.bedside.opt",
+                        "optional": false,
+                        "back": "north"
+                      },
+                      {
+                        "role": "storage.small",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          3,
+                          1
+                        ],
+                        "group": "storage.big.storage.small.opt",
+                        "optional": true
+                      },
+                      {
+                        "role": "storage.big",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          2,
+                          0
+                        ],
+                        "group": "storage.big.storage.small.opt",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "coat",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          1,
+                          3
+                        ],
+                        "group": "coat.single",
+                        "optional": true
+                      }
+                    ],
+                    "doors": {
+                      "north": [
+                        0,
+                        2,
+                        3
+                      ],
+                      "south": [
+                        0
+                      ],
+                      "west": [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      "east": [
+                        0,
+                        2
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        2,
+                        3
+                      ],
+                      "y": [
+                        2,
+                        4
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "bedroom.small.b"
+                  },
                   "use": "bedroom"
                 },
                 {
                   "name": "Scullery",
                   "at": [
-                    8,
+                    1,
                     1
                   ],
                   "inline": {
@@ -1618,11 +1878,11 @@
                   "b": "Kitchen",
                   "cells": [
                     [
-                      19,
+                      12,
                       4
                     ],
                     [
-                      18,
+                      11,
                       4
                     ]
                   ]
@@ -1632,11 +1892,11 @@
                   "b": "Bedchamber",
                   "cells": [
                     [
-                      28,
+                      21,
                       3
                     ],
                     [
-                      29,
+                      22,
                       3
                     ]
                   ]
@@ -1646,11 +1906,11 @@
                   "b": "Scullery",
                   "cells": [
                     [
-                      13,
+                      6,
                       3
                     ],
                     [
-                      12,
+                      5,
                       3
                     ]
                   ]
@@ -1660,8 +1920,18 @@
                   "b": null,
                   "cells": [
                     [
-                      20,
+                      13,
                       5
+                    ]
+                  ]
+                },
+                {
+                  "a": "Bedchamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      27,
+                      3
                     ]
                   ]
                 }
@@ -1674,8 +1944,8 @@
           "wing": "farm.sheds.industrial",
           "part": "farm.sheds.industrial",
           "rect": [
-            39,
-            11,
+            28,
+            1,
             13,
             21
           ],
@@ -1685,19 +1955,154 @@
                 {
                   "name": "Threshing barn",
                   "at": [
-                    40,
-                    12
+                    29,
+                    2
                   ],
-                  "room": "barn.large.b.roomy.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "barn.large.b.roomy.flush",
+                    "family": "barn",
+                    "sizeBand": "large",
+                    "clearance": "roomy",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest",
+                      "wealthy"
+                    ],
+                    "size": [
+                      5,
+                      10
+                    ],
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "machine",
+                        "size": [
+                          2,
+                          2
+                        ],
+                        "at": [
+                          3,
+                          0
+                        ],
+                        "group": "machine.machine2",
+                        "optional": false
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          2,
+                          3
+                        ],
+                        "at": [
+                          0,
+                          5
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          5
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          6
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          7
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          0,
+                          8
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      }
+                    ],
+                    "doors": {
+                      "north": [],
+                      "south": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ],
+                      "west": [
+                        1,
+                        3,
+                        4
+                      ],
+                      "east": [
+                        2,
+                        3,
+                        4,
+                        8,
+                        9
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        0,
+                        3
+                      ],
+                      "y": [
+                        3,
+                        4,
+                        5
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "barn.machine_shed.a"
+                  },
                   "use": "barn"
                 },
                 {
                   "name": "Granary",
                   "at": [
-                    40,
-                    24
+                    29,
+                    14
                   ],
                   "inline": {
                     "id": "granary.medium.1.roomy",
@@ -1869,8 +2274,8 @@
                 {
                   "name": "Dairy",
                   "at": [
-                    47,
-                    12
+                    36,
+                    2
                   ],
                   "inline": {
                     "id": "dairy.medium.5.roomy",
@@ -2004,8 +2409,8 @@
                 {
                   "name": "Byre",
                   "at": [
-                    47,
-                    20
+                    36,
+                    10
                   ],
                   "inline": {
                     "id": "stable.medium.1.roomy",
@@ -2127,8 +2532,8 @@
                 {
                   "name": "Store",
                   "at": [
-                    47,
-                    30
+                    36,
+                    20
                   ],
                   "synthetic": true,
                   "inline": {
@@ -2173,12 +2578,12 @@
                   "b": "Granary",
                   "cells": [
                     [
-                      42,
-                      22
+                      31,
+                      12
                     ],
                     [
-                      42,
-                      23
+                      31,
+                      13
                     ]
                   ]
                 },
@@ -2187,12 +2592,12 @@
                   "b": "Dairy",
                   "cells": [
                     [
-                      45,
-                      16
+                      34,
+                      6
                     ],
                     [
-                      46,
-                      16
+                      35,
+                      6
                     ]
                   ]
                 },
@@ -2201,12 +2606,12 @@
                   "b": "Byre",
                   "cells": [
                     [
-                      45,
-                      21
+                      34,
+                      11
                     ],
                     [
-                      46,
-                      21
+                      35,
+                      11
                     ]
                   ]
                 },
@@ -2215,12 +2620,12 @@
                   "b": "Store",
                   "cells": [
                     [
-                      45,
-                      30
+                      34,
+                      20
                     ],
                     [
-                      46,
-                      30
+                      35,
+                      20
                     ]
                   ]
                 },
@@ -2229,8 +2634,18 @@
                   "b": null,
                   "cells": [
                     [
-                      39,
-                      16
+                      28,
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "a": "Threshing barn",
+                  "b": null,
+                  "cells": [
+                    [
+                      28,
+                      6
                     ]
                   ]
                 }
@@ -2245,8 +2660,8 @@
         {
           "name": "Farmyard",
           "at": [
-            15,
-            16
+            8,
+            9
           ],
           "purpose": "farmyard",
           "room": "yard.large.a.roomy.flush",
@@ -2265,8 +2680,8 @@
       "source": "freeze",
       "shape": "l",
       "footprint": [
-        52,
-        40
+        41,
+        24
       ],
       "sleeps": {
         "singles": 1,
@@ -2276,7 +2691,7 @@
         "part": "farmstead.industrial gate",
         "room": "Hall",
         "cell": [
-          22,
+          15,
           0
         ]
       },
@@ -2285,7 +2700,7 @@
           "wing": "farm.house.industrial",
           "part": "farmstead.industrial gate",
           "rect": [
-            7,
+            0,
             0,
             28,
             6
@@ -2296,7 +2711,7 @@
                 {
                   "name": "Hall",
                   "at": [
-                    20,
+                    13,
                     1
                   ],
                   "inline": {
@@ -2448,7 +2863,7 @@
                 {
                   "name": "Kitchen",
                   "at": [
-                    14,
+                    7,
                     1
                   ],
                   "inline": {
@@ -2578,18 +2993,123 @@
                 {
                   "name": "Bedchamber",
                   "at": [
-                    30,
+                    23,
                     1
                   ],
-                  "room": "bedroom.small.b.tight.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "bedroom.small.b.tight.flush",
+                    "family": "bedroom",
+                    "sizeBand": "small",
+                    "clearance": "tight",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest"
+                    ],
+                    "size": [
+                      4,
+                      4
+                    ],
+                    "sleeps": {
+                      "singles": 1,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "sleep",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          1,
+                          0
+                        ],
+                        "group": "sleep.bedside.opt",
+                        "optional": false,
+                        "back": "north"
+                      },
+                      {
+                        "role": "storage.small",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          3,
+                          1
+                        ],
+                        "group": "storage.big.storage.small.opt",
+                        "optional": true
+                      },
+                      {
+                        "role": "storage.big",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          2,
+                          0
+                        ],
+                        "group": "storage.big.storage.small.opt",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "coat",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          1,
+                          3
+                        ],
+                        "group": "coat.single",
+                        "optional": true
+                      }
+                    ],
+                    "doors": {
+                      "north": [
+                        0,
+                        2,
+                        3
+                      ],
+                      "south": [
+                        0
+                      ],
+                      "west": [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      "east": [
+                        0,
+                        2
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        2,
+                        3
+                      ],
+                      "y": [
+                        2,
+                        4
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "bedroom.small.b"
+                  },
                   "use": "bedroom"
                 },
                 {
                   "name": "Scullery",
                   "at": [
-                    8,
+                    1,
                     1
                   ],
                   "inline": {
@@ -2723,11 +3243,11 @@
                   "b": "Kitchen",
                   "cells": [
                     [
-                      19,
+                      12,
                       4
                     ],
                     [
-                      18,
+                      11,
                       4
                     ]
                   ]
@@ -2737,11 +3257,11 @@
                   "b": "Bedchamber",
                   "cells": [
                     [
-                      28,
+                      21,
                       3
                     ],
                     [
-                      29,
+                      22,
                       3
                     ]
                   ]
@@ -2751,11 +3271,11 @@
                   "b": "Scullery",
                   "cells": [
                     [
-                      13,
+                      6,
                       3
                     ],
                     [
-                      12,
+                      5,
                       3
                     ]
                   ]
@@ -2765,8 +3285,18 @@
                   "b": null,
                   "cells": [
                     [
-                      20,
+                      13,
                       5
+                    ]
+                  ]
+                },
+                {
+                  "a": "Bedchamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      27,
+                      3
                     ]
                   ]
                 }
@@ -2779,8 +3309,8 @@
           "wing": "farm.sheds.industrial",
           "part": "farm.sheds.industrial",
           "rect": [
-            39,
-            11,
+            28,
+            1,
             13,
             21
           ],
@@ -2790,19 +3320,154 @@
                 {
                   "name": "Threshing barn",
                   "at": [
-                    40,
-                    12
+                    29,
+                    2
                   ],
-                  "room": "barn.large.b.roomy.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "barn.large.b.roomy.flush",
+                    "family": "barn",
+                    "sizeBand": "large",
+                    "clearance": "roomy",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest",
+                      "wealthy"
+                    ],
+                    "size": [
+                      5,
+                      10
+                    ],
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "machine",
+                        "size": [
+                          2,
+                          2
+                        ],
+                        "at": [
+                          3,
+                          0
+                        ],
+                        "group": "machine.machine2",
+                        "optional": false
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          2,
+                          3
+                        ],
+                        "at": [
+                          0,
+                          5
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          5
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          6
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          7
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          0,
+                          8
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      }
+                    ],
+                    "doors": {
+                      "north": [],
+                      "south": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ],
+                      "west": [
+                        1,
+                        3,
+                        4
+                      ],
+                      "east": [
+                        2,
+                        3,
+                        4,
+                        8,
+                        9
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        0,
+                        3
+                      ],
+                      "y": [
+                        3,
+                        4,
+                        5
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "barn.machine_shed.a"
+                  },
                   "use": "barn"
                 },
                 {
                   "name": "Granary",
                   "at": [
-                    40,
-                    24
+                    29,
+                    14
                   ],
                   "inline": {
                     "id": "granary.medium.1.roomy",
@@ -2974,8 +3639,8 @@
                 {
                   "name": "Dairy",
                   "at": [
-                    47,
-                    12
+                    36,
+                    2
                   ],
                   "inline": {
                     "id": "dairy.medium.5.roomy",
@@ -3109,8 +3774,8 @@
                 {
                   "name": "Byre",
                   "at": [
-                    47,
-                    20
+                    36,
+                    10
                   ],
                   "inline": {
                     "id": "stable.medium.1.roomy",
@@ -3232,8 +3897,8 @@
                 {
                   "name": "Store",
                   "at": [
-                    47,
-                    30
+                    36,
+                    20
                   ],
                   "synthetic": true,
                   "inline": {
@@ -3278,12 +3943,12 @@
                   "b": "Granary",
                   "cells": [
                     [
-                      42,
-                      22
+                      31,
+                      12
                     ],
                     [
-                      42,
-                      23
+                      31,
+                      13
                     ]
                   ]
                 },
@@ -3292,12 +3957,12 @@
                   "b": "Dairy",
                   "cells": [
                     [
-                      45,
-                      16
+                      34,
+                      6
                     ],
                     [
-                      46,
-                      16
+                      35,
+                      6
                     ]
                   ]
                 },
@@ -3306,12 +3971,12 @@
                   "b": "Byre",
                   "cells": [
                     [
-                      45,
-                      21
+                      34,
+                      11
                     ],
                     [
-                      46,
-                      21
+                      35,
+                      11
                     ]
                   ]
                 },
@@ -3320,12 +3985,12 @@
                   "b": "Store",
                   "cells": [
                     [
-                      45,
-                      30
+                      34,
+                      20
                     ],
                     [
-                      46,
-                      30
+                      35,
+                      20
                     ]
                   ]
                 },
@@ -3334,8 +3999,18 @@
                   "b": null,
                   "cells": [
                     [
-                      39,
-                      16
+                      28,
+                      3
+                    ]
+                  ]
+                },
+                {
+                  "a": "Threshing barn",
+                  "b": null,
+                  "cells": [
+                    [
+                      28,
+                      6
                     ]
                   ]
                 }
@@ -3350,8 +4025,8 @@
         {
           "name": "Farmyard",
           "at": [
-            15,
-            16
+            8,
+            9
           ],
           "purpose": "farmyard",
           "room": "yard.large.a.roomy.flush",
@@ -3370,8 +4045,8 @@
       "source": "freeze",
       "shape": "l",
       "footprint": [
-        48,
-        41
+        37,
+        24
       ],
       "sleeps": {
         "singles": 1,
@@ -3381,7 +4056,7 @@
         "part": "farmstead.industrial gate",
         "room": "Hall",
         "cell": [
-          20,
+          13,
           0
         ]
       },
@@ -3390,7 +4065,7 @@
           "wing": "farm.house.industrial",
           "part": "farmstead.industrial gate",
           "rect": [
-            7,
+            0,
             0,
             24,
             7
@@ -3401,7 +4076,7 @@
                 {
                   "name": "Hall",
                   "at": [
-                    18,
+                    11,
                     1
                   ],
                   "inline": {
@@ -3526,7 +4201,7 @@
                 {
                   "name": "Kitchen",
                   "at": [
-                    13,
+                    6,
                     1
                   ],
                   "inline": {
@@ -3654,7 +4329,7 @@
                 {
                   "name": "Bedchamber",
                   "at": [
-                    26,
+                    19,
                     1
                   ],
                   "room": "bedroom.small.b.roomy.open",
@@ -3665,7 +4340,7 @@
                 {
                   "name": "Scullery",
                   "at": [
-                    8,
+                    1,
                     1
                   ],
                   "inline": {
@@ -3797,11 +4472,11 @@
                   "b": "Kitchen",
                   "cells": [
                     [
-                      17,
+                      10,
                       4
                     ],
                     [
-                      16,
+                      9,
                       4
                     ]
                   ]
@@ -3811,11 +4486,11 @@
                   "b": "Bedchamber",
                   "cells": [
                     [
-                      24,
+                      17,
                       4
                     ],
                     [
-                      25,
+                      18,
                       4
                     ]
                   ]
@@ -3825,11 +4500,11 @@
                   "b": "Scullery",
                   "cells": [
                     [
-                      12,
+                      5,
                       2
                     ],
                     [
-                      11,
+                      4,
                       2
                     ]
                   ]
@@ -3839,8 +4514,18 @@
                   "b": null,
                   "cells": [
                     [
-                      18,
+                      11,
                       6
+                    ]
+                  ]
+                },
+                {
+                  "a": "Bedchamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      23,
+                      4
                     ]
                   ]
                 }
@@ -3853,8 +4538,8 @@
           "wing": "farm.sheds.industrial",
           "part": "farm.sheds.industrial",
           "rect": [
-            35,
-            12,
+            24,
+            2,
             13,
             21
           ],
@@ -3864,19 +4549,154 @@
                 {
                   "name": "Threshing barn",
                   "at": [
-                    36,
-                    13
+                    25,
+                    3
                   ],
-                  "room": "barn.large.b.roomy.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "barn.large.b.roomy.flush",
+                    "family": "barn",
+                    "sizeBand": "large",
+                    "clearance": "roomy",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest",
+                      "wealthy"
+                    ],
+                    "size": [
+                      5,
+                      10
+                    ],
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "machine",
+                        "size": [
+                          2,
+                          2
+                        ],
+                        "at": [
+                          3,
+                          0
+                        ],
+                        "group": "machine.machine2",
+                        "optional": false
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          2,
+                          3
+                        ],
+                        "at": [
+                          0,
+                          5
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          5
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          6
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "work.tool",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          4,
+                          7
+                        ],
+                        "group": "work.tool.work.tool",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "storage.hay",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          0,
+                          8
+                        ],
+                        "group": "storage.hay.single",
+                        "optional": false
+                      }
+                    ],
+                    "doors": {
+                      "north": [],
+                      "south": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ],
+                      "west": [
+                        1,
+                        3,
+                        4
+                      ],
+                      "east": [
+                        2,
+                        3,
+                        4,
+                        8,
+                        9
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        0,
+                        3
+                      ],
+                      "y": [
+                        3,
+                        4,
+                        5
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "barn.machine_shed.a"
+                  },
                   "use": "barn"
                 },
                 {
                   "name": "Granary",
                   "at": [
-                    36,
-                    25
+                    25,
+                    15
                   ],
                   "inline": {
                     "id": "granary.medium.1.roomy",
@@ -4048,8 +4868,8 @@
                 {
                   "name": "Dairy",
                   "at": [
-                    43,
-                    13
+                    32,
+                    3
                   ],
                   "inline": {
                     "id": "dairy.medium.5.roomy",
@@ -4183,8 +5003,8 @@
                 {
                   "name": "Byre",
                   "at": [
-                    43,
-                    21
+                    32,
+                    11
                   ],
                   "inline": {
                     "id": "stable.medium.1.roomy",
@@ -4306,8 +5126,8 @@
                 {
                   "name": "Store",
                   "at": [
-                    43,
-                    31
+                    32,
+                    21
                   ],
                   "synthetic": true,
                   "inline": {
@@ -4352,12 +5172,12 @@
                   "b": "Granary",
                   "cells": [
                     [
-                      38,
-                      23
+                      27,
+                      13
                     ],
                     [
-                      38,
-                      24
+                      27,
+                      14
                     ]
                   ]
                 },
@@ -4366,12 +5186,12 @@
                   "b": "Dairy",
                   "cells": [
                     [
-                      41,
-                      17
+                      30,
+                      7
                     ],
                     [
-                      42,
-                      17
+                      31,
+                      7
                     ]
                   ]
                 },
@@ -4380,12 +5200,12 @@
                   "b": "Byre",
                   "cells": [
                     [
-                      41,
-                      22
+                      30,
+                      12
                     ],
                     [
-                      42,
-                      22
+                      31,
+                      12
                     ]
                   ]
                 },
@@ -4394,12 +5214,12 @@
                   "b": "Store",
                   "cells": [
                     [
-                      41,
-                      31
+                      30,
+                      21
                     ],
                     [
-                      42,
-                      31
+                      31,
+                      21
                     ]
                   ]
                 },
@@ -4408,8 +5228,18 @@
                   "b": null,
                   "cells": [
                     [
-                      35,
-                      17
+                      24,
+                      4
+                    ]
+                  ]
+                },
+                {
+                  "a": "Threshing barn",
+                  "b": null,
+                  "cells": [
+                    [
+                      24,
+                      7
                     ]
                   ]
                 }
@@ -4424,8 +5254,8 @@
         {
           "name": "Farmyard",
           "at": [
-            13,
-            16
+            6,
+            9
           ],
           "purpose": "farmyard",
           "room": "yard.large.a.grand.flush",
@@ -4668,7 +5498,7 @@
                           1
                         ],
                         "at": [
-                          13,
+                          12,
                           5
                         ],
                         "group": "light.small.single.common_room",
@@ -4687,17 +5517,16 @@
                         6,
                         7,
                         11,
-                        12,
                         13
                       ],
                       "south": [
                         1,
                         2,
                         3,
-                        8,
                         10,
                         11,
                         12,
+                        13,
                         14
                       ],
                       "west": [
@@ -5007,8 +5836,28 @@
                   "b": null,
                   "cells": [
                     [
-                      33,
+                      24,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "a": "Taproom",
+                  "b": null,
+                  "cells": [
+                    [
+                      38,
                       7
+                    ]
+                  ]
+                },
+                {
+                  "a": "Pantry",
+                  "b": null,
+                  "cells": [
+                    [
+                      52,
+                      1
                     ]
                   ]
                 }
@@ -5230,7 +6079,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           0
                         ],
                         "group": "storage.bulk.single.storage",
@@ -5260,8 +6109,7 @@
                       ],
                       "south": [
                         0,
-                        3,
-                        5
+                        3
                       ],
                       "west": [
                         0,
@@ -5273,7 +6121,8 @@
                         0,
                         1,
                         3,
-                        5
+                        5,
+                        6
                       ]
                     },
                     "sleeps": {
@@ -5321,6 +6170,26 @@
                     [
                       57,
                       28
+                    ]
+                  ]
+                },
+                {
+                  "a": "Stable",
+                  "b": null,
+                  "cells": [
+                    [
+                      64,
+                      31
+                    ]
+                  ]
+                },
+                {
+                  "a": "Tack room",
+                  "b": null,
+                  "cells": [
+                    [
+                      64,
+                      17
                     ]
                   ]
                 }
@@ -6554,6 +7423,26 @@
                       26
                     ]
                   ]
+                },
+                {
+                  "a": "Store",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      13
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store 3",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      34
+                    ]
+                  ]
                 }
               ],
               "stairs": {
@@ -7602,6 +8491,26 @@
                       41
                     ]
                   ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      35,
+                      56
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      41,
+                      56
+                    ]
+                  ]
                 }
               ],
               "stairs": {}
@@ -7609,7 +8518,128 @@
           ]
         }
       ],
-      "corridors": [],
+      "corridors": [
+        {
+          "rect": [
+            0,
+            0,
+            24,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              12,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            53,
+            0,
+            13,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              59,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            3,
+            3,
+            10
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              8
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            35,
+            3,
+            20
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              44
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            55,
+            35,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              17,
+              55
+            ]
+          ]
+        },
+        {
+          "rect": [
+            42,
+            55,
+            24,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              53,
+              55
+            ]
+          ]
+        },
+        {
+          "rect": [
+            63,
+            3,
+            3,
+            14
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              63,
+              10
+            ]
+          ]
+        },
+        {
+          "rect": [
+            63,
+            32,
+            3,
+            23
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              63,
+              43
+            ]
+          ]
+        }
+      ],
       "outdoor": [
         {
           "name": "Inn yard",
@@ -7844,7 +8874,7 @@
                         ],
                         "at": [
                           0,
-                          0
+                          1
                         ],
                         "group": "light.small.single.common_room",
                         "optional": false
@@ -8039,7 +9069,7 @@
                         11
                       ],
                       "west": [
-                        1,
+                        0,
                         2
                       ],
                       "east": [
@@ -8336,8 +9366,28 @@
                   "b": null,
                   "cells": [
                     [
+                      17,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "a": "Taproom",
+                  "b": null,
+                  "cells": [
+                    [
                       24,
                       6
+                    ]
+                  ]
+                },
+                {
+                  "a": "Pantry",
+                  "b": null,
+                  "cells": [
+                    [
+                      43,
+                      1
                     ]
                   ]
                 }
@@ -8559,7 +9609,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           0
                         ],
                         "group": "storage.bulk.single.storage",
@@ -8589,8 +9639,7 @@
                       ],
                       "south": [
                         0,
-                        3,
-                        5
+                        3
                       ],
                       "west": [
                         0,
@@ -8602,7 +9651,8 @@
                         0,
                         1,
                         3,
-                        5
+                        5,
+                        6
                       ]
                     },
                     "sleeps": {
@@ -8650,6 +9700,26 @@
                     [
                       48,
                       22
+                    ]
+                  ]
+                },
+                {
+                  "a": "Stable",
+                  "b": null,
+                  "cells": [
+                    [
+                      55,
+                      25
+                    ]
+                  ]
+                },
+                {
+                  "a": "Tack room",
+                  "b": null,
+                  "cells": [
+                    [
+                      55,
+                      11
                     ]
                   ]
                 }
@@ -9271,6 +10341,26 @@
                       19
                     ]
                   ]
+                },
+                {
+                  "a": "Keepers' chamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      25
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      11
+                    ]
+                  ]
                 }
               ],
               "stairs": {
@@ -9783,7 +10873,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           3
                         ],
                         "group": "storage.small.single.storage2",
@@ -9836,7 +10926,8 @@
                     "doors": {
                       "east": [
                         1,
-                        2
+                        2,
+                        3
                       ],
                       "south": [
                         0,
@@ -9852,8 +10943,7 @@
                       "north": [
                         0,
                         1,
-                        3,
-                        5
+                        3
                       ]
                     },
                     "sleeps": {
@@ -9903,6 +10993,26 @@
                       30
                     ]
                   ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      26,
+                      43
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      34,
+                      43
+                    ]
+                  ]
                 }
               ],
               "stairs": {}
@@ -9910,7 +11020,128 @@
           ]
         }
       ],
-      "corridors": [],
+      "corridors": [
+        {
+          "rect": [
+            0,
+            0,
+            17,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              8,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            44,
+            0,
+            13,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              50,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            3,
+            3,
+            8
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              7
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            26,
+            3,
+            16
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              33
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            42,
+            26,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              13,
+              42
+            ]
+          ]
+        },
+        {
+          "rect": [
+            35,
+            42,
+            22,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              45,
+              42
+            ]
+          ]
+        },
+        {
+          "rect": [
+            54,
+            3,
+            3,
+            8
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              54,
+              7
+            ]
+          ]
+        },
+        {
+          "rect": [
+            54,
+            26,
+            3,
+            16
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              54,
+              33
+            ]
+          ]
+        }
+      ],
       "outdoor": [
         {
           "name": "Inn yard",
@@ -10377,7 +11608,7 @@
                         ],
                         "at": [
                           0,
-                          0
+                          1
                         ],
                         "group": "light.small.single.common_room",
                         "optional": false
@@ -10572,7 +11803,7 @@
                         11
                       ],
                       "west": [
-                        1,
+                        0,
                         2
                       ],
                       "east": [
@@ -10869,8 +12100,28 @@
                   "b": null,
                   "cells": [
                     [
+                      17,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "a": "Taproom",
+                  "b": null,
+                  "cells": [
+                    [
                       24,
                       6
+                    ]
+                  ]
+                },
+                {
+                  "a": "Pantry",
+                  "b": null,
+                  "cells": [
+                    [
+                      43,
+                      1
                     ]
                   ]
                 }
@@ -11078,7 +12329,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           0
                         ],
                         "group": "storage.bulk.single.storage",
@@ -11118,7 +12369,8 @@
                     "doors": {
                       "north": [
                         4,
-                        5
+                        5,
+                        6
                       ],
                       "south": [
                         1,
@@ -11180,6 +12432,26 @@
                     [
                       48,
                       22
+                    ]
+                  ]
+                },
+                {
+                  "a": "Stable",
+                  "b": null,
+                  "cells": [
+                    [
+                      55,
+                      25
+                    ]
+                  ]
+                },
+                {
+                  "a": "Tack room",
+                  "b": null,
+                  "cells": [
+                    [
+                      55,
+                      11
                     ]
                   ]
                 }
@@ -11647,9 +12919,175 @@
                     1,
                     14
                   ],
-                  "room": "bedroom.master.medium.g.tight.flush",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "bedroom.master.medium.g.tight.flush",
+                    "family": "bedroom.master",
+                    "sizeBand": "medium",
+                    "clearance": "tight",
+                    "style": "flush",
+                    "wealth": [
+                      "poor",
+                      "modest"
+                    ],
+                    "size": [
+                      4,
+                      8
+                    ],
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 1
+                    },
+                    "pieces": [
+                      {
+                        "role": "bedside",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          0,
+                          1
+                        ],
+                        "group": "sleep.couple.bedside2",
+                        "optional": false
+                      },
+                      {
+                        "role": "sleep.couple",
+                        "size": [
+                          2,
+                          2
+                        ],
+                        "at": [
+                          1,
+                          0
+                        ],
+                        "group": "sleep.couple.bedside2",
+                        "optional": false,
+                        "back": "north"
+                      },
+                      {
+                        "role": "bedside",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          3,
+                          0
+                        ],
+                        "group": "sleep.couple.bedside2",
+                        "optional": false
+                      },
+                      {
+                        "role": "light.small",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          0,
+                          3
+                        ],
+                        "group": "light.small.single.bedroom.master",
+                        "optional": false
+                      },
+                      {
+                        "role": "seat",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          3,
+                          3
+                        ],
+                        "group": "wash.basin.seat.opt",
+                        "optional": true,
+                        "back": "east"
+                      },
+                      {
+                        "role": "wash.basin",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          3,
+                          4
+                        ],
+                        "group": "wash.basin.seat.opt",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "coat",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          0,
+                          5
+                        ],
+                        "group": "coat.single.bedroom.master",
+                        "optional": true
+                      },
+                      {
+                        "role": "storage.big",
+                        "size": [
+                          1,
+                          2
+                        ],
+                        "at": [
+                          3,
+                          6
+                        ],
+                        "group": "storage.big.single.bedroom.master",
+                        "optional": false,
+                        "back": "east"
+                      },
+                      {
+                        "role": "storage.small",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          1,
+                          7
+                        ],
+                        "group": "storage.small.single.bedroom.master",
+                        "optional": true
+                      }
+                    ],
+                    "doors": {
+                      "north": [
+                        0
+                      ],
+                      "south": [
+                        0,
+                        2
+                      ],
+                      "west": [
+                        2,
+                        4,
+                        6,
+                        7
+                      ],
+                      "east": [
+                        1,
+                        2,
+                        5
+                      ]
+                    },
+                    "stretch": {
+                      "x": [],
+                      "y": []
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "bedroom.master.medium.c"
+                  },
                   "use": "master_bedroom"
                 }
               ],
@@ -11675,6 +13113,26 @@
                     [
                       12,
                       16
+                    ]
+                  ]
+                },
+                {
+                  "a": "Keepers' chamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      13
+                    ]
+                  ]
+                },
+                {
+                  "a": "Keepers' chamber",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      22
                     ]
                   ]
                 }
@@ -12141,7 +13599,7 @@
                           1
                         ],
                         "at": [
-                          5,
+                          4,
                           3
                         ],
                         "group": "shelving.single.storage1",
@@ -12154,8 +13612,7 @@
                     "recipe": "storage.medium.b",
                     "doors": {
                       "north": [
-                        3,
-                        5
+                        3
                       ],
                       "south": [
                         0,
@@ -12169,7 +13626,8 @@
                       ],
                       "east": [
                         1,
-                        2
+                        2,
+                        3
                       ]
                     },
                     "sleeps": {
@@ -12219,6 +13677,26 @@
                       30
                     ]
                   ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      26,
+                      43
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      34,
+                      43
+                    ]
+                  ]
                 }
               ],
               "stairs": {}
@@ -12226,7 +13704,128 @@
           ]
         }
       ],
-      "corridors": [],
+      "corridors": [
+        {
+          "rect": [
+            0,
+            0,
+            17,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              8,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            44,
+            0,
+            13,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              50,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            3,
+            3,
+            10
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              8
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            23,
+            3,
+            19
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              32
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            42,
+            26,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              13,
+              42
+            ]
+          ]
+        },
+        {
+          "rect": [
+            35,
+            42,
+            22,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              45,
+              42
+            ]
+          ]
+        },
+        {
+          "rect": [
+            54,
+            3,
+            3,
+            8
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              54,
+              7
+            ]
+          ]
+        },
+        {
+          "rect": [
+            54,
+            26,
+            3,
+            16
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              54,
+              33
+            ]
+          ]
+        }
+      ],
       "outdoor": [
         {
           "name": "Inn yard",
@@ -12642,7 +14241,7 @@
         53
       ],
       "sleeps": {
-        "singles": 7,
+        "singles": 6,
         "couples": 1
       },
       "entrance": {
@@ -12862,7 +14461,7 @@
                           1
                         ],
                         "at": [
-                          13,
+                          12,
                           5
                         ],
                         "group": "light.small.single.common_room",
@@ -12881,17 +14480,16 @@
                         6,
                         7,
                         11,
-                        12,
                         13
                       ],
                       "south": [
                         1,
                         2,
                         3,
-                        8,
                         10,
                         11,
                         12,
+                        13,
                         14
                       ],
                       "west": [
@@ -13201,8 +14799,28 @@
                   "b": null,
                   "cells": [
                     [
-                      26,
+                      17,
+                      1
+                    ]
+                  ]
+                },
+                {
+                  "a": "Taproom",
+                  "b": null,
+                  "cells": [
+                    [
+                      31,
                       7
+                    ]
+                  ]
+                },
+                {
+                  "a": "Pantry",
+                  "b": null,
+                  "cells": [
+                    [
+                      45,
+                      1
                     ]
                   ]
                 }
@@ -13424,7 +15042,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           0
                         ],
                         "group": "storage.bulk.single.storage",
@@ -13454,8 +15072,7 @@
                       ],
                       "south": [
                         0,
-                        3,
-                        5
+                        3
                       ],
                       "west": [
                         0,
@@ -13467,7 +15084,8 @@
                         0,
                         1,
                         3,
-                        5
+                        5,
+                        6
                       ]
                     },
                     "sleeps": {
@@ -13515,6 +15133,26 @@
                     [
                       50,
                       26
+                    ]
+                  ]
+                },
+                {
+                  "a": "Stable",
+                  "b": null,
+                  "cells": [
+                    [
+                      57,
+                      29
+                    ]
+                  ]
+                },
+                {
+                  "a": "Tack room",
+                  "b": null,
+                  "cells": [
+                    [
+                      57,
+                      15
                     ]
                   ]
                 }
@@ -13829,7 +15467,7 @@
                   "name": "Landing",
                   "at": [
                     7,
-                    20
+                    19
                   ],
                   "inline": {
                     "id": "passage.medium.1.grand",
@@ -13934,11 +15572,11 @@
                 {
                   "name": "Keepers' chamber",
                   "at": [
-                    1,
-                    27
+                    4,
+                    26
                   ],
                   "inline": {
-                    "id": "bedroom.master.medium.g.roomy.flush",
+                    "id": "bedroom.master.medium.f.roomy.flush",
                     "family": "bedroom.master",
                     "sizeBand": "medium",
                     "clearance": "roomy",
@@ -13949,8 +15587,8 @@
                       "wealthy"
                     ],
                     "size": [
-                      11,
-                      6
+                      8,
+                      7
                     ],
                     "sleeps": {
                       "singles": 0,
@@ -13958,27 +15596,14 @@
                     },
                     "pieces": [
                       {
-                        "role": "coat",
-                        "size": [
-                          1,
-                          1
-                        ],
-                        "at": [
-                          9,
-                          5
-                        ],
-                        "group": "coat.single.bedroom.master",
-                        "optional": true
-                      },
-                      {
                         "role": "bedside",
                         "size": [
                           1,
                           1
                         ],
                         "at": [
-                          5,
-                          5
+                          7,
+                          0
                         ],
                         "group": "sleep.couple.bedside2",
                         "optional": false
@@ -13990,12 +15615,12 @@
                           2
                         ],
                         "at": [
-                          3,
-                          4
+                          6,
+                          1
                         ],
                         "group": "sleep.couple.bedside2",
                         "optional": false,
-                        "back": "south"
+                        "back": "east"
                       },
                       {
                         "role": "bedside",
@@ -14004,8 +15629,8 @@
                           1
                         ],
                         "at": [
-                          0,
-                          5
+                          7,
+                          3
                         ],
                         "group": "sleep.couple.bedside2",
                         "optional": false
@@ -14017,8 +15642,8 @@
                           1
                         ],
                         "at": [
-                          10,
-                          0
+                          7,
+                          6
                         ],
                         "group": "storage.small.single.bedroom.master",
                         "optional": true
@@ -14030,70 +15655,79 @@
                           1
                         ],
                         "at": [
-                          5,
-                          0
+                          1,
+                          6
                         ],
                         "group": "storage.big.single.bedroom.master1",
                         "optional": true,
-                        "back": "north"
+                        "back": "south"
                       },
                       {
-                        "role": "seat",
+                        "role": "light.small",
                         "size": [
                           1,
                           1
                         ],
                         "at": [
-                          0,
+                          1,
                           0
                         ],
-                        "group": "seat.single.bedroom.master",
-                        "optional": true,
-                        "back": "west"
+                        "group": "light.small.single.bedroom.master1",
+                        "optional": true
+                      },
+                      {
+                        "role": "bedside",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          1,
+                          3
+                        ],
+                        "group": "bedside.single",
+                        "optional": true
                       }
                     ],
                     "doors": {
                       "east": [
-                        2,
-                        3,
                         4,
                         5
                       ],
                       "south": [
-                        6,
-                        8,
-                        10
+                        5,
+                        6
                       ],
                       "west": [
+                        1,
                         2,
-                        3,
-                        4
+                        4,
+                        5
                       ],
                       "north": [
-                        3,
-                        4,
-                        8,
-                        9
+                        2,
+                        5,
+                        6
                       ]
                     },
                     "stretch": {
                       "x": [
-                        3,
+                        1,
                         5,
-                        8,
-                        9,
-                        10,
-                        11
+                        6
                       ],
                       "y": [
-                        2,
+                        0,
+                        1,
                         3,
-                        4
+                        4,
+                        5,
+                        6
                       ]
                     },
                     "outdoor": false,
                     "symmetric": false,
-                    "recipe": "bedroom.master.small.b",
+                    "recipe": "bedroom.master.small.a",
                     "source": "hand"
                   },
                   "use": "master_bedroom"
@@ -14101,21 +15735,109 @@
                 {
                   "name": "Guest chamber 2",
                   "at": [
-                    1,
-                    20
+                    5,
+                    13
                   ],
-                  "room": "bedroom.small.b.roomy.open",
-                  "turn": 0,
-                  "mirror": false,
+                  "inline": {
+                    "id": "bedroom.small.b.roomy.open",
+                    "family": "bedroom",
+                    "sizeBand": "small",
+                    "clearance": "roomy",
+                    "style": "open",
+                    "wealth": [
+                      "wealthy",
+                      "elite"
+                    ],
+                    "size": [
+                      7,
+                      4
+                    ],
+                    "sleeps": {
+                      "singles": 1,
+                      "couples": 0
+                    },
+                    "pieces": [
+                      {
+                        "role": "storage.small",
+                        "size": [
+                          1,
+                          1
+                        ],
+                        "at": [
+                          6,
+                          0
+                        ],
+                        "group": "sleep.storage.small.opt",
+                        "optional": true
+                      },
+                      {
+                        "role": "sleep",
+                        "size": [
+                          2,
+                          1
+                        ],
+                        "at": [
+                          5,
+                          1
+                        ],
+                        "group": "sleep.storage.small.opt",
+                        "optional": false,
+                        "back": "east"
+                      }
+                    ],
+                    "doors": {
+                      "east": [
+                        2,
+                        3
+                      ],
+                      "south": [
+                        0,
+                        1,
+                        4,
+                        5,
+                        6
+                      ],
+                      "west": [
+                        0,
+                        1,
+                        2,
+                        3
+                      ],
+                      "north": [
+                        0,
+                        1,
+                        4,
+                        5
+                      ]
+                    },
+                    "stretch": {
+                      "x": [
+                        4
+                      ]
+                    },
+                    "filler": {
+                      "at": [
+                        1,
+                        1
+                      ],
+                      "size": [
+                        4,
+                        2
+                      ]
+                    },
+                    "outdoor": false,
+                    "symmetric": false,
+                    "recipe": "bedroom.tiny.a"
+                  },
                   "use": "guest_room"
                 },
                 {
                   "name": "Guest chamber 3",
                   "at": [
-                    5,
-                    13
+                    1,
+                    19
                   ],
-                  "room": "bedroom.medium.a.roomy.open",
+                  "room": "bedroom.small.b.roomy.open",
                   "turn": 0,
                   "mirror": false,
                   "use": "guest_room"
@@ -14124,13 +15846,61 @@
                   "name": "Store",
                   "at": [
                     1,
+                    26
+                  ],
+                  "synthetic": true,
+                  "inline": {
+                    "size": [
+                      1,
+                      7
+                    ],
+                    "pieces": [],
+                    "family": "storage",
+                    "clearance": "tight",
+                    "style": "flush",
+                    "sleeps": {
+                      "singles": 0,
+                      "couples": 0
+                    },
+                    "doors": {
+                      "north": [
+                        0
+                      ],
+                      "south": [
+                        0
+                      ],
+                      "west": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6
+                      ],
+                      "east": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "Store 2",
+                  "at": [
+                    1,
                     13
                   ],
                   "synthetic": true,
                   "inline": {
                     "size": [
                       2,
-                      5
+                      4
                     ],
                     "pieces": [],
                     "family": "storage",
@@ -14153,15 +15923,13 @@
                         0,
                         1,
                         2,
-                        3,
-                        4
+                        3
                       ],
                       "east": [
                         0,
                         1,
                         2,
-                        3,
-                        4
+                        3
                       ]
                     }
                   }
@@ -14174,11 +15942,11 @@
                   "cells": [
                     [
                       9,
-                      25
+                      24
                     ],
                     [
                       9,
-                      26
+                      25
                     ]
                   ]
                 },
@@ -14187,12 +15955,12 @@
                   "b": "Guest chamber 2",
                   "cells": [
                     [
-                      6,
-                      22
+                      9,
+                      18
                     ],
                     [
-                      5,
-                      22
+                      9,
+                      17
                     ]
                   ]
                 },
@@ -14201,12 +15969,12 @@
                   "b": "Guest chamber 3",
                   "cells": [
                     [
-                      9,
-                      19
+                      6,
+                      21
                     ],
                     [
-                      9,
-                      18
+                      5,
+                      21
                     ]
                   ]
                 },
@@ -14215,12 +15983,26 @@
                   "b": "Store",
                   "cells": [
                     [
+                      1,
+                      24
+                    ],
+                    [
+                      1,
+                      25
+                    ]
+                  ]
+                },
+                {
+                  "a": "Guest chamber 2",
+                  "b": "Store 2",
+                  "cells": [
+                    [
                       4,
-                      15
+                      14
                     ],
                     [
                       3,
-                      15
+                      14
                     ]
                   ]
                 },
@@ -14230,7 +16012,27 @@
                   "cells": [
                     [
                       12,
-                      22
+                      21
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      33
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store 2",
+                  "b": null,
+                  "cells": [
+                    [
+                      1,
+                      12
                     ]
                   ]
                 }
@@ -14238,7 +16040,7 @@
               "stairs": {
                 "up": [
                   10,
-                  23
+                  22
                 ]
               }
             },
@@ -14505,7 +16307,7 @@
               "stairs": {
                 "down": [
                   10,
-                  23
+                  22
                 ]
               }
             }
@@ -14718,7 +16520,7 @@
                           1
                         ],
                         "at": [
-                          6,
+                          5,
                           3
                         ],
                         "group": "storage.small.single.storage2",
@@ -14771,7 +16573,8 @@
                     "doors": {
                       "east": [
                         1,
-                        2
+                        2,
+                        3
                       ],
                       "south": [
                         0,
@@ -14787,8 +16590,7 @@
                       "north": [
                         0,
                         1,
-                        3,
-                        5
+                        3
                       ]
                     },
                     "sleeps": {
@@ -14838,6 +16640,26 @@
                       38
                     ]
                   ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      27,
+                      51
+                    ]
+                  ]
+                },
+                {
+                  "a": "Store room",
+                  "b": null,
+                  "cells": [
+                    [
+                      35,
+                      51
+                    ]
+                  ]
                 }
               ],
               "stairs": {}
@@ -14845,7 +16667,128 @@
           ]
         }
       ],
-      "corridors": [],
+      "corridors": [
+        {
+          "rect": [
+            0,
+            0,
+            17,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              8,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            46,
+            0,
+            13,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              52,
+              2
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            3,
+            3,
+            9
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              7
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            34,
+            3,
+            16
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              2,
+              41
+            ]
+          ]
+        },
+        {
+          "rect": [
+            0,
+            50,
+            27,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              13,
+              50
+            ]
+          ]
+        },
+        {
+          "rect": [
+            36,
+            50,
+            23,
+            3
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              47,
+              50
+            ]
+          ]
+        },
+        {
+          "rect": [
+            56,
+            3,
+            3,
+            12
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              56,
+              9
+            ]
+          ]
+        },
+        {
+          "rect": [
+            56,
+            30,
+            3,
+            20
+          ],
+          "wall": "timber",
+          "doors": [
+            [
+              56,
+              39
+            ]
+          ]
+        }
+      ],
       "outdoor": [
         {
           "name": "Inn yard",

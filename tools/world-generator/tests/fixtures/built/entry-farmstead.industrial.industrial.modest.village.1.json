@@ -8,8 +8,8 @@
   "source": "freeze",
   "shape": "l",
   "footprint": [
-    52,
-    40
+    41,
+    24
   ],
   "sleeps": {
     "singles": 1,
@@ -19,7 +19,7 @@
     "part": "farmstead.industrial gate",
     "room": "Hall",
     "cell": [
-      22,
+      15,
       0
     ]
   },
@@ -28,7 +28,7 @@
       "wing": "farm.house.industrial",
       "part": "farmstead.industrial gate",
       "rect": [
-        7,
+        0,
         0,
         28,
         6
@@ -39,7 +39,7 @@
             {
               "name": "Hall",
               "at": [
-                20,
+                13,
                 1
               ],
               "inline": {
@@ -191,7 +191,7 @@
             {
               "name": "Kitchen",
               "at": [
-                14,
+                7,
                 1
               ],
               "inline": {
@@ -321,18 +321,123 @@
             {
               "name": "Bedchamber",
               "at": [
-                30,
+                23,
                 1
               ],
-              "room": "bedroom.small.b.tight.flush",
-              "turn": 0,
-              "mirror": false,
+              "inline": {
+                "id": "bedroom.small.b.tight.flush",
+                "family": "bedroom",
+                "sizeBand": "small",
+                "clearance": "tight",
+                "style": "flush",
+                "wealth": [
+                  "poor",
+                  "modest"
+                ],
+                "size": [
+                  4,
+                  4
+                ],
+                "sleeps": {
+                  "singles": 1,
+                  "couples": 0
+                },
+                "pieces": [
+                  {
+                    "role": "sleep",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      1,
+                      0
+                    ],
+                    "group": "sleep.bedside.opt",
+                    "optional": false,
+                    "back": "north"
+                  },
+                  {
+                    "role": "storage.small",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      3,
+                      1
+                    ],
+                    "group": "storage.big.storage.small.opt",
+                    "optional": true
+                  },
+                  {
+                    "role": "storage.big",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      2,
+                      0
+                    ],
+                    "group": "storage.big.storage.small.opt",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "coat",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      3
+                    ],
+                    "group": "coat.single",
+                    "optional": true
+                  }
+                ],
+                "doors": {
+                  "north": [
+                    0,
+                    2,
+                    3
+                  ],
+                  "south": [
+                    0
+                  ],
+                  "west": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "east": [
+                    0,
+                    2
+                  ]
+                },
+                "stretch": {
+                  "x": [
+                    2,
+                    3
+                  ],
+                  "y": [
+                    2,
+                    4
+                  ]
+                },
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "bedroom.small.b"
+              },
               "use": "bedroom"
             },
             {
               "name": "Scullery",
               "at": [
-                8,
+                1,
                 1
               ],
               "inline": {
@@ -466,11 +571,11 @@
               "b": "Kitchen",
               "cells": [
                 [
-                  19,
+                  12,
                   4
                 ],
                 [
-                  18,
+                  11,
                   4
                 ]
               ]
@@ -480,11 +585,11 @@
               "b": "Bedchamber",
               "cells": [
                 [
-                  28,
+                  21,
                   3
                 ],
                 [
-                  29,
+                  22,
                   3
                 ]
               ]
@@ -494,11 +599,11 @@
               "b": "Scullery",
               "cells": [
                 [
-                  13,
+                  6,
                   3
                 ],
                 [
-                  12,
+                  5,
                   3
                 ]
               ]
@@ -508,8 +613,18 @@
               "b": null,
               "cells": [
                 [
-                  20,
+                  13,
                   5
+                ]
+              ]
+            },
+            {
+              "a": "Bedchamber",
+              "b": null,
+              "cells": [
+                [
+                  27,
+                  3
                 ]
               ]
             }
@@ -522,8 +637,8 @@
       "wing": "farm.sheds.industrial",
       "part": "farm.sheds.industrial",
       "rect": [
-        39,
-        11,
+        28,
+        1,
         13,
         21
       ],
@@ -533,19 +648,154 @@
             {
               "name": "Threshing barn",
               "at": [
-                40,
-                12
+                29,
+                2
               ],
-              "room": "barn.large.b.roomy.flush",
-              "turn": 0,
-              "mirror": false,
+              "inline": {
+                "id": "barn.large.b.roomy.flush",
+                "family": "barn",
+                "sizeBand": "large",
+                "clearance": "roomy",
+                "style": "flush",
+                "wealth": [
+                  "poor",
+                  "modest",
+                  "wealthy"
+                ],
+                "size": [
+                  5,
+                  10
+                ],
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "pieces": [
+                  {
+                    "role": "machine",
+                    "size": [
+                      2,
+                      2
+                    ],
+                    "at": [
+                      3,
+                      0
+                    ],
+                    "group": "machine.machine2",
+                    "optional": false
+                  },
+                  {
+                    "role": "storage.hay",
+                    "size": [
+                      2,
+                      3
+                    ],
+                    "at": [
+                      0,
+                      5
+                    ],
+                    "group": "storage.hay.single",
+                    "optional": false
+                  },
+                  {
+                    "role": "work.tool",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      5
+                    ],
+                    "group": "work.tool.work.tool",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "work.tool",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      6
+                    ],
+                    "group": "work.tool.work.tool",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "work.tool",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      4,
+                      7
+                    ],
+                    "group": "work.tool.work.tool",
+                    "optional": false,
+                    "back": "east"
+                  },
+                  {
+                    "role": "storage.hay",
+                    "size": [
+                      1,
+                      2
+                    ],
+                    "at": [
+                      0,
+                      8
+                    ],
+                    "group": "storage.hay.single",
+                    "optional": false
+                  }
+                ],
+                "doors": {
+                  "north": [],
+                  "south": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "west": [
+                    1,
+                    3,
+                    4
+                  ],
+                  "east": [
+                    2,
+                    3,
+                    4,
+                    8,
+                    9
+                  ]
+                },
+                "stretch": {
+                  "x": [
+                    0,
+                    3
+                  ],
+                  "y": [
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "barn.machine_shed.a"
+              },
               "use": "barn"
             },
             {
               "name": "Granary",
               "at": [
-                40,
-                24
+                29,
+                14
               ],
               "inline": {
                 "id": "granary.medium.1.roomy",
@@ -717,8 +967,8 @@
             {
               "name": "Dairy",
               "at": [
-                47,
-                12
+                36,
+                2
               ],
               "inline": {
                 "id": "dairy.medium.5.roomy",
@@ -852,8 +1102,8 @@
             {
               "name": "Byre",
               "at": [
-                47,
-                20
+                36,
+                10
               ],
               "inline": {
                 "id": "stable.medium.1.roomy",
@@ -975,8 +1225,8 @@
             {
               "name": "Store",
               "at": [
-                47,
-                30
+                36,
+                20
               ],
               "synthetic": true,
               "inline": {
@@ -1021,12 +1271,12 @@
               "b": "Granary",
               "cells": [
                 [
-                  42,
-                  22
+                  31,
+                  12
                 ],
                 [
-                  42,
-                  23
+                  31,
+                  13
                 ]
               ]
             },
@@ -1035,12 +1285,12 @@
               "b": "Dairy",
               "cells": [
                 [
-                  45,
-                  16
+                  34,
+                  6
                 ],
                 [
-                  46,
-                  16
+                  35,
+                  6
                 ]
               ]
             },
@@ -1049,12 +1299,12 @@
               "b": "Byre",
               "cells": [
                 [
-                  45,
-                  21
+                  34,
+                  11
                 ],
                 [
-                  46,
-                  21
+                  35,
+                  11
                 ]
               ]
             },
@@ -1063,12 +1313,12 @@
               "b": "Store",
               "cells": [
                 [
-                  45,
-                  30
+                  34,
+                  20
                 ],
                 [
-                  46,
-                  30
+                  35,
+                  20
                 ]
               ]
             },
@@ -1077,8 +1327,18 @@
               "b": null,
               "cells": [
                 [
-                  39,
-                  16
+                  28,
+                  3
+                ]
+              ]
+            },
+            {
+              "a": "Threshing barn",
+              "b": null,
+              "cells": [
+                [
+                  28,
+                  6
                 ]
               ]
             }
@@ -1093,8 +1353,8 @@
     {
       "name": "Farmyard",
       "at": [
-        15,
-        16
+        8,
+        9
       ],
       "purpose": "farmyard",
       "room": "yard.large.a.roomy.flush",

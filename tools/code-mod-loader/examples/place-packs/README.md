@@ -11,6 +11,8 @@ lives there, so the people, their work and their days fit your world.
 - **164 buildings** in four eras. Medieval has cottages, smithies, workshops, taverns, shops,
   bakeries, chapels, apothecaries, guardhouses, coaching inns, manors, merchant houses and castles.
   Industrial, modern and sci-fi have their own.
+- Large buildings are one building: a castle has a gatehouse, corner towers, a keep in its yard and
+  wall passages between its ranges, and the wings of a manor, farm or merchant's house share walls.
 - Upper floors, cellars, stairs, doors and beds are all in place, and the furniture has its
   pictures, so the game draws far fewer.
 - A village or town gets several buildings: its trades and some homes.

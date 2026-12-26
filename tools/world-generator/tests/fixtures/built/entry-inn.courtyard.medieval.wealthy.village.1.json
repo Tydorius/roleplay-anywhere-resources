@@ -12,7 +12,7 @@
     53
   ],
   "sleeps": {
-    "singles": 7,
+    "singles": 6,
     "couples": 1
   },
   "entrance": {
@@ -232,7 +232,7 @@
                       1
                     ],
                     "at": [
-                      13,
+                      12,
                       5
                     ],
                     "group": "light.small.single.common_room",
@@ -251,17 +251,16 @@
                     6,
                     7,
                     11,
-                    12,
                     13
                   ],
                   "south": [
                     1,
                     2,
                     3,
-                    7,
                     10,
                     11,
                     12,
+                    13,
                     14
                   ],
                   "west": [
@@ -571,8 +570,28 @@
               "b": null,
               "cells": [
                 [
-                  25,
+                  17,
+                  1
+                ]
+              ]
+            },
+            {
+              "a": "Taproom",
+              "b": null,
+              "cells": [
+                [
+                  31,
                   7
+                ]
+              ]
+            },
+            {
+              "a": "Pantry",
+              "b": null,
+              "cells": [
+                [
+                  45,
+                  1
                 ]
               ]
             }
@@ -794,7 +813,7 @@
                       1
                     ],
                     "at": [
-                      6,
+                      5,
                       0
                     ],
                     "group": "storage.bulk.single.storage",
@@ -824,8 +843,7 @@
                   ],
                   "south": [
                     0,
-                    3,
-                    5
+                    3
                   ],
                   "west": [
                     0,
@@ -837,7 +855,8 @@
                     0,
                     1,
                     3,
-                    5
+                    5,
+                    6
                   ]
                 },
                 "sleeps": {
@@ -885,6 +904,26 @@
                 [
                   50,
                   26
+                ]
+              ]
+            },
+            {
+              "a": "Stable",
+              "b": null,
+              "cells": [
+                [
+                  57,
+                  29
+                ]
+              ]
+            },
+            {
+              "a": "Tack room",
+              "b": null,
+              "cells": [
+                [
+                  57,
+                  15
                 ]
               ]
             }
@@ -1199,7 +1238,7 @@
               "name": "Landing",
               "at": [
                 7,
-                20
+                19
               ],
               "inline": {
                 "id": "passage.medium.1.grand",
@@ -1304,11 +1343,11 @@
             {
               "name": "Keepers' chamber",
               "at": [
-                1,
-                27
+                4,
+                26
               ],
               "inline": {
-                "id": "bedroom.master.medium.g.roomy.flush",
+                "id": "bedroom.master.medium.f.roomy.flush",
                 "family": "bedroom.master",
                 "sizeBand": "medium",
                 "clearance": "roomy",
@@ -1319,8 +1358,8 @@
                   "wealthy"
                 ],
                 "size": [
-                  11,
-                  6
+                  8,
+                  7
                 ],
                 "sleeps": {
                   "singles": 0,
@@ -1328,27 +1367,14 @@
                 },
                 "pieces": [
                   {
-                    "role": "coat",
-                    "size": [
-                      1,
-                      1
-                    ],
-                    "at": [
-                      9,
-                      5
-                    ],
-                    "group": "coat.single.bedroom.master",
-                    "optional": true
-                  },
-                  {
                     "role": "bedside",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      5,
-                      5
+                      7,
+                      0
                     ],
                     "group": "sleep.couple.bedside2",
                     "optional": false
@@ -1360,12 +1386,12 @@
                       2
                     ],
                     "at": [
-                      3,
-                      4
+                      6,
+                      1
                     ],
                     "group": "sleep.couple.bedside2",
                     "optional": false,
-                    "back": "south"
+                    "back": "east"
                   },
                   {
                     "role": "bedside",
@@ -1374,8 +1400,8 @@
                       1
                     ],
                     "at": [
-                      0,
-                      5
+                      7,
+                      3
                     ],
                     "group": "sleep.couple.bedside2",
                     "optional": false
@@ -1387,8 +1413,8 @@
                       1
                     ],
                     "at": [
-                      10,
-                      0
+                      7,
+                      6
                     ],
                     "group": "storage.small.single.bedroom.master",
                     "optional": true
@@ -1400,70 +1426,79 @@
                       1
                     ],
                     "at": [
-                      5,
-                      0
+                      1,
+                      6
                     ],
                     "group": "storage.big.single.bedroom.master1",
                     "optional": true,
-                    "back": "north"
+                    "back": "south"
                   },
                   {
-                    "role": "seat",
+                    "role": "light.small",
                     "size": [
                       1,
                       1
                     ],
                     "at": [
-                      0,
+                      1,
                       0
                     ],
-                    "group": "seat.single.bedroom.master",
-                    "optional": true,
-                    "back": "west"
+                    "group": "light.small.single.bedroom.master1",
+                    "optional": true
+                  },
+                  {
+                    "role": "bedside",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      1,
+                      3
+                    ],
+                    "group": "bedside.single",
+                    "optional": true
                   }
                 ],
                 "doors": {
                   "east": [
-                    2,
-                    3,
                     4,
                     5
                   ],
                   "south": [
-                    6,
-                    8,
-                    10
+                    5,
+                    6
                   ],
                   "west": [
+                    1,
                     2,
-                    3,
-                    4
+                    4,
+                    5
                   ],
                   "north": [
-                    3,
-                    4,
-                    8,
-                    9
+                    2,
+                    5,
+                    6
                   ]
                 },
                 "stretch": {
                   "x": [
-                    3,
+                    1,
                     5,
-                    8,
-                    9,
-                    10,
-                    11
+                    6
                   ],
                   "y": [
-                    2,
+                    0,
+                    1,
                     3,
-                    4
+                    4,
+                    5,
+                    6
                   ]
                 },
                 "outdoor": false,
                 "symmetric": false,
-                "recipe": "bedroom.master.small.b",
+                "recipe": "bedroom.master.small.a",
                 "source": "hand"
               },
               "use": "master_bedroom"
@@ -1471,21 +1506,109 @@
             {
               "name": "Guest chamber 2",
               "at": [
-                1,
-                20
+                5,
+                13
               ],
-              "room": "bedroom.small.b.roomy.open",
-              "turn": 0,
-              "mirror": false,
+              "inline": {
+                "id": "bedroom.small.b.roomy.open",
+                "family": "bedroom",
+                "sizeBand": "small",
+                "clearance": "roomy",
+                "style": "open",
+                "wealth": [
+                  "wealthy",
+                  "elite"
+                ],
+                "size": [
+                  7,
+                  4
+                ],
+                "sleeps": {
+                  "singles": 1,
+                  "couples": 0
+                },
+                "pieces": [
+                  {
+                    "role": "storage.small",
+                    "size": [
+                      1,
+                      1
+                    ],
+                    "at": [
+                      6,
+                      0
+                    ],
+                    "group": "sleep.storage.small.opt",
+                    "optional": true
+                  },
+                  {
+                    "role": "sleep",
+                    "size": [
+                      2,
+                      1
+                    ],
+                    "at": [
+                      5,
+                      1
+                    ],
+                    "group": "sleep.storage.small.opt",
+                    "optional": false,
+                    "back": "east"
+                  }
+                ],
+                "doors": {
+                  "east": [
+                    2,
+                    3
+                  ],
+                  "south": [
+                    0,
+                    1,
+                    4,
+                    5,
+                    6
+                  ],
+                  "west": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "north": [
+                    0,
+                    1,
+                    4,
+                    5
+                  ]
+                },
+                "stretch": {
+                  "x": [
+                    4
+                  ]
+                },
+                "filler": {
+                  "at": [
+                    1,
+                    1
+                  ],
+                  "size": [
+                    4,
+                    2
+                  ]
+                },
+                "outdoor": false,
+                "symmetric": false,
+                "recipe": "bedroom.tiny.a"
+              },
               "use": "guest_room"
             },
             {
               "name": "Guest chamber 3",
               "at": [
-                5,
-                13
+                1,
+                19
               ],
-              "room": "bedroom.medium.a.roomy.open",
+              "room": "bedroom.small.b.roomy.open",
               "turn": 0,
               "mirror": false,
               "use": "guest_room"
@@ -1494,13 +1617,61 @@
               "name": "Store",
               "at": [
                 1,
+                26
+              ],
+              "synthetic": true,
+              "inline": {
+                "size": [
+                  1,
+                  7
+                ],
+                "pieces": [],
+                "family": "storage",
+                "clearance": "tight",
+                "style": "flush",
+                "sleeps": {
+                  "singles": 0,
+                  "couples": 0
+                },
+                "doors": {
+                  "north": [
+                    0
+                  ],
+                  "south": [
+                    0
+                  ],
+                  "west": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "east": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Store 2",
+              "at": [
+                1,
                 13
               ],
               "synthetic": true,
               "inline": {
                 "size": [
                   2,
-                  5
+                  4
                 ],
                 "pieces": [],
                 "family": "storage",
@@ -1523,15 +1694,13 @@
                     0,
                     1,
                     2,
-                    3,
-                    4
+                    3
                   ],
                   "east": [
                     0,
                     1,
                     2,
-                    3,
-                    4
+                    3
                   ]
                 }
               }
@@ -1544,11 +1713,11 @@
               "cells": [
                 [
                   9,
-                  25
+                  24
                 ],
                 [
                   9,
-                  26
+                  25
                 ]
               ]
             },
@@ -1557,12 +1726,12 @@
               "b": "Guest chamber 2",
               "cells": [
                 [
-                  6,
-                  22
+                  9,
+                  18
                 ],
                 [
-                  5,
-                  22
+                  9,
+                  17
                 ]
               ]
             },
@@ -1571,12 +1740,12 @@
               "b": "Guest chamber 3",
               "cells": [
                 [
-                  9,
-                  19
+                  6,
+                  21
                 ],
                 [
-                  9,
-                  18
+                  5,
+                  21
                 ]
               ]
             },
@@ -1585,12 +1754,26 @@
               "b": "Store",
               "cells": [
                 [
+                  1,
+                  24
+                ],
+                [
+                  1,
+                  25
+                ]
+              ]
+            },
+            {
+              "a": "Guest chamber 2",
+              "b": "Store 2",
+              "cells": [
+                [
                   4,
-                  15
+                  14
                 ],
                 [
                   3,
-                  15
+                  14
                 ]
               ]
             },
@@ -1600,7 +1783,27 @@
               "cells": [
                 [
                   12,
-                  22
+                  21
+                ]
+              ]
+            },
+            {
+              "a": "Store",
+              "b": null,
+              "cells": [
+                [
+                  1,
+                  33
+                ]
+              ]
+            },
+            {
+              "a": "Store 2",
+              "b": null,
+              "cells": [
+                [
+                  1,
+                  12
                 ]
               ]
             }
@@ -1608,7 +1811,7 @@
           "stairs": {
             "up": [
               10,
-              23
+              22
             ]
           }
         },
@@ -1875,7 +2078,7 @@
           "stairs": {
             "down": [
               10,
-              23
+              22
             ]
           }
         }
@@ -2088,7 +2291,7 @@
                       1
                     ],
                     "at": [
-                      6,
+                      5,
                       3
                     ],
                     "group": "storage.small.single.storage2",
@@ -2141,7 +2344,8 @@
                 "doors": {
                   "east": [
                     1,
-                    2
+                    2,
+                    3
                   ],
                   "south": [
                     0,
@@ -2157,8 +2361,7 @@
                   "north": [
                     0,
                     1,
-                    3,
-                    5
+                    3
                   ]
                 },
                 "sleeps": {
@@ -2208,6 +2411,26 @@
                   38
                 ]
               ]
+            },
+            {
+              "a": "Store room",
+              "b": null,
+              "cells": [
+                [
+                  27,
+                  51
+                ]
+              ]
+            },
+            {
+              "a": "Store room",
+              "b": null,
+              "cells": [
+                [
+                  35,
+                  51
+                ]
+              ]
             }
           ],
           "stairs": {}
@@ -2215,7 +2438,128 @@
       ]
     }
   ],
-  "corridors": [],
+  "corridors": [
+    {
+      "rect": [
+        0,
+        0,
+        17,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          8,
+          2
+        ]
+      ]
+    },
+    {
+      "rect": [
+        46,
+        0,
+        13,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          52,
+          2
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        3,
+        3,
+        9
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        34,
+        3,
+        16
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          2,
+          41
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        50,
+        27,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          13,
+          50
+        ]
+      ]
+    },
+    {
+      "rect": [
+        36,
+        50,
+        23,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          47,
+          50
+        ]
+      ]
+    },
+    {
+      "rect": [
+        56,
+        3,
+        3,
+        12
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          56,
+          9
+        ]
+      ]
+    },
+    {
+      "rect": [
+        56,
+        30,
+        3,
+        20
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          56,
+          39
+        ]
+      ]
+    }
+  ],
   "outdoor": [
     {
       "name": "Inn yard",

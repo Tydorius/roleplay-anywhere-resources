@@ -665,11 +665,14 @@ SHAPE_SIDE_RULES = {
     "row": "a row's wings share one side (the front)",
     "l": "shape l wants two wings on perpendicular sides",
     "u": "shape u wants three wings on three sides",
-    "courtyard": "a courtyard wants three or four wings on distinct sides",
+    "courtyard": "a courtyard wants wings on three or four sides",
     "spine": "spine wings flank one axis (north/south or east/west)",
 }
 # design 14: built buildings — who wrote an entry, how big a stamp may stand,
 # and past which side a footprint is no longer one building
+# where a wing of an enclosure may stand, past the middle of its side
+SLOT_RE = re.compile(r"^(corner:(nw|ne|sw|se)|edge:(north|south|east|west):(start|center|end)"
+                     r"|inside:(center|north|south|east|west))$")
 BUILT_SOURCES = ("freeze", "hand")
 BUILT_MAX_SIDE = 100
 BUILT_WARN_SIDE = 64
@@ -726,6 +729,8 @@ def wing_at_tier(wing, tier, tiers):
 
 def _sides_fit(shape, sides):
     """Do a building's wing sides draw the shape it names?"""
+    if shape in ("l", "u", "courtyard"):
+        sides = sorted(set(sides))   # two wings may share a side by their slots
     n, uniq = len(sides), set(sides)
     if shape == "block":
         return n == 1
@@ -868,7 +873,11 @@ def _check_building(lib, b, err, warn):
     wings = b.get("wings") or []
     if not wings:
         err(f"{where}: no wings")
-    sides = []
+    sides, slots = [], []
+    if b.get("walls", "none") not in ("none", "walkable", "shared"):
+        err(f"{where}: walls must be none, walkable or shared, not {b['walls']!r}")
+    if b.get("yard", "medium") not in ("small", "medium", "large"):
+        err(f"{where}: yard must be small, medium or large, not {b['yard']!r}")
     for e in wings:
         ref = e.get("wing") if isinstance(e, dict) else None
         w = lib.wings.get(ref) if isinstance(ref, str) else None
@@ -881,12 +890,32 @@ def _check_building(lib, b, err, warn):
         if side not in SIDES:
             err(f"{where}: wing {ref!r} has unknown side {side!r}")
             side = "south"
-        sides.append(side)
+        slot = e.get("slot")
+        if slot is None:
+            sides.append(side)
+        elif shape not in ("l", "u", "courtyard"):
+            err(f"{where}: wing {ref!r} has a slot, which only the l, u and "
+                "courtyard shapes take")
+        elif not isinstance(slot, str) or not SLOT_RE.match(slot):
+            err(f"{where}: wing {ref!r} has unknown slot {slot!r}")
+        elif slot in slots:
+            err(f"{where}: slot {slot!r} is used twice")
+        else:
+            slots.append(slot)
+            if slot.startswith("edge:"):
+                sides.append(slot.split(":")[1])
         main = e.get("main")
         if main is not None and main not in [r.get("name") for r in w.get("rooms") or []]:
             err(f"{where}: main room {main!r} is not a room of wing {ref!r}")
     if shape and wings and not _sides_fit(shape, sides):
         err(f"{where}: {SHAPE_SIDE_RULES[shape]}, not sides {sides}")
+    if b.get("walls") == "shared" and (
+            shape not in ("l", "u") or slots
+            or sum(1 for s in sides if s in ("north", "south")) != 1):
+        err(f"{where}: only an l or a u with one wing on its north or south side "
+            "can have shared walls")
+    if b.get("walls") == "walkable" and shape != "courtyard":
+        err(f"{where}: only a courtyard can have walkable walls")
     outdoor = b.get("outdoor") or []
     onames = []
     for o in outdoor:

@@ -33,7 +33,7 @@ import random
 from .layout_building import building_footprint, layout_building
 from .layout_room import _footprint, turned
 from .model import (OPPOSITE_SIDE, SIDE_DX_DY, CompoundPart, Rect,
-                    door_inner_cell, kind_phrases_hit, settlement_size,
+                    _parse_slot, door_inner_cell, kind_phrases_hit, settlement_size,
                     shared_wall_cells)
 
 WALL_WIDTH = 3        # a walkable wall corridor's outer width (1-cell interior)
@@ -144,6 +144,21 @@ RECIPE_SHAPES = {"l": "enclosure", "u": "enclosure", "courtyard": "enclosure",
                  "row": "row", "spine": "spine"}
 
 
+def _recipe_walls(compound):
+    """What a library recipe puts between its wings, "" without a recipe."""
+    recipe = (getattr(compound, "recipe_data", None) or {}).get("recipe") or {}
+    return recipe.get("walls", "none") if recipe else ""
+
+
+def _shared_host(compound):
+    """The part the others lean on where a recipe's wings share their walls
+    (an L or a U built as one house): the one on the north or south side."""
+    if _recipe_walls(compound) != "shared":
+        return None
+    return next((p for p in compound.parts if p.slot_kind == "edge"
+                 and p.side in ("north", "south")), None)
+
+
 def _compound_kind(zone, compound):
     """The kind that names what this compound is: its gate part's — the part
     whose door is the compound's public face (the inn itself, the farmhouse),
@@ -219,7 +234,7 @@ def _recipe_compound(zone, compound):
     ``recipe`` the building recipe that matched (None when none did).
 
     The P1 parts reconcile with the recipe's wings: the gate part stands for
-    the entrance wing, then each wing takes the first unmatched part whose
+    the entrance wing (unless only another wing goes by its kind), then each wing takes the first unmatched part whose
     kind names the wing's kinds, keeping its residents, condition and — where
     a room's purpose family matches — its own room names. A wing no part
     claims becomes a part of the library's own; a part no wing claims is
@@ -242,10 +257,24 @@ def _recipe_compound(zone, compound):
     entry_id = (recipe.get("entrance") or {}).get("wing")
     pool = list(compound.parts)
     gate_part = next((p for p in pool if p.gate), None)
+    gate_design = by_name.get(gate_part.building) if gate_part is not None else None
 
     def kind_of(part):
         d = by_name.get(part.building)
         return d.kind if d is not None else ""
+
+    def names_wing(part, entry):
+        w = ctx.lib.wings.get(entry.get("wing")) or {}
+        return kind_phrases_hit(kind_of(part), tuple(
+            str(k).lower() for k in w.get("kinds") or []))
+
+    # a plan of several buildings that names its hall as the gate means the
+    # hall: where the recipe enters by a gatehouse, that wing is its own
+    if gate_part is not None and len(pool) > 1:
+        entry_wing = next((e for e in wings if e.get("wing") == entry_id), None)
+        if entry_wing is not None and not names_wing(gate_part, entry_wing) \
+                and any(names_wing(gate_part, e) for e in wings):
+            gate_part = None
 
     assigns = []          # [(wing entry, P1 part or None)] in recipe order
     for e in [w for w in wings if w.get("wing") == entry_id] + \
@@ -255,10 +284,7 @@ def _recipe_compound(zone, compound):
             part, gate_part = gate_part, None
             pool.remove(part)
         else:
-            w = ctx.lib.wings.get(e.get("wing")) or {}
-            kinds = tuple(str(k).lower() for k in w.get("kinds") or [])
-            part = next((p for p in pool if kind_phrases_hit(kind_of(p), kinds)),
-                        None)
+            part = next((p for p in pool if names_wing(p, e)), None)
             if part is not None:
                 pool.remove(part)
         assigns.append((e, part))
@@ -283,7 +309,12 @@ def _recipe_compound(zone, compound):
     sides = [e.get("side", "south") for e in wings]
     parts = []
     for (e, _part), name in zip(assigns, names):
-        if shape == "enclosure":
+        if shape == "enclosure" and e.get("slot"):
+            slot_kind, fields = _parse_slot(e["slot"], f"recipe {recipe['id']}")
+            parts.append(CompoundPart(building=name, at=e["slot"],
+                                      gate=e is entry_e,
+                                      slot_kind=slot_kind, **fields))
+        elif shape == "enclosure":
             parts.append(CompoundPart(building=name,
                                       at=f"edge:{e.get('side', 'south')}:center",
                                       gate=e is entry_e,
@@ -305,7 +336,10 @@ def _recipe_compound(zone, compound):
                               if q.slot_kind == "spine" and q.side == col)))
     new = dataclasses.replace(
         compound, shape=shape, parts=parts,
-        walls="none" if shape == "enclosure" else compound.walls,
+        walls=("walkable" if recipe.get("walls") == "walkable" else "none")
+        if shape == "enclosure" else compound.walls,
+        courtyard=(recipe.get("yard") or compound.courtyard)
+        if shape == "enclosure" else compound.courtyard,
         frontage=sides[0] if shape == "row" and sides else compound.frontage,
         axis=("ew" if set(sides) <= {"north", "south"} else "ns")
         if shape == "spine" else compound.axis,
@@ -318,7 +352,6 @@ def _recipe_compound(zone, compound):
                                   if p.slot_kind == "spine")
 
     cap = _wing_cap(ctx, zone, kind)
-    gate_design = by_name.get(assigns[0][1].building) if assigns and assigns[0][1] else None
     designs, wingmap, sources = {}, {}, {}
     for (e, part), name in zip(assigns, names):
         w = ctx.lib.wings.get(e.get("wing"))
@@ -561,12 +594,18 @@ def _plan_geometry(zone, compound, templates, plans):
     sides, corners = _side_parts(compound)
     clear = COURTYARD_CLEAR[compound.courtyard]
 
-    def band(parts, axis):
+    def widest_band(parts, axis):
         best = MIN_BAND
         for p in parts:
             for fp in plans[p.building][2].values():
                 best = max(best, fp[axis])
         return best
+
+    # wings that share their walls leave no band on a side without one
+    host = _shared_host(compound)
+
+    def band(parts, axis):
+        return 0 if host is not None and not parts else widest_band(parts, axis)
 
     geo = {"west": band(sides["west"], 0), "east": band(sides["east"], 0),
            "north": band(sides["north"], 1), "south": band(sides["south"], 1),
@@ -610,6 +649,14 @@ def _plan_geometry(zone, compound, templates, plans):
 
     geo["court_w"] = max(need_w + 2, COURTYARD_FLOOR + 2 * clear)
     geo["court_h"] = max(need_h + 2, COURTYARD_FLOOR + 2 * clear)
+    if host is not None:
+        # the host fills its side and the others start at its outer wall
+        deep = geo[host.side]
+        tall = max([fp[1] for p in sides["east"] + sides["west"]
+                    for fp in plans[p.building][2].values()], default=0)
+        geo["court_w"] = max(max(fp[0] for fp in plans[host.building][2].values()),
+                             COURTYARD_FLOOR + 2 * clear)
+        geo["court_h"] = max(tall - deep + 1, COURTYARD_FLOOR + 2 * clear)
     geo["outer"] = (geo["west"] + geo["court_w"] + geo["east"],
                     geo["south"] + geo["court_h"] + geo["north"])
     return geo
@@ -1091,6 +1138,61 @@ def _span_rect(side, lo, hi, rect):
     return Rect(rect.x1 - WALL_WIDTH + 1, lo, WALL_WIDTH, hi - lo + 1)
 
 
+def _lean_on(host, placed, compound, front_door):
+    """Stand the east and west wings against the host's ends, in place in
+    ``placed``: from the host's outer wall inward, each slid along it until
+    its own front door (``front_door(part, rect)``, as the build will make
+    it) either is the door the two will share or clears the host altogether."""
+    hr = placed[host.building]
+    for p in compound.parts:
+        if p.slot_kind != "edge" or p.side not in ("east", "west"):
+            continue
+        r = placed[p.building]
+        x = hr.x1 + 1 if p.side == "east" else hr.x - r.w
+        step = 1 if host.side == "south" else -1
+        at = hr.y if host.side == "south" else hr.y1 - r.h + 1
+        placed[p.building] = Rect(x, at, r.w, r.h)
+        for k in range(hr.h - MIN_WALL_RUN):
+            q = Rect(x, at + step * k, r.w, r.h)
+            door = front_door(p, q)
+            if door is not None and (not hr.y <= door[1] <= hr.y1
+                                     or tuple(door) in shared_wall_cells(q, hr)):
+                placed[p.building] = q
+                break
+
+
+def _passage_word(rdata):
+    """What a recipe calls the passages that join its wings."""
+    return ((rdata or {}).get("recipe") or {}).get("passage") or "Wall"
+
+
+def _yard_doors(out, placed):
+    """A door from each of a recipe's passages onto the yard, in the middle
+    of its inward wall or as near it as open ground lies: a wing's own
+    partition may stand where the passage meets it, and the passage must
+    still lead somewhere."""
+    court = out.courtyard
+    solid = set()
+    for r in list(placed.values()) + [c.rect for c in out.corridors]:
+        solid |= r.cells()
+    for c in out.corridors:
+        r = c.rect
+        cells = []
+        for x in range(r.x + 1, r.x1):
+            cells += [((x, r.y), (x, r.y - 1)), ((x, r.y1), (x, r.y1 + 1))]
+        for y in range(r.y + 1, r.y1):
+            cells += [((r.x, y), (r.x - 1, y)), ((r.x1, y), (r.x1 + 1, y))]
+        # the yard side only: ground inside the block and off every wall
+        inward = [(cell, n) for (cell, n) in cells
+                  if out.rect.contains_cell(n) and n not in solid]
+        if inward:
+            cx, cy = r.center()
+            gx, gy = court.center()
+            c.doors.add(min(inward, key=lambda q: (
+                abs(q[0][0] - cx) + abs(q[0][1] - cy),
+                abs(q[1][0] - gx) + abs(q[1][1] - gy), q[0]))[0])
+
+
 def _pick_gates(compound, plans, geo, rect, mouths):
     """The marked gate parts, else the edge part nearest a road mouth, else
     the first edge part, else the first corner part."""
@@ -1142,7 +1244,7 @@ def place_compound(zone, compound, rect, templates, rng, furnish, mouths=None):
     if recipe is not None:
         from . import assembler
         ctx = assembler.active()
-        rdata = {"wings": wings, "extra": extra,
+        rdata = {"wings": wings, "extra": extra, "recipe": recipe,
                  "family": _court_family(ctx, recipe)}
         out.court_family = rdata["family"]
         out.programme = outdoor_programme(ctx, recipe)
@@ -1211,7 +1313,8 @@ def _place_built(zone, compound, rect, templates, furnish, out, rdata, entry,
         if materials else "stone"
     for i, c in enumerate(entry.get("corridors") or []):
         x, y, w, h = c["rect"]
-        co = CorridorOut(f"{compound.name} Spine" + (f" {i + 1}" if i else ""),
+        word = _passage_word(rdata) if compound.shape == "enclosure" else "Spine"
+        co = CorridorOut(f"{compound.name} {word}" + (f" {i + 1}" if i else ""),
                          Rect(O[0] + x, O[1] + y, w, h), c.get("wall") or out.wall_material)
         co.doors = {(O[0] + d[0], O[1] + d[1]) for d in c.get("doors") or []}
         out.corridors.append(co)
@@ -1354,7 +1457,149 @@ def _wing_or_plain(ctx, wing_design, r, doors, rng, templates):
         ctx.fallbacks.pop(wing_design.name, None)
     if bl is not None:
         bl.wing_mode = False
+        if getattr(bl, "assembled", False):
+            _clear_doorways(bl, doors, templates)
     return bl
+
+
+def _clear_doorways(bl, pins, templates):
+    """Shift the furniture an assembled fallback stands in front of the doors
+    the compound will open (``pins``, (side, offset) on the building's ring):
+    its rooms are furnished before those doors are known. A piece moves to
+    the nearest spot of its room, along the wall it stood on where it can,
+    that leaves every door and every other piece as reachable as it was. One
+    with no such spot is left out, a bed excepted: that one stays, for the
+    checks to report."""
+    ring = bl.rect
+    for side, k in pins:
+        cell = {"south": (ring.x + 1 + k, ring.y), "north": (ring.x + 1 + k, ring.y1),
+                "west": (ring.x, ring.y + 1 + k), "east": (ring.x1, ring.y + 1 + k)}[side]
+        room = _door_room(bl, cell)
+        if room is None or room.furniture is None:
+            continue
+        inner = door_inner_cell(ring, cell)
+        doors = [door_inner_cell(room.rect, d) for d in sorted(room.doors)] + [inner]
+        stair = getattr(bl, "stair_cell", None)
+        while not _move_off(room, inner, doors, stair, templates):
+            if _leave_out(bl, room, inner, templates) is None:
+                break
+        else:
+            room.furniture.reserved = set(room.furniture.reserved) | {inner}
+
+
+def _record_move(room, size, old, new):
+    """The room's own record with the piece at ``old`` standing at ``new``
+    (None: gone), so a building frozen from this layout keeps the doorway
+    clear when it is stamped. The record is the library's: a copy changes."""
+    if room.record is None:
+        return
+    ox, oy = room.rect.x + 1, room.rect.y + 1
+    at = [old[0] - ox, old[1] - oy]
+    pieces = [dict(q) for q in room.record.get("pieces") or []]
+    piece = next((q for q in pieces if list(q.get("at") or [0, 0]) == at), None)
+    if piece is None:
+        return
+    record = dict(room.record)
+    if new is None:
+        pieces.remove(piece)
+    else:
+        piece["at"] = [new[0] - ox, new[1] - oy]
+        # no door opens onto the piece where it stands now
+        w, h = room.rect.w - 2, room.rect.h - 2
+        inside = {"south": lambda k: (k, 0), "north": lambda k: (k, h - 1),
+                  "west": lambda k: (0, k), "east": lambda k: (w - 1, k)}
+        full = _footprint(tuple(piece["at"]), size)
+        record["doors"] = {side: [k for k in ks if inside[side](k) not in full]
+                           for side, ks in (record.get("doors") or {}).items()}
+    record["pieces"] = pieces
+    room.record = record
+
+
+def _leave_out(bl, room, inner, templates):
+    """Take the solid piece on ``inner`` out of the room and the building's
+    furniture lines: its name, or None for a bed."""
+    lay = room.furniture
+    name, pos = next((n, p) for (n, p) in lay.placements
+                     if templates[n].walkability <= 0
+                     and inner in _footprint(p, lay.size_of(n, p, templates)))
+    if templates[name].for_sleep:
+        return None
+    _record_move(room, None, pos, None)
+    lay.placements = [q for q in lay.placements if q != (name, pos)]
+    lay.turns.pop((name, pos), None)
+    line = next((f for f in bl.furniture
+                 if f.template == name and f.room == room.base_name), None)
+    if line is not None:
+        bl.furniture = [f for f in bl.furniture if f is not line]
+        bl.design = dataclasses.replace(
+            bl.design, furniture=[f for f in bl.design.furniture if f is not line])
+    return name
+
+
+def _move_off(room, inner, doors, stair, templates):
+    """Move the solid piece on ``inner`` elsewhere in ``room``: True when
+    the cell is clear afterwards. ``doors``: the cells inside every door."""
+    lay = room.furniture
+    floor = set(room.rect.interior().cells())
+
+    def cells(name, pos):
+        return _footprint(pos, lay.size_of(name, pos, templates))
+
+    solid = [(n, p) for (n, p) in lay.placements if templates[n].walkability <= 0]
+    piece = next(((n, p) for (n, p) in solid if inner in cells(n, p)), None)
+    if piece is None:
+        return True
+    name, pos = piece
+    others = [cells(n, p) for (n, p) in solid if (n, p) != piece]
+    taken = set().union(*others)
+    # a pallet or a rug is walked over, but nothing is put down on it
+    full = taken.union(*(cells(n, p) for (n, p) in lay.placements if (n, p) != piece))
+    keep = set(doors) | ({stair} if stair in floor else set())
+
+    def beside(piece_cells, ground):
+        return any((x + dx, y + dy) in ground for (x, y) in piece_cells
+                   for (dx, dy) in SIDE_DX_DY.values())
+
+    def walk(blocked):
+        seen, todo = {inner}, [inner]
+        while todo:
+            x, y = todo.pop()
+            for dx, dy in SIDE_DX_DY.values():
+                c = (x + dx, y + dy)
+                if c in floor and c not in blocked and c not in seen:
+                    seen.add(c)
+                    todo.append(c)
+        return seen
+
+    old = cells(name, pos)
+    before = walk(taken)
+    reached = [o for o in others if beside(o, before)]
+
+    def walls(cs):
+        return {s for s, (dx, dy) in SIDE_DX_DY.items()
+                if any((x + dx, y + dy) not in floor for (x, y) in cs)}
+
+    best = None
+    for at in sorted(floor):
+        new = {(x + at[0] - pos[0], y + at[1] - pos[1]) for (x, y) in old}
+        if not new <= floor or new & full or new & keep:
+            continue
+        ground = walk(taken | new)
+        if not keep <= ground or not beside(new, ground) \
+                or not all(beside(o, ground) for o in reached):
+            continue
+        rank = (not walls(old) & walls(new), not walls(new),
+                abs(at[0] - pos[0]) + abs(at[1] - pos[1]), at)
+        if best is None or rank < best:
+            best = rank
+    if best is None:
+        return False
+    at = best[-1]
+    _record_move(room, lay.size_of(name, pos, templates), pos, at)
+    lay.placements = [(n, at) if (n, p) == piece else (n, p) for (n, p) in lay.placements]
+    if piece in lay.turns:
+        lay.turns[(name, at)] = lay.turns.pop(piece)
+    return True
 
 
 def _ring_cell(rect, cell):
@@ -1693,6 +1938,21 @@ def _place_enclosure(zone, compound, rect, templates, rng, furnish,
             side = _final_side(part, gates)
             placed[part.building] = _place_perimeter(part, plans, geo, rect, side)
 
+    host = _shared_host(compound)
+    if host is not None:
+        sides = {p.building: _final_side(p, gates) for p in compound.parts}
+
+        def front_door(part, r):
+            probe = random.Random()
+            probe.setstate(rng.getstate())
+            at = {**placed, part.building: r}
+            return _part_layout(zone, part, r, sides, templates,
+                                (rdata or {}).get("wings") or {},
+                                (rdata or {}).get("extra") or {},
+                                _wing_door_pins(at, []), probe).entrance_door
+
+        _lean_on(host, placed, compound, front_door)
+
     # ---- inside parts and their attached parts in the courtyard
     inside = _place_rows(compound, plans, geo, out.courtyard)
     for (p, host) in _perimeter_attached(compound):
@@ -1727,9 +1987,11 @@ def _place_enclosure(zone, compound, rect, templates, rng, furnish,
         for i, (side, lo, hi) in enumerate(spans):
             if hi - lo + 1 < MIN_WALL_RUN:
                 continue   # too short to walk; the parts nearly touch already
-            name = f"{compound.name} Wall" + (f" {i + 1}" if i else "")
+            name = f"{compound.name} {_passage_word(rdata)}" + (f" {i + 1}" if i else "")
             out.corridors.append(CorridorOut(name, _span_rect(side, lo, hi, rect),
                                              out.wall_material))
+        if rdata is not None:
+            _yard_doors(out, placed)
     elif walls == "solid":
         for i, (side, lo, hi) in enumerate(spans):
             if side in ("south", "north"):

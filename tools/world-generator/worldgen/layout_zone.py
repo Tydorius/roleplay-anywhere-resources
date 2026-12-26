@@ -1361,7 +1361,8 @@ def _place_buildings(zone, rect, out, rng, templates, mouths=()):
             out.buildings.append(b)
         targets = []
         by_name = {b.layout.design.name: b for b in comp.parts}
-        if comp.compound.shape == "enclosure":
+        if comp.compound.shape == "enclosure" and not (comp.programme and comp.paths):
+            # (a recipe's routes already reach every wing, the ones inside too)
             for part in comp.compound.parts:
                 b = by_name.get(part.building)
                 if part.slot_kind != "inside" or b is None:
@@ -1369,8 +1370,6 @@ def _place_buildings(zone, rect, out, rng, templates, mouths=()):
                 dx, dy = SIDE_DX_DY[b.layout.entrance_side]
                 targets.append((b.layout.entrance_door[0] + dx,
                                 b.layout.entrance_door[1] + dy))
-            # a recipe enclosure's routes between its wing entrances are
-            # already drawn (_fill_courtyard); the inside parts' join them
             comp.paths = list(comp.paths) + \
                 layout_compound.courtyard_paths(comp, targets)
         for pr in comp.paths:

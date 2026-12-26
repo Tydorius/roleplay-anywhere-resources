@@ -710,13 +710,22 @@ wings are references: each names a wing recipe and the side of the shape it stan
   | `row` | two or more wings sharing one side (the front) |
   | `l` | two wings on perpendicular sides |
   | `u` | three wings on three sides |
-  | `courtyard` | three or four wings on distinct sides, and an outdoor room |
+  | `courtyard` | wings on three or four sides, and an outdoor room |
   | `spine` | two or more wings flanking one axis (north/south or east/west) |
 
 - **`wings`**: `wing` is a wing recipe id, and the wing's `bands` must cover the building's;
   `side` defaults to `south`. The same wing recipe may stand twice (a spine's matching
   flanks). `main` optionally names the wing room that is the building's main room (the
   taproom of an inn); it must be a room of that wing.
+  A wing of an `l`, `u` or `courtyard` may carry a **`slot`** for a place other than the middle
+  of its side: `corner:<nw|ne|sw|se>` (a tower), `edge:<side>:<start|center|end>` (two wings on
+  one side) or `inside:<center|north|south|east|west>` (a keep in the yard). Only wings without
+  a slot, or with an `edge` one, count towards the shape's sides.
+- **`walls`** (optional): what joins the wings. `none` leaves them standing apart. `shared`, for
+  an `l` or `u` with one wing on its north or south side, stands the others wall to wall against
+  its ends, so the building is one house. `walkable`, for a `courtyard`, closes the ring with
+  roofed passages, each with a door onto the yard; **`passage`** is what they are called.
+- **`yard`** (optional): `small`, `medium` or `large` clear ground inside, else what the plan asked for.
 - **`outdoor`**: unwalled rooms — courtyards, gardens, yards — placed in the space the shape
   leaves: `between: "all"` fills the whole enclosed middle, `"wings"` the inner corner the
   named wings enclose. `purpose` is `courtyard`, `garden` or `yard` (a short list held in the

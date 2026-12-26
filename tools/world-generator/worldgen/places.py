@@ -63,6 +63,8 @@ WING_LABELS = {
     "brew.house": "Brewhouse range", "merchant.shop": "Shop range",
     "merchant.living": "Living range", "manor.hall": "Great range",
     "manor.family": "Family wing", "manor.service": "Service wing",
+    "castle.gatehouse": "Gatehouse", "castle.lodgings": "Servants' lodgings",
+    "castle.tower": "Tower", "castle.storetower": "Store tower",
     "castle.hall": "Great range", "castle.keep": "Keep",
     "castle.kitchens": "Kitchen range", "castle.barracks": "Barracks range",
     "farm.house": "Farmhouse", "farm.longhouse": "Longhouse",
@@ -494,6 +496,11 @@ def build_recipe(pack, recipe, band, wealth, seed, zip_path):
     if region is None:
         return [f"{pid}: the layout has no compound"]
     labels = dict(WING_LABELS)
+    # a wing used more than once is numbered in the build ("castle.tower 2")
+    for e in recipe["wings"]:
+        for n in range(2, len(recipe["wings"]) + 1):
+            if e["wing"] in labels:
+                labels[f"{e['wing']} {n}"] = labels[e["wing"]]
     labels[recipe["id"] + " gate"] = WING_LABELS.get(recipe["entrance"]["wing"], "Main range")
     try:
         place, used = crop(scenario, _rect(region), labels, RECIPE_WALLS.get(recipe["id"]))

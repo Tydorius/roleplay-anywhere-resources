@@ -478,7 +478,11 @@ class TestRealEntries(unittest.TestCase):
         self.assertEqual(checked(real("agri.station.scifi.modest.village.1")), ([], []))
 
     def test_the_castle_courtyard_checks_clean(self):
-        self.assertEqual(checked(real("castle.courtyard.medieval.modest.village.1")), ([], []))
+        errors, warnings = checked(real("castle.courtyard.medieval.modest.village.1"))
+        self.assertEqual(errors, [])
+        # walls, towers and all it is 65 cells across, and says so
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("footprint side 65", warnings[0])
 
     def test_the_clinic_spine_checks_clean(self):
         self.assertEqual(checked(real("clinic.spine.modern.modest.village.1")), ([], []))
@@ -496,12 +500,18 @@ class TestRealEntries(unittest.TestCase):
         self.assertEqual(agri, [{"rect": [14, 14, 40, 3], "wall": "timber",
                                  "doors": []}])
 
-    def test_the_other_five_carry_no_corridor(self):
+    def test_a_courtyard_carries_its_passages_and_a_joined_house_none(self):
         for name in REAL_NAMES:
             if name.startswith(("clinic.spine", "agri.station")):
                 continue
             with self.subTest(entry=name):
-                self.assertEqual(real(name)["corridors"], [])
+                corridors = real(name)["corridors"]
+                if name.startswith(("castle.", "inn.")):
+                    self.assertTrue(corridors)
+                    self.assertTrue(all(c["doors"] for c in corridors),
+                                    "a passage with no way onto the yard")
+                else:
+                    self.assertEqual(corridors, [])
 
     def test_every_real_entry_names_its_settlement(self):
         """the freeze builds in a village, and each entry says so — in its
@@ -1339,7 +1349,7 @@ class TestWrongShapes(unittest.TestCase):
                     except Exception as exc:
                         self.fail(f"{where} = {bad!r} raised "
                                   f"{type(exc).__name__}: {exc}")
-        self.assertEqual(n, 750, "375 strings, each replaced twice")
+        self.assertEqual(n, 782, "391 strings, each replaced twice")
 
     def test_a_use_that_is_not_a_string(self):
         for bad in ([], {}):
@@ -1464,8 +1474,8 @@ class TestWrongShapes(unittest.TestCase):
                                   f"{type(exc).__name__}: {exc}")
         # bl-04: the re-frozen inn carries one more door offset (its Loft's);
         # report 015: the modest inn's extra guest chamber and its fillers;
-        # cellar-stairs: the basement's part
-        self.assertEqual(n, 11688, "1,948 nodes, each replaced six times")
+        # cellar-stairs: the basement's part; joined buildings: its passages
+        self.assertEqual(n, 12552, "2,092 nodes, each replaced six times")
 
     def test_a_list_that_is_no_list(self):
         """before checker-03, a number or a boolean in one of these places

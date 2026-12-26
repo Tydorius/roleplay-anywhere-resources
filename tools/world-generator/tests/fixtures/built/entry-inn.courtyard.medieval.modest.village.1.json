@@ -63,7 +63,7 @@
                     ],
                     "at": [
                       0,
-                      0
+                      1
                     ],
                     "group": "light.small.single.common_room",
                     "optional": false
@@ -258,7 +258,7 @@
                     11
                   ],
                   "west": [
-                    1,
+                    0,
                     2
                   ],
                   "east": [
@@ -555,8 +555,28 @@
               "b": null,
               "cells": [
                 [
+                  17,
+                  1
+                ]
+              ]
+            },
+            {
+              "a": "Taproom",
+              "b": null,
+              "cells": [
+                [
                   24,
                   6
+                ]
+              ]
+            },
+            {
+              "a": "Pantry",
+              "b": null,
+              "cells": [
+                [
+                  43,
+                  1
                 ]
               ]
             }
@@ -778,7 +798,7 @@
                       1
                     ],
                     "at": [
-                      6,
+                      5,
                       0
                     ],
                     "group": "storage.bulk.single.storage",
@@ -808,8 +828,7 @@
                   ],
                   "south": [
                     0,
-                    3,
-                    5
+                    3
                   ],
                   "west": [
                     0,
@@ -821,7 +840,8 @@
                     0,
                     1,
                     3,
-                    5
+                    5,
+                    6
                   ]
                 },
                 "sleeps": {
@@ -869,6 +889,26 @@
                 [
                   48,
                   22
+                ]
+              ]
+            },
+            {
+              "a": "Stable",
+              "b": null,
+              "cells": [
+                [
+                  55,
+                  25
+                ]
+              ]
+            },
+            {
+              "a": "Tack room",
+              "b": null,
+              "cells": [
+                [
+                  55,
+                  11
                 ]
               ]
             }
@@ -1490,6 +1530,26 @@
                   19
                 ]
               ]
+            },
+            {
+              "a": "Keepers' chamber",
+              "b": null,
+              "cells": [
+                [
+                  1,
+                  25
+                ]
+              ]
+            },
+            {
+              "a": "Store",
+              "b": null,
+              "cells": [
+                [
+                  1,
+                  11
+                ]
+              ]
             }
           ],
           "stairs": {
@@ -2002,7 +2062,7 @@
                       1
                     ],
                     "at": [
-                      6,
+                      5,
                       3
                     ],
                     "group": "storage.small.single.storage2",
@@ -2055,7 +2115,8 @@
                 "doors": {
                   "east": [
                     1,
-                    2
+                    2,
+                    3
                   ],
                   "south": [
                     0,
@@ -2071,8 +2132,7 @@
                   "north": [
                     0,
                     1,
-                    3,
-                    5
+                    3
                   ]
                 },
                 "sleeps": {
@@ -2122,6 +2182,26 @@
                   30
                 ]
               ]
+            },
+            {
+              "a": "Store room",
+              "b": null,
+              "cells": [
+                [
+                  26,
+                  43
+                ]
+              ]
+            },
+            {
+              "a": "Store room",
+              "b": null,
+              "cells": [
+                [
+                  34,
+                  43
+                ]
+              ]
             }
           ],
           "stairs": {}
@@ -2129,7 +2209,128 @@
       ]
     }
   ],
-  "corridors": [],
+  "corridors": [
+    {
+      "rect": [
+        0,
+        0,
+        17,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          8,
+          2
+        ]
+      ]
+    },
+    {
+      "rect": [
+        44,
+        0,
+        13,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          50,
+          2
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        3,
+        3,
+        8
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        26,
+        3,
+        16
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    {
+      "rect": [
+        0,
+        42,
+        26,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          13,
+          42
+        ]
+      ]
+    },
+    {
+      "rect": [
+        35,
+        42,
+        22,
+        3
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          45,
+          42
+        ]
+      ]
+    },
+    {
+      "rect": [
+        54,
+        3,
+        3,
+        8
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          54,
+          7
+        ]
+      ]
+    },
+    {
+      "rect": [
+        54,
+        26,
+        3,
+        16
+      ],
+      "wall": "timber",
+      "doors": [
+        [
+          54,
+          33
+        ]
+      ]
+    }
+  ],
   "outdoor": [
     {
       "name": "Inn yard",
