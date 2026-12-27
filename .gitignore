@@ -25,3 +25,5 @@ tools/world-generator/library/groups/.backup/
 *.bak
 *.bak-*
 *.bak[0-9]-*
+# ...except the gallery tests' own snapshots
+!/mods/better-images/tests/fixtures/**
