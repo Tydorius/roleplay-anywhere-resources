@@ -11,7 +11,7 @@ building's own parts.
 One class per recipe, every band and wealth tier at seed 1 in a village
 (the freeze gate's configurations), so the runner can spread them out.
 Since 2026-12-19 the agri station enters through station.entry's airlock
-(Michael's call), so both stations are held to the airlock rule."""
+so both stations are held to the airlock rule."""
 import unittest
 
 from worldgen import checks, freeze

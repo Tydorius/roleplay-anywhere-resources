@@ -1,7 +1,6 @@
 # Writing room library files
 
-The rules every library file follows. The design and the reasons are in
-[`../ROOM_LIBRARY_DESIGN.md`](../ROOM_LIBRARY_DESIGN.md). The fixed vocabulary (bands, wealth
+The rules every library file follows. The fixed vocabulary (bands, wealth
 tiers, conditions, material classes, size bands, categories, roles, layout families, purposes and
 anchors) is in [`library.json`](library.json). Use only names from it. If something you need is
 missing, use the nearest name and list the gap in your report: never invent one.
@@ -15,8 +14,8 @@ All files are UTF-8 JSON, two-space indented, with no comments. A key starting w
   at the top (north): a single bed is `[1, 2]`, a double `[2, 2]`, a wardrobe `[2, 1]`.
 - **Bands** are `medieval`, `industrial`, `modern`, `scifi`. **Wealth** tiers are `poor`,
   `modest`, `wealthy`, `elite`. **Conditions** are `ruined`, `worn`, `kept`, `pristine`.
-- **Write your own words.** Names, categories and sizes are facts and may come from the seed
-  drafts in `../library-seed/`. Descriptions are always new text.
+- **Write your own words.** Names, categories and sizes are facts and may come from the
+  sources in `../library-seed/sources.json`. Descriptions are always new text.
 - Keep every entry useful in play: the game's GM reads descriptions, and the game draws each
   object's sprite from its `physical` text.
 

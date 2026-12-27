@@ -184,7 +184,7 @@ def _wing_own_cap(ctx, zone, wing, cap):
     whose purpose is stables, is capped as the barn it stands as where it
     stands, when that rises higher than the compound's own cap — a village
     farmstead's barn keeps its loft even while the farmhouse stays at one
-    (Michael, 2026-11-19: a barn with its loft is one of the anchors). Every
+    (2026-11-19: a barn with its loft is one of the anchors). Every
     other wing keeps the compound's cap."""
     barn_wing = str(wing.get("purpose") or "") == "stables" or any(
         isinstance(r, dict) and r.get("purpose") == "hayloft"

@@ -15,7 +15,8 @@ The engine can do much more than that. This folder covers:
 version 0.16's config files and code and tested against a live server. They were re-checked on
 1.0, and these parts are unchanged: the voice matcher, the text filter, `tts/custom-tts-config.json`
 and `voiceProfile`. `voices-delivery-cues` is the game's stock `overseer/scene_dsl.txt` plus its
-one paragraph, rebuilt on **1.6's** file (build 27296014) on 2026-12-12. 1.5 added `range` to
+one paragraph, rebuilt on **1.6's** file (build 27296014) on 2026-12-12; 1.8 ships
+the same file. 1.5 added `range` to
 `USE_ITEM`, a follow rule to `MOVE_TO`, and new wording for `range`; 1.6 spells out the `TAKE|STEAL`
 and `GIVE/TAKE/STEAL/PUT` verb lists where 1.5 had placeholders. The voice rules were tested in
 the live 1.0 game and not re-tested since. The 0.18 version is on the `0.18` branch.

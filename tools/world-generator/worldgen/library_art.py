@@ -1,4 +1,4 @@
-"""Shipped sprites for room-library objects (ROOM_LIBRARY_DESIGN.md, "Art").
+"""Shipped sprites for room-library objects.
 
 Sprites live in ``library/sprites/<band>/<object id>.webp`` with an
 ``index.json`` per band: for each object, the materials and physical text the

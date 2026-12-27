@@ -1,7 +1,6 @@
-"""Brief 012 feasibility: hand-written builder specs that prove the four
+"""Compound feasibility: hand-written builder specs that prove the four
 arrangements the compound layout relies on, run through the vendored builder
-and validator in-process. The findings and the choices they pick are written
-up in reports/012-feasibility.md.
+and validator in-process.
 
 1. Doors between parts: two walled regions that touch with one wall line
    each (edges one cell apart) auto-connect in the builder when they share a

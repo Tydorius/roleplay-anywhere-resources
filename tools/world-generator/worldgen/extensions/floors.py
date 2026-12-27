@@ -39,7 +39,7 @@ already has, the hatch this band shows above it sits on the same cell (the
 stair is the walkable thing, the hatch what you see — both walkable, so
 they share it cleanly), and the up-stair sits under it on the plane. A
 cellar whose only entry is outside may run past the footprint into the yard
-it serves — Michael's rule — while a cellar with an inside stair keeps the
+it serves, while a cellar with an inside stair keeps the
 footprint cap.
 """
 from ..layout_building import layout_rooms

@@ -66,7 +66,7 @@ TALL_KINDS = ("castle", "keep", "watchtower", "tower", "fortress", "citadel",
 # settlement reads "outside". Kind phrases override the default by
 # whole-word match (model.kind_phrases_hit), the first hit winning. The
 # table only lowers: a building at or below its cap keeps the storeys the
-# model gave it (Michael, 2026-11-19: no three storeys on a cottage; a
+# model gave it (2026-11-19: no three storeys on a cottage; a
 # village's anchors — the inn, the barn with its loft — may rise to two).
 STOREY_CAPS = {
     "medieval": {

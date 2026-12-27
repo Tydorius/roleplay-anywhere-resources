@@ -9,8 +9,7 @@ the pipeline never touches anything outside this repository.
   renamed sprites. Copy the editor's file here after changing it; `tests/test_vendor_checks.py` fails
   while the two differ. `build_scenario.py` doesn't emit any 1.0 feature yet.
 
-- Source: the `_tools/` folder of the Roleplay Anywhere Scenarios workspace
-  on Michael's machine (files `build_scenario.py`, `validate_scenario.py`,
+- Source: the maintainer's own scenario tools (files `build_scenario.py`, `validate_scenario.py`,
   `render_map.py`).
 - Vendored: 2026-11-01, brief 010.
 - `build_scenario.py` includes the local change that carries a region's

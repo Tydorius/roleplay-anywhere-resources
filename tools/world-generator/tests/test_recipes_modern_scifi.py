@@ -1,5 +1,5 @@
 """Report 015's programme gaps for the modern and sci-fi recipes, with the
-defaults Michael approved on 2026-12-19:
+defaults approved on 2026-12-19:
 
 - the ranch keeps one machine-shed wing and gains a livestock barn wing
   (stalls, a feed store, a calving pen); stalls stand in livestock barns
