@@ -388,8 +388,11 @@ def wing_layout(ctx, design, ewing, origin, side, entrance=None, by_id=None,
         sasm = _Assembly(sdesign, side)
         sasm.rooms = placed
         sasm.pairs = spairs
-        sasm.layouts, sasm.lines = _furnish_assembly(ctx, sdesign, sasm, tier, cond)
         sst = st.get("stairs") or {}
+        sasm.layouts, sasm.lines = _furnish_assembly(
+            ctx, sdesign, sasm, tier, cond,
+            keep=[(c[0] - off[0], c[1] - off[1]) for c in sst.values()
+                  if isinstance(c, (list, tuple)) and len(c) == 2])
         down = tuple(c - o for c, o in zip(sst["down"], off)) if sst.get("down") else None
         up = tuple(c - o for c, o in zip(sst["up"], off)) if sst.get("up") else None
         for cell in (down, up):
@@ -505,7 +508,10 @@ def cellar(ctx, design, basement, origin, by_id=None, names=None):
         asm.rooms = [_copy(p) for p in placed]
         asm.pairs = [list(p) for p in pairs]
         asm.entrance = _side_cell(Rect(0, 0, fw, fh), design.entrance_side)
-        asm.layouts, asm.lines = _furnish_assembly(ctx, cd, asm, tier, cond)
+        asm.layouts, asm.lines = _furnish_assembly(
+            ctx, cd, asm, tier, cond,
+            keep=[st[k] for k in ("cellar", "hatch_cellar") if st.get(k)]
+            + ([basement["bulkhead"]["cellar"]] if basement.get("bulkhead") else []))
         from . import assembler
         assembler._inject_templates(templates)
         ensure_templates(ctx, {f.template for f in asm.lines}, templates)

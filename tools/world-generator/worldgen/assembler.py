@@ -125,6 +125,7 @@ class _Placed:
         self.rect = rect            # Rect of the floor plus its wall ring
         self.synthetic = synthetic  # a passage or filler, not a design room
         self.doors = set()          # ring cells opened as doors (absolute)
+        self.moved = set()          # cells of the seats moved to a hearth (absolute)
 
 
 class _Storey:
@@ -2081,7 +2082,7 @@ def _stair_candidates(p):
         w, h = piece.get("size") or [1, 1]
         cells -= {(p.rect.x + 1 + px + dx, p.rect.y + 1 + py + dy)
                   for dx in range(int(w)) for dy in range(int(h))}
-    return cells - reserved
+    return cells - reserved - p.moved
 
 
 def _nearest(cells, centre):
@@ -2699,7 +2700,8 @@ def _one_room_storey(ctx, design, spec, rect, anchor, tier, cond, storey):
                            for pair in sasm.pairs]
     sdesign.entrance_room = room.name
 
-    sasm.layouts, sasm.lines = _furnish_assembly(ctx, sdesign, sasm, tier, cond)
+    sasm.layouts, sasm.lines = _furnish_assembly(ctx, sdesign, sasm, tier, cond,
+                                                 keep=[anchor])
 
     # ---- the stairs: from below at the anchor, still clear of the furniture
     # the closers may have moved or swapped; to the storey above about three
@@ -2941,7 +2943,8 @@ def _lay_split(ctx, design, rooms, rect, anchor, tier, cond, storey,
                            for pair in sasm.pairs]
     sdesign.entrance_room = corr.name
 
-    sasm.layouts, sasm.lines = _furnish_assembly(ctx, sdesign, sasm, tier, cond)
+    sasm.layouts, sasm.lines = _furnish_assembly(ctx, sdesign, sasm, tier, cond,
+                                                 keep=[anchor])
 
     # ---- the stairs: from below at the anchor itself whenever the band's
     # floor holds it (the stair template is walkable, so a walkway over the
@@ -3146,20 +3149,30 @@ def _pick_for(ctx, purpose, piece, tier, rng, ids=None):
     return None, 0, tier, f"no {role} object of size {size} for {ctx.band} {tier}"
 
 
-def _pick_exact(ctx, purpose, piece, tier, cond, rng):
+def _pick_exact(ctx, purpose, piece, tier, cond, rng, sides=()):
     """(template dict, rot, reason): the registered template of the object
-    ``_pick_for`` chose, registered at the tier it was found at."""
+    ``_pick_for`` chose, registered at the tier it was found at. ``rot`` is
+    the world's quarter turns: the object's back to the first of ``sides``
+    (the room's own side names, ``facing.sides``) its footprint allows."""
+    from . import facing
     obj, rot, found, reason = _pick_for(ctx, purpose, piece, tier, rng)
     if obj is None:
         return None, 0, reason
+    rot = facing.rot_for(obj, rot, sides)
     return ctx.registry.get(obj, ctx.band, found, cond), rot, None
 
 
-def _furnish_assembly(ctx, design, asm, tier, cond):
+def _furnish_assembly(ctx, design, asm, tier, cond, keep=()):
     """Every room's placed furniture: pieces at their fixed cells with their
-    facings, one furniture line per placed piece. A required piece no object
+    facings (``facing.sides``), the seats of a hearth moved in front of it
+    (``facing.fireside``, off the cells of ``keep``: stairs), one furniture
+    line per placed piece. A required piece no object
     fills falls the whole building back; an optional one is left out."""
-    from .layout_room import reserve_walkways
+    from . import facing
+    from .layout_room import door_inner_cell, reserve_walkways
+    keep = {tuple(c) for c in keep if c}
+    if asm.stair_cell is not None:
+        keep.add(tuple(asm.stair_cell))
     layouts, lines = {}, []
     for p in asm.rooms:
         use = next((r.use for r in design.rooms if r.name == p.name), None)
@@ -3172,10 +3185,16 @@ def _furnish_assembly(ctx, design, asm, tier, cond):
         # purpose opts in to its own bindings
         pick_purpose = _bind_purpose(ctx, p.room.get("family"), use) or use
         layout = RoomLayout()
-        for piece in p.room.get("pieces") or []:
+        inside = keep | {door_inner_cell(p.rect, d) for d in p.doors}
+        room = facing.fireside(p.room, [(x - p.rect.x - 1, y - p.rect.y - 1)
+                                        for (x, y) in inside])
+        p.moved = {(p.rect.x + 1 + q["at"][0], p.rect.y + 1 + q["at"][1])
+                   for q in room.get("pieces") or [] if q.get("turned")}
+        for piece, sides in zip(room.get("pieces") or [], facing.sides(room)):
             rng = random.Random(f"{ctx.world_seed}|assembler|{design.name}|"
                                 f"{p.name}|{piece.get('role')}")
-            tmpl, rot, reason = _pick_exact(ctx, pick_purpose, piece, tier, cond, rng)
+            tmpl, rot, reason = _pick_exact(ctx, pick_purpose, piece, tier, cond, rng,
+                                             sides)
             if tmpl is None:
                 if piece.get("optional"):
                     continue

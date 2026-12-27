@@ -1256,7 +1256,7 @@ def _build_world(plan, plan_data, seed, exts, weight_scale=None):
                         (x, y) for x in range(strip.pos[0], strip.pos[0] + strip.size[0])
                         for y in range(strip.pos[1], strip.pos[1] + strip.size[1])}
                 court_rects = []
-                from . import assembler, layout_compound, library_rooms
+                from . import assembler, facing, layout_compound, library_rooms
                 ctx = assembler.active()
                 for ci, court in enumerate(getattr(comp, "courts", None) or []
                                            if ctx is not None else []):
@@ -1289,13 +1289,14 @@ def _build_world(plan, plan_data, seed, exts, weight_scale=None):
                     tier = court.get("tier")
                     if tier not in ctx.lib.tiers:
                         tier = (room.get("wealth") or ["modest"])[-1]
+                    turns = facing.sides(room)
                     for i, piece in enumerate(room.get("pieces") or []):
                         rng = random.Random(
                             f"{ctx.world_seed}|courtyard|{comp.name}|"
                             + (f"{ci}|" if ci else "")
                             + f"{i}|{piece.get('role')}")
                         tmpl, rot, _reason = assembler._pick_exact(
-                            ctx, purpose, piece, tier, "kept", rng)
+                            ctx, purpose, piece, tier, "kept", rng, turns[i])
                         if tmpl is None:
                             continue    # a gap in the objects: the court
                                         # keeps its ground without this piece

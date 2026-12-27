@@ -1599,7 +1599,29 @@ def _move_off(room, inner, doors, stair, templates):
     lay.placements = [(n, at) if (n, p) == piece else (n, p) for (n, p) in lay.placements]
     if piece in lay.turns:
         lay.turns[(name, at)] = lay.turns.pop(piece)
+    _turn_to_wall(lay, name, at, room.rect.interior(), templates)
     return True
+
+
+def _turn_to_wall(lay, name, at, inner, templates):
+    """Turn a piece that was moved to another wall to back that one, on the
+    same cells."""
+    from .layout_room import TURN_SIDES, back_of, turned
+    if back_of(templates[name]) is None:
+        return
+    size = templates[name].size
+    now = lay.rot(name, at)
+    w, h = turned(size, now)
+    on = {"north": at[1] + h - 1 == inner.y1, "south": at[1] == inner.y,
+          "east": at[0] + w - 1 == inner.x1, "west": at[0] == inner.x}
+    if on[TURN_SIDES[now]]:
+        return
+    for rot, side in enumerate(TURN_SIDES):
+        if on[side] and turned(size, rot) == (w, h):
+            lay.turns.pop((name, at), None)
+            if rot:
+                lay.turns[(name, at)] = rot
+            return
 
 
 def _ring_cell(rect, cell):

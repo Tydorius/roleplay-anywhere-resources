@@ -52,13 +52,13 @@ if str(WORLDGEN_DIR) not in sys.path:
 LIBRARY_DIR = WORLDGEN_DIR / "library"
 
 try:
-    from worldgen import fixed_rooms, library as lib_mod, library_art, \
+    from worldgen import facing, fixed_rooms, library as lib_mod, library_art, \
         room_composer, room_groups
     from worldgen.library_rooms import purpose_for_family
     from worldgen.room_palette import DEFAULT_ROLE, ROLES, css as role_css
     MODULES = True
 except Exception as _e:                                    # pragma: no cover
-    fixed_rooms = lib_mod = library_art = room_composer = room_groups = None
+    facing = fixed_rooms = lib_mod = library_art = room_composer = room_groups = None
     purpose_for_family = role_css = None
     ROLES, DEFAULT_ROLE = (), (158, 158, 158)
     IMPORT_ERROR = str(_e)
@@ -301,7 +301,8 @@ def look(room_id, band, turn=0, mirror=0):
     purpose = purpose_for_family(lib, r.get("family"))
     tier = _highest_tier(lib, r.get("wealth"))
     out = []
-    for p in r.get("pieces") or []:
+    sides = facing.sides(r)
+    for i, p in enumerate(r.get("pieces") or []):
         if purpose is None or not isinstance(p, dict):
             out.append(None)
             continue
@@ -313,7 +314,7 @@ def look(room_id, band, turn=0, mirror=0):
             if not os.path.exists(library_art.sprite_path(band, oid,
                                                           root=_sprites_dir())):
                 continue
-            out.append({"object": oid, "rot": _sprite_rot(p, o),
+            out.append({"object": oid, "rot": _sprite_rot(p, o, sides[i]),
                         "size": list(o.get("size") or [1, 1])})
             break
         else:
@@ -331,15 +332,26 @@ def _highest_tier(lib, wealth):
     return tiers[-1] if tiers else "modest"
 
 
-def _sprite_rot(piece, obj):
-    """The quarter turns that put the object's back on the piece's wall
-    side: layout_room.py's TURN_SIDES (rot r puts the back on TURN_SIDES[r]),
-    as its wall hints use it (r = TURN_SIDES.index(side))."""
-    sides = fixed_rooms.SIDES
-    back, oback = piece.get("back"), obj.get("back")
-    if back not in sides or oback not in sides:
-        return 0
-    return (sides.index(back) - sides.index(oback)) % 4
+def _sprite_rot(piece, obj, sides):
+    """The quarter turns that point the object's back at the first of
+    ``sides`` (``facing.sides``: its wall, or away from the table it stands
+    at) while it still covers the piece's cells. The plan is drawn with the
+    room's own north at the top, so nothing is swapped here the way it is
+    when a room is placed in a world."""
+    order = fixed_rooms.SIDES
+    size, oback = list(obj.get("size") or [1, 1]), obj.get("back")
+    want = list(piece.get("size") or [1, 1])
+
+    def fits(rot):
+        return (size[::-1] if rot % 2 else size) == want
+    if oback in order:
+        turns = [(order.index(s) - order.index(oback)) % 4 for s in sides]
+        for rot in turns:
+            if fits(rot):
+                return rot
+        if turns and not fits(0) and not fits(1):
+            return turns[0]
+    return 0 if fits(0) or not fits(1) else 1
 
 
 # ---------------------------------------------------------------- groups

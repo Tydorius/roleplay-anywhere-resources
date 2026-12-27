@@ -475,6 +475,13 @@ style the composer found a clear layout for.
   of cells (from the role's `roleAccess` rule, or the group's hand `access` list) inside
   the room, free of furniture and reached from a door. Lights, decor and optional pieces
   carry no constraints.
+- **Facing:** `back` only says which wall a piece stands against. The rest is worked out when
+  the room is furnished (`worldgen/facing.py`), so a chair at a table needs none: a seat turns
+  its back away from the table, desk or fire in its group, a desk turns its front to its seat,
+  and any other piece on a wall backs it. Single seats beside a hearth are moved in front of
+  it, with a clear cell between, where that leaves the room's floor connected. A room's north
+  is its first row; when it is placed in a world that row is the south one, and the turn
+  accounts for it.
 - **Doors:** per side, the cell offsets along that wall that can take one — free edge
   cells only, on at least two sides, every door opening into one connected free area.
 - **Stretch:** `x` columns and `y` rows where an empty line can be inserted to grow the
