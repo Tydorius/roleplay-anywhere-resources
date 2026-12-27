@@ -33,9 +33,9 @@ def build(recipe, band, wealth, seed=1, spy_picks=False):
     trace, picks = [], []
     real = assembler._pick_exact
 
-    def pick(ctx, purpose, piece, tier, cond, rng):
+    def pick(ctx, purpose, piece, tier, cond, rng, sides=()):
         picks.append((id(piece), purpose, tier))
-        return real(ctx, purpose, piece, tier, cond, rng)
+        return real(ctx, purpose, piece, tier, cond, rng, sides)
     tmp = tempfile.mkdtemp(prefix="worldgen-outdoor-")
     try:
         if spy_picks:

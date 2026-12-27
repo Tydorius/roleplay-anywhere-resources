@@ -50,8 +50,7 @@ play with it installed, and without it they are ordinary doors that look faint. 
 without the extension hides no door and carries no mod data for them.
 
 > **Still in progress:** layout improvements are under way. Maps can come out long and wide,
-> with empty ground in places and squeezed furniture. Most chairs face south instead of their
-> table, and seats stand beside a fireplace rather than facing it. A world's `plan.json` holds everything
+> with empty ground in places and squeezed furniture. A world's `plan.json` holds everything
 > the model wrote, so `layout --plan` (or **Re-roll layout…** in the editor) builds it again
 > under a new seed, or after a fix, with no model calls.
 
