@@ -53,7 +53,7 @@ test('gameVersion reads 1.0\'s build flags and 0.18\'s constant before the log l
 
 test('portals, floors and performance are retired; the rest stay bundled', () => {
   const avail = bundledMods();
-  assert.deepEqual(avail, ['library-art', 'lights', 'lorebooks', 'memory-add', 'place-packs', 'region-groups', 'secret-passages', 'smooth-edges', 'wall-aware-perception']);
+  assert.deepEqual(avail, ['image-models', 'library-art', 'lights', 'lorebooks', 'memory-add', 'place-packs', 'region-groups', 'secret-passages', 'smooth-edges', 'wall-aware-perception']);
 });
 
 test('add with no names (or "all") takes every bundled mod but the samples', () => {
@@ -82,7 +82,8 @@ test('the 0.18-only patches are gone', () => {
     'region-destination', 'region-same-room', 'sim-tick', 'perception', 'line-of-sight', 'sight-blockers',
     'gm-prompt', 'liquid-canvas', 'ground-fade', 'wall-regions', 'entity-hidden', 'pointer-hits', 'door-list',
     'door-pass-nav', 'door-pass-swing', 'gm-doorways', 'place-size', 'place-layout', 'place-ground', 'media-store',
-    'art-lookup', 'art-world', 'art-landed', 'art-job', 'world-map', 'world-parse', 'world-details', 'area-prompt']);
+    'art-lookup', 'art-world', 'art-landed', 'art-job', 'world-map', 'world-parse', 'world-details', 'area-prompt',
+    'image-packs', 'image-prompt', 'image-queue', 'image-workflow', 'image-models', 'image-menu']);
 });
 
 // Shapes copied from the 1.0 bundle (index-BrLojUrw.js), cut down to what each anchor needs.
@@ -372,7 +373,7 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
       { env, encoding: 'utf8' });
 
     const out = run('install');
-    assert.match(out, /code-mod loader 2\.8\.0/);
+    assert.match(out, /code-mod loader 2\.9\.0/);
     assert.match(out, /Anywhere RPG 1\.5\)/);
     assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.8, not 1\.5/);
     assert.match(out, /stale backup.*index-Bl4RUoVm/);

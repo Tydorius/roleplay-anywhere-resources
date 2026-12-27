@@ -1,4 +1,4 @@
-# Code-mod loader 2.8.0
+# Code-mod loader 2.9.0
 
 Adds JavaScript mods to Anywhere RPG, beyond what config packs can do: for example new GM API
 calls, or changes to the prompts the game builds. It works like BepInEx does for Unity games,
@@ -15,6 +15,7 @@ once; otherwise it stops and changes nothing. **Playing 0.18?** Use loader 1.0.0
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.9.0 | 2026-12-26 | Several ComfyUI image packs at once: `onImages` lets a mod fill the model menus and pick the workflow and prompt for each picture, on six new patches (39 in all, each checked to match once on 1.8, 1.6, 1.5, 1.1 and 1.0). New example mod `image-models`. |
 | 2.8.0 | 2026-12-26 | Library art and starting worlds: `onArt` lets a mod give the game a picture before it draws one, `onWorld` lets one plan and finish an AI-Generate World map, and `onAreaPrompt` adds to the request for the land beyond the map, on eight new patches (33 in all, each checked to match once on 1.8, 1.6, 1.5, 1.1 and 1.0). New example mod `library-art`; `place-packs` now builds starting worlds too. |
 | 2.7.0 | 2026-12-26 | Places of an open world: `onPlaceSize` and `onPlace` let a mod size and lay out the places the game draws up as you explore, on four new patches (25 in all, each verified on 1.8, 1.6, 1.5, 1.1 and 1.0). A mod may ship a `data` folder, read with `dataFiles` and `loadData`. New bundled mod: `place-packs`, ready-made buildings for open worlds. Fixed: while the game checked a new place, `lastWorld` pointed at a throwaway world instead of the one being played. |
 | 2.6.0 | 2026-12-26 | For Anywhere RPG 1.8. 1.8 moved the GM prompt's same-room test into a function of its own (`region-same-room` missed) and gives a wide doorway one wide door, so its sight builder adds every edge of a door (`sight-blockers` missed): both anchors now match the old and the new shape. No mod needed a change. All 21 anchors verified on 1.8, 1.6, 1.5, 1.1 and 1.0. 1.8 also checks its own files: with the loader installed, the game's feedback form says that a mod changes its code. That is true, so the loader leaves the check alone. Not play-tested on 1.8 at release. |
@@ -159,6 +160,9 @@ Softer findings are printed as `warning:` lines and install goes ahead:
   `scenario.json`. See [its README](examples/lorebooks/README.md) for the format.
   **Works on 1.0.**
 
+- `examples/image-models` makes ComfyUI image packs add up: with several enabled, the model menus list
+  what all of them can draw with, and the model picked brings its own pack's workflow and prompt. See
+  [its README](examples/image-models/README.md).
 - `examples/library-art` uses this repository's 1,385 reviewed pictures for objects and items before
   the game draws any: see [its README](examples/library-art/README.md).
 - `examples/place-packs` puts ready-made, furnished buildings (cottages, smithies, inns, castles,
@@ -193,7 +197,7 @@ game file is kept as `*.arpg-pack` (+ its `.json` metadata) and layered under th
 
 | File | Change |
 |---|---|
-| `resources/app/dist/assets/index-*.js` | Twenty-five small patches, each found by its content (see the next table) — applied over the pack layer when one is installed. |
+| `resources/app/dist/assets/index-*.js` | Thirty-nine small patches, each found by its content (see the next table) — applied over the pack layer when one is installed. |
 | `resources/app/dist/assets/index-*.js.arpg-pack` | The pack's replacement game file, when a pack is layered in (`pack`/`pack-remove` manage it). |
 | `resources/app/dist/index.html` | `<script>` tags for `arpg-mods/loader.js` and each mod, placed before the game bundle. |
 | `resources/app/dist/arpg-mods/` | The loader and the copied mods, with each mod's data files (`<mod>.data/`). |
@@ -234,6 +238,9 @@ site, so they match its replacement file too.
 | `world-parse` | The parser behind that request, and its call for upper floors | `__arpg.worldRead` (`onWorld`). |
 | `world-details` | The calls that describe a new world's objects and rooms | Skips what `markFinished` marked. |
 | `area-prompt` | The request for the land beyond the map | `__arpg.areaPrompt` (`onAreaPrompt`). |
+| `image-packs` | The config loader, before it lays the enabled mods over each other | `__arpg.imagePacks` (`onImages`): every pack's own files. |
+| `image-prompt`, `image-queue`, `image-workflow` | Building a picture's prompt, the queue that draws it, and ComfyUI's choice of workflow file | `__arpg.imageFile` (`onImages`). |
+| `image-models`, `image-menu` | ComfyUI's model list, and the menus that show it | `__arpg.imageModels` and `imageMenu` (`onImages`), and `__arpg.game.loaderModels(path)`: what a workflow's loader node can open. |
 | `media-store` | The writer of a world's own pictures | `__arpg.game.putMedia(ownerId, type, blob)`: the game draws no picture for an owner that has one. |
 
 ## Writing a mod
@@ -259,6 +266,7 @@ A mod is a plain script that runs before the game bundle. It uses `globalThis.__
 | `onDoorway((world, doorway) => boolean, {order})` | Filters the GM's doorway list (each doorway is `{crossings, room, doors}`). Return false to drop a doorway from the GM prompt's door details; anything else keeps it. |
 | `onPlaceSize((ask, tiles, world) => 1 \| 2 \| 3 \| undefined)` | Runs when an open world marks a place on its map. `ask` is `{name, kind, summary, sizeM, …}`, `tiles` the tiles a side the game chose (a tile is 32×32 cells). Another number makes the place that size; the Official service charges for a place by its tiles. |
 | `onPlace((world, place, {prompt, ground}) => {prompt, read, build} \| undefined)` | Runs when the player comes near a place that isn't laid out yet; may be async. The first hook to answer takes the place. Its `prompt` goes to the model instead of the game's; `read(answer)` turns the model's JSON into what the game's own parser takes; `build(scenario, answer)` may then change the parsed scenario before the game merges it into the world. Cells count from the place's corner, an opening needs its side (`[x, y, "n"]`), and storeys lie anywhere outside the place. `ground(x, y)` gives `{wet, path}` for a cell. If `read` or `build` throws, the game lays that place out itself on its next try. |
+| `onImages({packs, file, models, menu})` | One mod's say over ComfyUI image packs. `packs([{id, text}])` gets each enabled pack's files in load order, the game's own (`default`) first. `file("workflow" \| "prompt", kind, model)` returns the config path to draw a picture with (serve your own paths with `onConfig`), `models()` every model id for the menus, and `menu("portrait" \| "icon" \| "sprite", choices)` that menu's choices. Nothing returned leaves it to the game. |
 | `onArt((ask) => Blob \| null, {order})` | Runs before the game draws a picture that isn't there yet; may be async. `ask` has `type` (`sprite`, `item`, `portrait` or `perk`), `subject` (what the picture is of) and `world`, which may be null. The first Blob is used and nothing is drawn. Lower `order` is asked first. A picture the player asks to have redrawn never comes here. |
 | `onWorld(mod, {start, finish})` | Takes over the map of AI-Generate World. `start(inputs, {id, prompt})` returns `{prompt, plan}`, or nothing to leave the world to the game; the plan is saved with the job, so it must be plain JSON. `finish(plan, answer)` returns `{input, build(scenario)}`: `input` goes through the game's parser in place of the answer, then `build` may change the scenario. |
 | `markFinished(thing)` | Marks an object kind or region of a new world as complete, so the game doesn't pay to have it described. |

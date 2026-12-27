@@ -33,7 +33,7 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.8.0';
+const LOADER_VERSION = '2.9.0';
 const TESTED = '1.8';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
@@ -411,6 +411,54 @@ export const PATCHES = [
     find: /task:"area_gen",messages:\[\{role:"user",content:([\w$]+)\(([\w$]+)\)\}\]/g,
     replace: (_m, ask, area) =>
       `task:"area_gen",messages:[{role:"user",content:globalThis.__arpg&&globalThis.__arpg.areaPrompt?globalThis.__arpg.areaPrompt(${ask}(${area}),${area}):${ask}(${area})}]`,
+  },
+  {
+    name: 'image-packs',
+    // The config loader lays the enabled mods over each other file by file, so of several image
+    // packs only the last one's workflows and prompts are left. Hand over every pack's own files.
+    find: /for\(const ([\w$]+) of ([\w$]+)\)if\(([\w$]+)\[\1\]\)\{for\(const\[([\w$]+),([\w$]+)\]of Object\.entries\(\3\[\1\]\.text\)\)/g,
+    replace: (m, _id, order, packs) =>
+      `globalThis.__arpg&&globalThis.__arpg.imagePacks&&globalThis.__arpg.imagePacks(${order},${packs});${m}`,
+  },
+  {
+    name: 'image-prompt',
+    // The prompt a picture is drawn from: `image-queue` passes the file of the pack that draws it.
+    find: /function ([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\)\{return ([\w$]+)\(`prompts\/img_\$\{\2\}\.txt`,/g,
+    replace: (_m, fn, kind, desc, settings, fill) =>
+      `function ${fn}(${kind},${desc},${settings},__arpgP){return ${fill}(__arpgP||\`prompts/img_\${${kind}}.txt\`,`,
+  },
+  {
+    name: 'image-queue',
+    // The image queue: build the prompt, pick the model, draw.
+    find: /([\w$]+)=([\w$]+)\(([\w$]+)\.type,([\w$]+),([\w$]+)\),\{imageService:([\w$]+),defaultImageModels:([\w$]+)\}=([\w$]+)\(\),([\w$]+)=await ([\w$]+)\.generate\(\1,\3\.type,\3\.aspect,([\w$]+)\(\5,\7,\6,\3\.type\)\)/g,
+    replace: (_m, prompt, build, job, desc, settings, service, models, options, out, gen, pick) =>
+      `{imageService:${service},defaultImageModels:${models}}=${options}(),__arpgM=${pick}(${settings},${models},${service},${job}.type),` +
+      `${prompt}=${build}(${job}.type,${desc},${settings},globalThis.__arpg&&globalThis.__arpg.imageFile?` +
+      `await globalThis.__arpg.imageFile("prompt",${job}.type,__arpgM,${service}):null),` +
+      `${out}=await ${gen}.generate(${prompt},${job}.type,${job}.aspect,__arpgM)`,
+  },
+  {
+    name: 'image-workflow',
+    // ComfyUI: the workflow file for this kind of picture.
+    find: /(async generate\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)\)\{var [^;]*;const ([\w$]+)=([\w$]+)\()(([\w$]+)\(([\w$]+)\(\3\)\)\?\10\(\3\):[\w$]+)\)/g,
+    replace: (_m, head, _prompt, kind, _aspect, model, _wf, _read, own) =>
+      `${head}globalThis.__arpg&&globalThis.__arpg.imageFile&&await globalThis.__arpg.imageFile("workflow",${kind},${model})||(${own}))`,
+  },
+  {
+    name: 'image-models',
+    // The list behind the model menus: what the loader node of one workflow can open.
+    find: /async function ([\w$]+)\(\)\{(var ([\w$]+);const ([\w$]+)=([\w$]+)\(([\w$]+)\),([\w$]+)=await ([\w$]+)\(\4\),)/g,
+    replace: (_m, fn, body, _v, _wf, read, _path, _list, models) =>
+      `((globalThis.__arpg??={}).game??={}).loaderModels=__arpgF=>${models}(${read}(__arpgF));async function ${fn}(){` +
+      `const __arpgL=globalThis.__arpg&&globalThis.__arpg.imageModels?await globalThis.__arpg.imageModels():null;if(__arpgL)return __arpgL;${body}`,
+  },
+  {
+    name: 'image-menu',
+    // The model menus (portraits, icons, map objects) all show that one list.
+    find: /(\{service:([\w$]+),choices:([\w$]+),comfyUnreachable:[\w$]+\}=[\w$]+,)(([\w$]+)=([\w$]+)=>\{var [\w$]+;return[^}]*\};return ([\w$]+)\.jsxs\(\7\.Fragment,\{children:\[[\w$]+\(\2\)\.map\()([\w$]+)=>\{/g,
+    replace: (_m, head, service, choices, mid, _o, _g, _jsx, kind) =>
+      `${head}__arpgC=__arpgK=>globalThis.__arpg&&globalThis.__arpg.imageMenu?globalThis.__arpg.imageMenu(${service},__arpgK,${choices}):${choices},` +
+      `${mid}(${kind},__arpgI,__arpgA,${choices}=__arpgC(${kind}))=>{`,
   },
 ];
 

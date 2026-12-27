@@ -19,6 +19,8 @@
   const artHooks = [];
   const newWorldHooks = new Map();
   const areaHooks = [];
+  // {packs, file, models, menu}: see onImages
+  let images = null;
   const finished = new WeakSet();
   // places whose mod layout failed: the game lays these out itself on its next try
   const placeFailed = new Set();
@@ -349,6 +351,33 @@
       }
       return false;
     },
+    // Image packs and the models they draw with. Whatever a mod leaves unanswered, or throws on,
+    // goes the game's own way: the last enabled pack.
+    imagePacks(order, packs) {
+      if (!images?.packs) return;
+      runHooks('image packs', [images.packs], [order.filter(id => packs[id])
+        .map(id => ({ id, text: Object.fromEntries(Object.entries(packs[id].text).map(([f, t]) => [f.replace(/\\/g, '/'), t])) }))]);
+    },
+    async imageFile(what, kind, model, service = 'ComfyUI') {
+      if (!images?.file || service !== 'ComfyUI') return null;
+      try {
+        return (await images.file(what, kind, model)) || null;
+      } catch (e) {
+        warnOnce('image file', images.file, e);
+        return null;
+      }
+    },
+    // Not caught: an unreachable ComfyUI is the menu's to report.
+    async imageModels() { return images?.models ? (await images.models()) ?? null : null; },
+    imageMenu(service, kind, choices) {
+      if (!images?.menu || service !== 'ComfyUI') return choices;
+      try {
+        return images.menu(kind, choices) ?? choices;
+      } catch (e) {
+        warnOnce('image menu', images.menu, e);
+        return choices;
+      }
+    },
     // "AI-Generate World": the prompt to send for the starting map. A mod's plan is kept with the
     // world's inputs, which the game saves, so a restart halfway loses nothing.
     async worldStart(inputs, id, prompt) {
@@ -398,6 +427,11 @@
     registerMod(name) { arpg.mods.push(name); },
     addCall,
     onConfig(hook) { cfgHooks.push(hook); },
+    // One mod's say over ComfyUI image packs. packs([{id, text: {path: content}}]) gets every enabled
+    // pack in load order, the game's own ("default") first; file("workflow" | "prompt", kind, model)
+    // → the config path to draw this picture with; models() → every model id for the menus;
+    // menu("portrait" | "icon" | "sprite", choices) → that menu's choices. The last mod to ask wins.
+    onImages(hooks) { images = hooks; },
     // hook(world, scenario, editing): copy scenario data onto the world. World fields are saved.
     onWorldCreate(hook) { worldHooks.push(hook); },
     // hook({head, sections, tail}, world, limits): each part is a list of {kind, title, content}.
