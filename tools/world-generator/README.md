@@ -50,7 +50,8 @@ play with it installed, and without it they are ordinary doors that look faint. 
 without the extension hides no door and carries no mod data for them.
 
 > **Still in progress:** layout improvements are under way. Maps can come out long and wide,
-> with empty ground in places and squeezed furniture. A world's `plan.json` holds everything
+> with empty ground in places and squeezed furniture. Most chairs face south instead of their
+> table, and seats stand beside a fireplace rather than facing it. A world's `plan.json` holds everything
 > the model wrote, so `layout --plan` (or **Re-roll layout…** in the editor) builds it again
 > under a new seed, or after a fix, with no model calls.
 
@@ -135,8 +136,8 @@ python -m unittest          # the test suite
   answering no in the launcher) is the old method, the model furnishing every room.
   With the library, P2's catalogue is only for the outside (feature props, yard props,
   filler), and unit buildings (an inn's guest rooms, flats) are furnished from it too; only
-  buildings with upper storeys under the floors extension keep the old P3. See
-  [ROOM_LIBRARY_DESIGN.md](ROOM_LIBRARY_DESIGN.md).
+  buildings with upper storeys under the floors extension keep the old P3. How its
+  files are written is in [library/AUTHORING.md](library/AUTHORING.md).
 - **The item library** stocks the containers by default: instead of inventing 30–60 items,
   the P2 items call gets a menu of the library's items for the world's band (name, category,
   price, a recolourable mark) and writes the loot pools from it. The model may recolour a
@@ -295,7 +296,7 @@ their zone, home, or the ground outside), and no walled room holds more than
 14-cell circle: the GM reads everyone in a room in full, every turn. A person
 may carry `"shift": "evening"` or `"night"`. People leave early enough to reach
 work as their shift begins, and someone whose job is a whole open zone gets a
-small post round a stall. See [POPULATION_DESIGN.md](POPULATION_DESIGN.md).
+small post round a stall.
 
 Who sells is decided in `worldgen/sellers.py`. A person's `"sells"` in the plan
 decides; without one, a trade in their role sells (a baker, a smith, a vendor,
@@ -472,8 +473,7 @@ doors and a perimeter walk stay clear, and the courtyard paths keep off
 what stands there. With the switch off the courtyard is bare ground,
 exactly as before.
 
-The feasibility answers behind those choices are in
-`reports/012-feasibility.md`, each pinned by builder specs in
+The answers behind those choices are each pinned by builder specs in
 `tests/test_compound_feasibility.py`: doors between parts come from the
 unwalled compound region (the courtyard is a named region and strangers
 cannot auto-connect in); a 1-cell wall interior builds, walks and passes
@@ -483,12 +483,11 @@ keeps those shared doors while stripping the fiction ones. The end-to-end
 proof is `fixtures/ashvale-compound.plan.json` — four 3-storey towers, a
 gatehouse and a keep in a walled compound, the village `around_green`, the
 farm in `fields` — which builds and validates with zero errors and full
-reachability in all four combinations of `floors` and `region-groups`
-(renders in `out/012-*.png`).
+reachability in all four combinations of `floors` and `region-groups`.
 
 ## Units, storeys, rows, spines and void zones
 
-Brief 012e added the shapes modern and interior worlds need, all in the same
+The shapes modern and interior worlds need are all in the same
 vocabulary of slots, flags and counts (no genre words in the layout code). The
 genre proofs are `fixtures/modern-quarter.plan.json` (a six-storey block of 24
 flats, a parking strip of shops, a park), `fixtures/starship-decks.plan.json`
@@ -592,7 +591,7 @@ tube between: every walkable cell of the map is inside a walled region
 
 ## Item templates and loot pools
 
-Brief 012f gave P2 a second job, now a call of its own that runs first (so the
+P2 has a second job, a call of its own that runs first (so the
 furniture catalogue can name default pools, and a world that loses this call
 still builds, with empty containers): **30-60 setting items** (`{name, type, quality, value, description,
 physicalDescription}`, the guide's type and quality lists) and named
@@ -716,7 +715,7 @@ zone's own green- or common-like outdoor feature (else "<Zone> Green") and
 is grass underfoot. A wild zone with no buildings gets **one track** joining
 its road mouths — or no path at all when it has fewer than two — never
 streets running the zone's length beside empty ground. The Ashvale fixture
-(`out/012c-*.png`) shows the result: the castle compound covers 57% of
+shows the result: the castle compound covers 57% of
 Castle Rise, the village green carries buildings on three sides, and every
 built zone fills at least 0.57.
 

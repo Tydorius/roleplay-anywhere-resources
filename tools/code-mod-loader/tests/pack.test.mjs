@@ -204,7 +204,7 @@ test('defaultPacksDir sits beside the code-mods folder in the game\'s config hom
 
 // The real 1.2 bundle and the real SMAQ release, where they exist on this machine.
 const SMAQ_DIR = process.env.ARPG_SMAQ_DIR ??
-  'C:/Users/Michael/Downloads/AnywhereRPG-Mods/SMAQ-Sequesters-Modded-Additions-and-QOL-alpha-26671108.4';
+  path.join(os.homedir(), 'Downloads/AnywhereRPG-Mods/SMAQ-Sequesters-Modded-Additions-and-QOL-alpha-26671108.4');
 const BUNDLE_12 = process.env.ARPG_BUNDLE_12 ??
   'D:/SteamLibrary/steamapps/common/Anywhere RPG/resources/app/dist/assets/index-DUXqcKgD.js';
 const HAVE_REAL = fs.existsSync(path.join(SMAQ_DIR, 'MANIFEST.json')) && fs.existsSync(BUNDLE_12);

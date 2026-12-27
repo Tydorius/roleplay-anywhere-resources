@@ -4,7 +4,7 @@ Edit an Anywhere RPG scenario by hand after the game (or a script) has generated
 from an idea with **New world…** — then look over the map, find problems, fix names and
 descriptions, and download a zip for **New Game → Import…**.
 
-The map, the editors and the reference safety from the plan are all in. Quests, the calendar,
+The map, the editors and the reference checks are all in. Quests, the calendar,
 items and perks are still edited in the game's own New Game screen.
 
 ![The editor with a generated world open: tools and problems on the left, the map with its minimap, and the object types on the right](media/scenario_editor_overview.png)

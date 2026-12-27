@@ -3,7 +3,7 @@
   "_readme": [
     "The room library's fixed vocabulary. Every other library file is checked against it",
     "(python -m worldgen library check). Add a category, role, purpose or family here first,",
-    "then use it. See ROOM_LIBRARY_DESIGN.md and library/AUTHORING.md."
+    "then use it. See library/AUTHORING.md."
   ],
   "bands": [
     "medieval",

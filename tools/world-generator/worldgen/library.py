@@ -1,4 +1,4 @@
-"""The room library (ROOM_LIBRARY_DESIGN.md): load it, check it, fill object text.
+"""The room library: load it, check it, fill object text.
 
 The library is plain JSON under ``library/``; ``library/library.json`` holds the
 fixed vocabulary every other file is checked against, and ``library/AUTHORING.md``

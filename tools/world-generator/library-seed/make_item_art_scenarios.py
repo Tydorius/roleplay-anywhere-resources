@@ -25,7 +25,7 @@ sys.path.insert(0, GEN)
 
 from worldgen import item_library as IL  # noqa: E402
 
-DEFAULT_OUT = r"E:\Misc Projects\Roleplay Anywhere Scenarios\_library-art-items"
+DEFAULT_OUT = os.path.join(GEN, "out", "library-art-items")
 SETS = ("shared",) + IL.BANDS
 
 

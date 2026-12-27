@@ -17,3 +17,11 @@ tools/world-generator/library/rooms/.backup/
 
 # Groups tab saves keep the previous group file here
 tools/world-generator/library/groups/.backup/
+
+# room_sheet.py renders
+/tools/world-generator/library-seed/sheets/
+
+# Scenario and gallery backups
+*.bak
+*.bak-*
+*.bak[0-9]-*

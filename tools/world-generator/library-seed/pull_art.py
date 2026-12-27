@@ -39,7 +39,7 @@ def get(url, timeout=120):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("band")
-    ap.add_argument("--comfy", default="http://10.0.0.139:8188")
+    ap.add_argument("--comfy", default="http://127.0.0.1:8188")
     ap.add_argument("--art", default=r"E:\Misc Projects\Roleplay Anywhere Scenarios\_library-art")
     ap.add_argument("--work", default=os.path.join(REPO, "mods", "better-images", "gallery-scenarios"))
     ap.add_argument("--reviewed", action="store_true")

@@ -4,7 +4,7 @@ between groups (a grand private room the roomy gap of 2, the shared
 families' grand rooms 3), never come out smaller at a higher clearance,
 and come
 back the same for the same seed; the open style keeps a clear middle, a
-symmetric recipe composes a symmetric chapel, Michael's sketch composes
+symmetric recipe composes a symmetric chapel, the bedroom sketch composes
 at tight, and a recipe that cannot fit its size band says so."""
 import json
 import unittest
@@ -46,7 +46,7 @@ def touches_a_wall(room):
 
 
 def sketch_recipe():
-    """Michael's sketch: the couple bed, the dresser in front of it, the
+    """The sketch: the couple bed, the dresser in front of it, the
     wardrobe and a lamp."""
     return {"layout": "bedroom.master.hand.sketch", "family": "bedroom.master",
             "sizeBands": ["small"],
