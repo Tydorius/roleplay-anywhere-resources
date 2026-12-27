@@ -31,7 +31,9 @@ Each pack's `PACK-NOTES.md` lists the exact files it expects and where they go.
 1. Copy one or more folders from `packs/` into the game's mods folder:
    - **Windows:** `%APPDATA%\Anywhere RPG\mods`
    - **Other systems:** open it from **Options → Mods → Open mods folder** in the game.
-2. In **Options → Mods**, enable **one** main pack. To keep anime-style portraits with Flux or Qwen
+2. In **Options → Mods**, enable **one** main pack. (To use several at once, each for the pictures
+   it's best at, also install the [`image-models`](../../tools/code-mod-loader/examples/image-models)
+   code mod: the menus then list every enabled pack's models.) To keep anime-style portraits with Flux or Qwen
    props, also enable `sdxl-portraits` **after** it. If a pack shows "⚠ 1 file isn't in a folder
    the game reads", that file is its `PACK-NOTES.md`: the game ignores it, so the warning is
    harmless (or delete the file from the copy in your mods folder). `setup_image_mod.py --install`
