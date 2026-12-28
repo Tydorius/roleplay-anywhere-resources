@@ -13,6 +13,7 @@ Reply with ONE JSON object:
 {"templates": [
   {"name": "unique name",
    "size": [w, h],
+   "heightM": 0.8,
    "walkability": 0.0,
    "forSleep": false,
    "light": 0,
@@ -38,6 +39,8 @@ Reply with ONE JSON object:
   person could step over or onto it; sleep objects are the exception — a bed,
   cot, bunk, pallet or hammock gets walkability 0.3, because sleepers lie on
   it and walking across one is slow.
+- "heightM" is the real height in metres: a rug 0.02, a stool 0.5, a table 0.75, a
+  bookcase 2, a tree 6.
 - "forSleep" is true only for things a person sleeps in or on: beds, cots,
   bunks, pallets, hammocks. Every other template is false. Every home needs
   at least one forSleep template in its furniture. A sleep object at least

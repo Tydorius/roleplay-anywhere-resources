@@ -5,7 +5,7 @@ out as both spec.json and spec.py (`SPEC = json.loads(...)`).
 import json
 import re
 
-from . import populations
+from . import heights, populations
 from .layout_room import turned
 from .sellers import sellers as sellers_of
 from .vendor.scenario_checks import ANIMATIONS as KNOWN_ANIMATIONS
@@ -762,7 +762,7 @@ def build_spec(world, plan):
             "description": t.description or t.name,
             "physicalDescription": t.physicalDescription or t.name,
             "tags": t.tags or ["filler"],
-            "heightM": t.extras.get("heightM", 1),
+            "heightM": t.extras.get("heightM") or heights.guess(t),
             "maxHp": t.extras.get("maxHp", 50),
         }
         if t.for_sleep:
