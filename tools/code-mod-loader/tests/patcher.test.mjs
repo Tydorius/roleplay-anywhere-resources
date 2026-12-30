@@ -373,7 +373,7 @@ test('install then uninstall on a copy of 1.5, with an older loader\'s leftovers
       { env, encoding: 'utf8' });
 
     const out = run('install');
-    assert.match(out, /code-mod loader 2\.9\.0/);
+    assert.match(out, /code-mod loader 2\.10\.0/);
     assert.match(out, /Anywhere RPG 1\.5\)/);
     assert.match(out, /warning: this loader and its mods are for Anywhere RPG 1\.8, not 1\.5/);
     assert.match(out, /stale backup.*index-Bl4RUoVm/);
