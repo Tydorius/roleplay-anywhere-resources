@@ -1,4 +1,4 @@
-# Code-mod loader 2.9.0
+# Code-mod loader 2.10.0
 
 Adds JavaScript mods to Anywhere RPG, beyond what config packs can do: for example new GM API
 calls, or changes to the prompts the game builds. It works like BepInEx does for Unity games,
@@ -8,13 +8,15 @@ loads your mod scripts before the game starts.
 **Game version:** built for **Anywhere RPG 1.8** (Steam alpha build 27427328, bundle
 `index-CzMAEq-c.js`); every anchor was also verified on 1.6 (build 27296014, `index-Bkxmnjr6.js`), 1.5 (build 27126422, `index-YCqgO0Eu.js`),
 1.0 (build 26557354, `index-BrLojUrw.js`) and 1.1 (build 26661243, `index-CzZ3la-i.js`). The
-patcher prints the game's version and warns if it isn't 1.8. On another version it still installs only when every patch anchor matches exactly
-once; otherwise it stops and changes nothing. **Playing 0.18?** Use loader 1.0.0 from the
+patcher prints the game's version and warns if it isn't 1.8. On a newer build it still installs: patches that no longer fit are left
+out, and it warns you which features and mods that switches off. The **`experimental` (3D) branch** isn't supported:
+use the public, beta or alpha branch, or point `--game` at the `Classic` folder inside the 3D game. **Playing 0.18?** Use loader 1.0.0 from the
 [`0.18` branch](https://github.com/Tydorius/roleplay-anywhere-resources/tree/0.18) or the
 [`v0.18-final`](https://github.com/Tydorius/roleplay-anywhere-resources/releases/tag/v0.18-final) release.
 
 | Version | Date | Changes |
 |---|---|---|
+| 2.10.0 | 2026-12-30 | `place-packs` works on SMAQ's game file again. Installs on game builds newer than the loader. A patch that no longer fits is left out with the others it works with, and install warns which features and mods are affected, instead of stopping with `patch "…" matched 0 times`. |
 | 2.9.0 | 2026-12-26 | Several ComfyUI image packs at once: `onImages` lets a mod fill the model menus and pick the workflow and prompt for each picture, on six new patches (39 in all, each checked to match once on 1.8, 1.6, 1.5, 1.1 and 1.0). New example mod `image-models`. |
 | 2.8.0 | 2026-12-26 | Library art and starting worlds: `onArt` lets a mod give the game a picture before it draws one, `onWorld` lets one plan and finish an AI-Generate World map, and `onAreaPrompt` adds to the request for the land beyond the map, on eight new patches (33 in all, each checked to match once on 1.8, 1.6, 1.5, 1.1 and 1.0). New example mod `library-art`; `place-packs` now builds starting worlds too. |
 | 2.7.0 | 2026-12-26 | Places of an open world: `onPlaceSize` and `onPlace` let a mod size and lay out the places the game draws up as you explore, on four new patches (25 in all, each verified on 1.8, 1.6, 1.5, 1.1 and 1.0). A mod may ship a `data` folder, read with `dataFiles` and `loadData`. New bundled mod: `place-packs`, ready-made buildings for open worlds. Fixed: while the game checked a new place, `lastWorld` pointed at a throwaway world instead of the one being played. |
@@ -115,7 +117,8 @@ is cleared out automatically. Updating SMAQ: just run `pack` again with the new 
 `install`, `pack` and `status` look for trouble before anything is written. **Install refuses and
 changes nothing** when:
 
-- a patch anchor doesn't match exactly once (the game or pack build changed), or
+- the game file already carries a loader's changes (restore it with Steam's "Verify integrity"), or
+- the game is 0.18, none of the patches fit, or the patched file wouldn't be valid JavaScript, or
 - a pack's manifest hashes don't match its files, or your game files aren't the build the pack was
   made from, or the game files changed underneath a recorded pack (an update), or
 - a *second*, different pack is already layered in.
@@ -124,6 +127,7 @@ Softer findings are printed as `warning:` lines and install goes ahead:
 
 | Warning | Meaning |
 |---|---|
+| `the game has changed since this loader was released: …` | Some patches no longer fit this build and were left out. The next lines name the features switched off and the mods that need them. Look for a newer loader release. |
 | `patch "…" sits beside the pack's own edits` | One of our patches lands next to code the pack changed; both are applied — play-test that area. |
 | `GM call "…" is registered by mods A and B` | Two code mods add the same GM call; the later one wins at runtime. |
 | `api header "…" is added by mods A and B` | Same for the GM's action headers. |
@@ -186,9 +190,10 @@ such as `--game` through:
 - Windows: double-click `reinstall.cmd`. The window stays open so you can read the result.
 - Linux/macOS: `./reinstall.sh`.
 
-If the update changed the code the patcher anchors on, install stops with
-`patch "<name>" matched N times` and changes nothing. Then the anchors in `patch.mjs` need
-updating, and the mods need play-testing on the new version.
+If the update changed the code the patcher anchors on, install leaves those patches out and warns
+which features and mods are switched off. Then the anchors in `patch.mjs` need updating, and the
+mods need play-testing on the new version. A third-party pack is stricter: its file replaces the
+whole game file, so `pack` still needs a release made for your exact game build.
 
 ## What the patcher changes
 

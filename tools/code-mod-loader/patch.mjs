@@ -33,7 +33,7 @@ const ORIG = '.arpg-orig';
 const PACK = '.arpg-pack';
 // This loader's release (README's version table), and the game version its patches were built
 // against. main supports Anywhere RPG 1.0+; the 0.18 loader stays on the 0.18 branch.
-const LOADER_VERSION = '2.9.0';
+const LOADER_VERSION = '2.10.0';
 const TESTED = '1.8';
 // memory-add only shows how to add a GM call, so "add" with no names leaves it out.
 const SAMPLES = new Set(['memory-add']);
@@ -332,6 +332,15 @@ export const PATCHES = [
       `${size}=[${tiles}],{scenario:${scn},repairs:${reps}}=__arpgP?` +
       `await globalThis.__arpg.placeDone(__arpgP,()=>${json}(${text}),__arpgJ=>${parse}(__arpgJ,${opts})):` +
       `${parse}(${json}(${text}),${opts});${mid}!__arpgP&&${scn}.regions.some(${r}=>${r}.pocket)&&await`,
+    // SMAQ sends the call to the text service picked for terrain; that choice is kept.
+    foreignFind: /const terrainService=CodexTerrainService\(\),([\w$]+)=await ([\w$]+)\(([\w$]+),([\w$]+)\),\{text:([\w$]+)\}=await\(terrainService\?\?([\w$]+)\(\)\)\.complete\(\{task:"site_grid",messages:\[\{role:"user",content:\1\}\]([^{}]*)\}\),([\w$]+)=\[([^;]{0,60})\],\{scenario:([\w$]+),repairs:([\w$]+)\}=([\w$]+)\(([\w$]+)\(\5\),(\{name:\4\.name,playerInst:\4\.summary,site:\{size:\8\}\})\);([^]{0,160}?)\10\.regions\.some\(([\w$]+)=>\16\.pocket\)&&await/g,
+    foreignReplace: (_m, prompt, ask, world, place, text, client, rest, size, tiles, scn, reps, parse, json, opts, mid, r) =>
+      `const terrainService=CodexTerrainService(),${prompt}=await ${ask}(${world},${place}),` +
+      `__arpgP=globalThis.__arpg&&globalThis.__arpg.placeStart?await globalThis.__arpg.placeStart(${world},${place},${prompt}):null,` +
+      `{text:${text}}=await(terrainService??${client}()).complete({task:"site_grid",messages:[{role:"user",content:__arpgP?__arpgP.prompt:${prompt}}]${rest}}),` +
+      `${size}=[${tiles}],{scenario:${scn},repairs:${reps}}=__arpgP?` +
+      `await globalThis.__arpg.placeDone(__arpgP,()=>${json}(${text}),__arpgJ=>${parse}(__arpgJ,${opts})):` +
+      `${parse}(${json}(${text}),${opts});${mid}!__arpgP&&${scn}.regions.some(${r}=>${r}.pocket)&&await`,
   },
   {
     name: 'place-ground',
@@ -537,7 +546,13 @@ function locate(game) {
   // The live page, never the backup: the patched page keeps the bundle's tag, and after a game
   // update the backup still names the old build's bundle.
   const m = fs.readFileSync(html, 'utf8').match(/<script type="module" crossorigin src="\.\/assets\/(index-[\w-]+\.js)"><\/script>/);
-  if (!m) throw new Error('could not find the main bundle in index.html');
+  if (!m) {
+    if (/<title>Anywhere RPG 3D</.test(fs.readFileSync(html, 'utf8'))) {
+      throw new Error('this is the 3D game (Steam\'s "experimental" branch), which the code mods aren\'t made for. Choose another branch under ' +
+        `Properties -> Betas, or patch the 2D game that comes with it: --game "${path.join(game, 'Classic')}"`);
+    }
+    throw new Error('could not find the main bundle in index.html');
+  }
   return { game, dist, html, bundle: path.join(dist, 'assets', m[1]), modsOut: path.join(dist, 'arpg-mods') };
 }
 
@@ -641,20 +656,110 @@ export function resolvePackMods(ids, manifest) {
   return [...new Set(ids)];
 }
 
-export function patchBundle(src) {
-  let out = src;
-  for (const p of PATCHES) {
-    const hits = [...out.matchAll(p.find)].length;
-    if (hits === 1) { out = out.replace(p.find, p.replace); continue; }
-    // A pack's replacement file already edited this site: try the anchor for the edited shape.
-    if (p.foreignFind) {
-      const foreign = [...out.matchAll(p.foreignFind)].length;
-      if (foreign === 1) { out = out.replace(p.foreignFind, p.foreignReplace); continue; }
-      if (foreign > 1) throw new Error(`patch "${p.name}" matched ${foreign} times on the pack's edited shape (expected 1); the pack's build changed, update patch.mjs`);
+// Patches that only work together. On a game build this loader doesn't know, one that no longer
+// matches takes its whole group with it: half a feature could crash the game (`perception` calls
+// the function `pathfinder` makes) or mislead it (doors gated with nobody able to pass). `uses`
+// finds the mods that need the feature. A patch in no group stands alone.
+export const FEATURES = [
+  { what: 'GM calls and prompt files', patches: ['api-registry', 'config-reader'], uses: /\.(addCall|addApiHeader|onConfig)\b/ },
+  { what: 'new-world setup', patches: ['world-create'], uses: /\.onWorldCreate\b/ },
+  { what: 'walking and noticing', patches: ['pathfinder', 'perception', 'line-of-sight', 'sight-blockers'], uses: /\.(onPath|onPerceive|lineOfSight|sightBlockers)\b/ },
+  { what: 'joined regions', patches: ['region-arrival', 'region-destination', 'region-same-room'], uses: /\.(sameRegion|pieceFor)\s*=[^=]/ },
+  { what: 'the simulation tick', patches: ['sim-tick'], uses: /\.onTick\b/ },
+  { what: 'GM prompt sections', patches: ['gm-prompt'], uses: /\.onPrompt\b/ },
+  { what: 'water and road edges', patches: ['liquid-canvas'], uses: /\.onLiquidCanvas\b/ },
+  { what: 'ground edges', patches: ['ground-fade'], uses: /\.onGroundFade\b/ },
+  { what: 'hidden doors', patches: ['wall-regions', 'entity-hidden', 'pointer-hits', 'door-list', 'door-pass-nav', 'door-pass-swing', 'gm-doorways'],
+    uses: /\.(onWallRegions|onHidden|onDoor|onDoorway)\b/ },
+  { what: 'places of an open world', patches: ['place-size', 'place-layout', 'place-ground'], uses: /\.(onPlace|onPlaceSize)\b/ },
+  { what: 'ready-made pictures', patches: ['media-store', 'art-lookup', 'art-world', 'art-landed', 'art-job'], uses: /\.(onArt|putMedia)\b/ },
+  { what: 'AI-Generate World', patches: ['world-map', 'world-parse', 'world-details'], uses: /\.onWorld\b/ },
+  { what: 'the land beyond the map', patches: ['area-prompt'], uses: /\.onAreaPrompt\b/ },
+  { what: 'image packs', patches: ['image-packs', 'image-prompt', 'image-queue', 'image-workflow', 'image-models', 'image-menu'], uses: /\.onImages\b/ },
+];
+
+// Applies every patch it can. A patch that doesn't match exactly once is left out along with the
+// rest of its group. Returns the patched text, the patches applied, the ones that no longer match
+// ({name, hits}) and the features left out.
+export function patchWhatMatches(src) {
+  const missed = new Map(), off = new Set();
+  for (;;) {
+    let out = src, again = false;
+    const applied = [];
+    for (const p of PATCHES) {
+      if (off.has(p.name)) continue;
+      const hits = [...out.matchAll(p.find)].length;
+      if (hits === 1) { out = out.replace(p.find, p.replace); applied.push(p.name); continue; }
+      // A pack's replacement file already edited this site: try the anchor for the edited shape.
+      const foreign = p.foreignFind ? [...out.matchAll(p.foreignFind)].length : 0;
+      if (foreign === 1) { out = out.replace(p.foreignFind, p.foreignReplace); applied.push(p.name); continue; }
+      missed.set(p.name, foreign || hits);
+      again = true;
     }
-    throw new Error(`patch "${p.name}" matched ${hits} times (expected 1); the game build changed, update patch.mjs`);
+    if (!again) {
+      return {
+        text: MARKER + '\n' + out, applied,
+        missed: [...missed].map(([name, hits]) => ({ name, hits })),
+        features: FEATURES.filter(f => f.patches.some(n => off.has(n))),
+      };
+    }
+    // Start over without the missed patches and their groups.
+    for (const name of missed.keys()) {
+      for (const n of FEATURES.find(f => f.patches.includes(name))?.patches ?? [name]) off.add(n);
+    }
   }
-  return MARKER + '\n' + out;
+}
+
+// The strict form: every patch or an error. The tests hold each supported build to it.
+export function patchBundle(src) {
+  const { text, missed } = patchWhatMatches(src);
+  if (missed.length) {
+    throw new Error(missed.map(m => `patch "${m.name}" matched ${m.hits} times (expected 1)`).join('; ') +
+      '; the game build changed, update patch.mjs');
+  }
+  return text;
+}
+
+// Patches a game file for install. A build the loader doesn't fully know is patched as far as it
+// goes; it's refused only when that can't work: 0.18, nothing left to patch, or a result that
+// isn't valid JavaScript (the game wouldn't start).
+export function patchForInstall(src) {
+  if (gameVersion(src)?.startsWith('0.')) {
+    throw new Error('this loader is for Anywhere RPG 1.0 and later. For 0.18, use the 0.18 branch or the v0.18-final release');
+  }
+  // Patching a patched file again would run every hook twice.
+  if (src.includes('globalThis.__arpg')) {
+    throw new Error('this game file already carries a code-mod loader\'s changes (copied in by hand, or shipped inside a mod pack?), so it can\'t be the base. ' +
+      'Restore the game\'s own file (Steam -> Properties -> Installed Files -> Verify integrity) and install again');
+  }
+  const res = patchWhatMatches(src);
+  if (!res.applied.length) throw new Error('none of the loader\'s patches fit this game build, so nothing was changed. Look for a newer loader release');
+  if (res.missed.length || gameVersion(src) !== TESTED) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arpg-check-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'bundle.mjs'), res.text);
+      execFileSync(process.execPath, ['--check', path.join(dir, 'bundle.mjs')], { stdio: 'pipe' });
+    } catch (e) {
+      throw new Error(`the patched game file would not run on this game build, so nothing was changed. Look for a newer loader release (${String(e.stderr ?? e.message).match(/\w*Error: .*/)?.[0] ?? 'syntax check failed'})`);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  return res;
+}
+
+// What to tell the player when some patches were left out. `sources` maps each mod to its code.
+export function skippedWarnings({ applied, missed, features }, sources = {}) {
+  if (!missed.length) return [];
+  const out = [`the game has changed since this loader was released: ${missed.length} of ${PATCHES.length} patches no longer fit ` +
+    `(${missed.map(m => m.name).join(', ')}). Installed anyway with ${applied.length} patches; look for a newer loader release`];
+  if (features.length) out.push(`switched off on this game build: ${features.map(f => f.what).join(', ')}`);
+  const hurt = Object.keys(sources).filter(m => features.some(f => f.uses.test(sources[m])));
+  if (hurt.length) out.push(`these mods won't work, or only in part: ${hurt.join(', ')}`);
+  if (applied.length < PATCHES.length / 2) {
+    out.push('most of the loader doesn\'t fit this build, so expect little from the mods');
+  }
+  return out;
 }
 
 function listMods() {
@@ -671,7 +776,7 @@ export function splitRetired(mods) {
 }
 
 // ---- conflict detection -----------------------------------------------------------------
-// Hard failures (a patch anchor not matching, a hash check) throw and change nothing.
+// Hard failures (a hash check, a patched file that won't run) throw and change nothing.
 // These are the softer findings install reports before it writes.
 
 // Which of our patch sites sit beside the pack's own edits: the anchor's flanking text
@@ -839,10 +944,12 @@ export function wrapData(from, mod, to) {
   return out.sort();
 }
 
+const modSources = mods => Object.fromEntries(mods.map(m => [m, fs.readFileSync(path.join(MODS_DIR, m, 'mod.js'), 'utf8')]));
+
 function install(loc) {
   dropStaleBackups(loc);
   const { stock, base, meta } = baseOf(loc);
-  const patched = patchBundle(base);
+  const result = patchForInstall(base);
 
   const htmlCur = fs.readFileSync(loc.html, 'utf8');
   if (!htmlCur.includes('arpg-mods/')) fs.writeFileSync(loc.html + ORIG, htmlCur);
@@ -865,16 +972,16 @@ function install(loc) {
   const tags = ['loader', ...mods].map(n => `    <script src="./arpg-mods/${n}.js"></script>`).join('\n');
   const html = htmlSrc.replace(/(\s*)<script type="module"/, `\n${tags}$1<script type="module"`);
 
-  fs.writeFileSync(loc.bundle, patched);
+  fs.writeFileSync(loc.bundle, result.text);
   fs.writeFileSync(loc.html, html);
-  console.log(`installed: ${path.basename(loc.bundle)} patched (${PATCHES.map(p => p.name).join(', ')})`);
+  console.log(`installed: ${path.basename(loc.bundle)} patched (${result.applied.join(', ')})`);
   if (meta) console.log(`pack base: ${meta.title} ${meta.version} — the loader's patches are layered over the pack's game file`);
   console.log(`mods (${MODS_DIR}): ${mods.length ? mods.join(', ') : '(none)'}`);
   if (retired.length) {
     console.log(`skipped: ${retired.join(', ')}. Anywhere RPG 1.0 does these natively, so they're retired ` +
       `(they stay on the 0.18 branch). Delete them with: node patch.mjs remove ${retired.join(' ')}`);
   }
-  for (const w of conflictWarnings({ stock, base, meta, mods })) console.log(`warning: ${w}`);
+  for (const w of [...skippedWarnings(result, modSources(mods)), ...conflictWarnings({ stock, base, meta, mods })]) console.log(`warning: ${w}`);
 }
 
 function uninstall(loc) {
@@ -924,7 +1031,8 @@ function status(loc) {
   if (patched) {
     try {
       const { stock, base, meta: layer } = baseOf(loc);
-      for (const w of conflictWarnings({ stock, base, meta: layer, mods: splitRetired(listMods()).load })) {
+      const mods = splitRetired(listMods()).load;
+      for (const w of [...skippedWarnings(patchWhatMatches(base), modSources(mods)), ...conflictWarnings({ stock, base, meta: layer, mods })]) {
         console.log(`warning: ${w}`);
       }
     } catch (e) {
@@ -979,8 +1087,8 @@ function pack(loc, names) {
   if (sha256(renderer) !== manifest.rendererSha256) {
     throw new Error(`the pack's ${manifest.sharedGameFile} fails its MANIFEST hash; the download is incomplete or modified`);
   }
-  // Fail before writing anything if the loader's anchors can't chain over the pack's file.
-  patchBundle(renderer);
+  // Fail before writing anything if the loader can't chain over the pack's file.
+  patchForInstall(renderer);
 
   // The installed game files must be the build this pack was made from.
   const cur = fs.readFileSync(loc.bundle, 'utf8');
@@ -1065,8 +1173,7 @@ function main() {
   console.log(`game: ${loc.game} (Anywhere RPG ${version ?? 'version unknown'})`);
   if (version !== TESTED) {
     console.log(`warning: this loader and its mods are for Anywhere RPG ${TESTED}, not ${version ?? 'this version'}. ` +
-      'For 0.18, use the 0.18 branch or the v0.18-final release. Install goes ahead only if every patch ' +
-      'anchor still matches; play-test before relying on it.');
+      'Patches that no longer fit are left out; play-test before relying on it.');
   }
   run(loc, args.names);
 }
