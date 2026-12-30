@@ -435,7 +435,8 @@ def ensure_templates(ctx, names, templates):
             t = ctx.registry.by_name.get(name)
             if t is None:
                 continue
-            extras = {"forSleep": t["forSleep"], "light": t.get("light", 0)}
+            extras = {"forSleep": t["forSleep"], "light": t.get("light", 0),
+                      "heightM": t["heightM"]}
             if t.get("back"):
                 extras["back"] = t["back"]
             src = ObjectTemplate(

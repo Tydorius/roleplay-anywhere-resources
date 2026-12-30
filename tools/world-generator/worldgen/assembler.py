@@ -3249,7 +3249,8 @@ def _inject_templates(templates=None):
                     f"in this plan")
             ctx.injected.add(t["name"])
             continue
-        extras = {"forSleep": t["forSleep"], "light": t.get("light", 0)}
+        extras = {"forSleep": t["forSleep"], "light": t.get("light", 0),
+                  "heightM": t["heightM"]}
         if t.get("back"):
             extras["back"] = t["back"]
         ot = ObjectTemplate(

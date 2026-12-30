@@ -24,9 +24,11 @@ SHARES = ("small", "medium", "large")
 SIZE_CLASSES = ("hut", "small", "medium", "large", "hall")   # P1 building sizeClass
 SLEEP_FAMILIES = ("bedroom", "bedroom.master", "dormitory", "hut")
 MAX_SLOT_SHARE = 0.4          # slots may cover at most this much of the interior
+FLAT_M = 0.15                 # the game draws lower objects flat on the floor
 ID_RE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
 TOKEN_RE = re.compile(r"\{([^{}]+)\}")
-OBJECT_FIELDS = ("id", "category", "size", "walkability", "forSleep", "light", "back",
+OBJECT_FIELDS = ("id", "category", "size", "heightM", "walkability", "forSleep", "light",
+                 "back",
                  "wealth", "bands", "names", "parts", "text", "container", "sources")
 
 
@@ -196,6 +198,10 @@ def _fits(piece, space):
     return (pw <= sw and ph <= sh) or (ph <= sw and pw <= sh)
 
 
+def _height_ok(h):
+    return isinstance(h, (int, float)) and not isinstance(h, bool) and 0.01 <= h <= 20
+
+
 def _object_parts(o, band):
     parts = dict(o.get("parts") or {})
     parts.update((o.get("partsByBand") or {}).get(band) or {})
@@ -218,6 +224,14 @@ def _check_object(lib, o, sources, err, warn):
         warn(f"{where}: id doesn't start with its category {cat!r}")
     if not _size_ok(o.get("size"), hi=8):
         err(f"{where}: size must be [w, h], 1-8 cells")
+    tall = o.get("heightM")
+    if not _height_ok(tall):
+        err(f"{where}: heightM must be the real height in metres, 0.01-20")
+    elif cat == "rug" and tall >= FLAT_M:
+        err(f"{where}: a rug is under {FLAT_M} m, or the game draws it standing")
+    elif o.get("walkability") == 0 and tall < FLAT_M:
+        err(f"{where}: under {FLAT_M} m the game draws it flat on the floor, "
+            f"but nobody can walk over it")
     w = o.get("walkability")
     if not isinstance(w, (int, float)) or not 0 <= w <= 1:
         err(f"{where}: walkability must be 0-1")

@@ -134,6 +134,8 @@ class Templates:
         it stay visible to the plan (and its containers to the loot pools)."""
         if library_id in self.adopted or template["name"] in self.by_name:
             return
+        if library_id in self.lib.objects:      # a plan from before heights
+            template.setdefault("heightM", self.lib.objects[library_id]["heightM"])
         self.adopted[library_id] = template
         self.by_name[template["name"]] = template
         self.names.add(template["name"])
@@ -171,6 +173,7 @@ class Templates:
         self.names.add(name)
         t = {"name": name, "size": list(obj["size"]), "walkability": obj["walkability"],
              "forSleep": bool(obj.get("forSleep")), "light": obj.get("light", 0),
+             "heightM": obj["heightM"],
              "description": text["description"], "physicalDescription": text["physical"],
              "tags": list(obj.get("tags") or [obj["category"]]),
              "libraryId": obj["id"]}
@@ -303,7 +306,8 @@ def object_templates(registry):
     from .model import ObjectTemplate
     out = {}
     for t in registry.templates():
-        extras = {"forSleep": t["forSleep"], "light": t.get("light", 0)}
+        extras = {"forSleep": t["forSleep"], "light": t.get("light", 0),
+                  "heightM": t["heightM"]}
         if t.get("back"):
             extras["back"] = t["back"]
         out[t["name"]] = ObjectTemplate(name=t["name"], size=tuple(t["size"]),

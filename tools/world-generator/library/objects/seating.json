@@ -7,6 +7,7 @@
         1,
         1
       ],
+      "heightM": 0.9,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -63,6 +64,7 @@
         1,
         1
       ],
+      "heightM": 1.2,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -113,6 +115,7 @@
         1,
         1
       ],
+      "heightM": 0.95,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -166,6 +169,7 @@
         1,
         1
       ],
+      "heightM": 1.1,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -211,6 +215,7 @@
         1,
         1
       ],
+      "heightM": 1.05,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -255,6 +260,7 @@
         1,
         1
       ],
+      "heightM": 1.4,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -302,6 +308,7 @@
         1,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -360,6 +367,7 @@
         1,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -409,6 +417,7 @@
         1,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -458,6 +467,7 @@
         2,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -509,6 +519,7 @@
         3,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -558,6 +569,7 @@
         3,
         1
       ],
+      "heightM": 0.95,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -605,6 +617,7 @@
         2,
         1
       ],
+      "heightM": 1.2,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -648,6 +661,7 @@
         2,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -692,6 +706,7 @@
         2,
         1
       ],
+      "heightM": 0.85,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -750,6 +765,7 @@
         3,
         1
       ],
+      "heightM": 0.95,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -802,6 +818,7 @@
         2,
         1
       ],
+      "heightM": 1.1,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -854,6 +871,7 @@
         2,
         1
       ],
+      "heightM": 1.1,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -897,6 +915,7 @@
         2,
         1
       ],
+      "heightM": 0.7,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -942,6 +961,7 @@
         1,
         1
       ],
+      "heightM": 1.7,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -993,6 +1013,7 @@
         1,
         1
       ],
+      "heightM": 1.8,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -1036,6 +1057,7 @@
         1,
         1
       ],
+      "heightM": 1.8,
       "walkability": 0,
       "forSleep": false,
       "light": 0,

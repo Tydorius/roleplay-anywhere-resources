@@ -51,7 +51,7 @@ def build_band(lib, band, out_root):
         name = f"{what[:1].upper() + what[1:]} [{o['id']}]"
         t = {"name": name, "size": list(o["size"]), "walkability": o["walkability"],
              "description": text["description"], "physicalDescription": text["physical"],
-             "tags": list(o.get("tags") or [o["category"]]), "heightM": 1, "maxHp": 50,
+             "tags": list(o.get("tags") or [o["category"]]), "heightM": o["heightM"], "maxHp": 50,
              "placements": [[x, y]]}
         if o.get("forSleep"):
             t["forSleep"] = True

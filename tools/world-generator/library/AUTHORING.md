@@ -28,6 +28,7 @@ All files are UTF-8 JSON, two-space indented, with no comments. A key starting w
       "id": "bed.single",
       "category": "bed",
       "size": [1, 2],
+      "heightM": 0.8,
       "walkability": 0.3,
       "forSleep": true,
       "light": 0,
@@ -55,6 +56,9 @@ All files are UTF-8 JSON, two-space indented, with no comments. A key starting w
 - **`id`** is `<category>.<name>`, lower case, dots and underscores only, unique across the whole
   library.
 - **`category`** from `library.json`.
+- **`heightM`**: the real height in metres, from the floor to the top of the usual one: a rug
+  0.02, a stool 0.45, a table 0.75, a bookcase 2. The game casts shadows by it and draws
+  anything under 0.15 flat on the floor, so solid furniture is never lower than that.
 - **`walkability`**: 0 for solid furniture, 0.3 for anything slept on, 1 for things you walk over
   (rugs, mats, floor markings), 0.5–0.8 for low clutter you can step past.
 - **`forSleep`**: true only for things slept on. A sleep object at least `[2, 2]` sleeps two;

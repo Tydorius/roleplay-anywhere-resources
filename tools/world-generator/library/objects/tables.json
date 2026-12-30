@@ -7,6 +7,7 @@
         2,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -58,6 +59,7 @@
         2,
         2
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -107,6 +109,7 @@
         4,
         2
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -155,6 +158,7 @@
         3,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -200,6 +204,7 @@
         3,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -243,6 +248,7 @@
         1,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -294,6 +300,7 @@
         1,
         1
       ],
+      "heightM": 0.6,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -344,6 +351,7 @@
         2,
         1
       ],
+      "heightM": 0.45,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -394,6 +402,7 @@
         1,
         1
       ],
+      "heightM": 0.5,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -445,6 +454,7 @@
         1,
         1
       ],
+      "heightM": 0.6,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -497,6 +507,7 @@
         1,
         1
       ],
+      "heightM": 0.65,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -549,6 +560,7 @@
         2,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -598,6 +610,7 @@
         2,
         1
       ],
+      "heightM": 1,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -643,6 +656,7 @@
         2,
         1
       ],
+      "heightM": 0.75,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -689,6 +703,7 @@
         2,
         1
       ],
+      "heightM": 0.8,
       "walkability": 0,
       "forSleep": false,
       "light": 0,
@@ -736,6 +751,7 @@
         1,
         1
       ],
+      "heightM": 0.7,
       "walkability": 0,
       "forSleep": false,
       "light": 0,

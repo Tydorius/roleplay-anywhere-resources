@@ -1802,6 +1802,11 @@ def sanitize_p2(d, log):
         if not isinstance(t.get("tags", []), list):
             t["tags"] = []
         _sanitize_light(t, log)
+        tall = t.get("heightM")
+        if tall is not None and (not isinstance(tall, (int, float)) or isinstance(tall, bool)
+                                 or not 0 < tall <= 60):
+            log.append((f"template {t['name']}", f"heightM {tall!r} dropped"))
+            del t["heightM"]
         for k in ("description", "physicalDescription", "rule"):
             if not _is_str(t.get(k)):
                 t[k] = {"description": t["name"], "physicalDescription": t["name"],
